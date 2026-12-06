@@ -111,6 +111,39 @@ describe('repairDoc', () => {
     expect(result!.fixes).toContain('Removed 1 broken routine log entry')
   })
 
+  it('one broken check-in day dropped, the other days kept', () => {
+    const doc = rawSeed()
+    const iid = doc.identities[0]!.id
+    const days: Record<string, unknown> = {}
+    for (let d = 1; d <= 28; d++) days[`2026-11-${String(d).padStart(2, '0')}`] = [true, false, true, false]
+    const good = structuredClone(days)
+    days['2026-11-29'] = [true]
+    ;(doc as Record<string, unknown>).checkins = { [iid]: days }
+    const result = repairDoc(doc)
+    expect(result).not.toBeNull()
+    expect(result!.state.checkins).toEqual({ [iid]: good })
+    expect(result!.fixes).toContain('Removed 1 broken check-in')
+  })
+
+  it('a check-in entry that is not an object is dropped whole', () => {
+    const doc = rawSeed()
+    const iid = doc.identities[0]!.id
+    ;(doc as Record<string, unknown>).checkins = { [iid]: { '2026-11-01': [true, true, true, true] }, bad: 'x' }
+    const result = repairDoc(doc)
+    expect(result!.state.checkins).toEqual({ [iid]: { '2026-11-01': [true, true, true, true] } })
+    expect(result!.fixes).toContain('Removed 1 broken check-in')
+  })
+
+  it('one broken routine log day dropped, the rest kept', () => {
+    const doc = rawSeed()
+    const rid = doc.routines[0]!.id
+    ;(doc as Record<string, unknown>).routineLog = { [rid]: ['2026-01-01', '2026-01-02', 7] }
+    const result = repairDoc(doc)
+    expect(result).not.toBeNull()
+    expect(result!.state.routineLog).toEqual({ [rid]: ['2026-01-01', '2026-01-02'] })
+    expect(result!.fixes).toContain('Removed 1 broken routine log entry')
+  })
+
   it('missing top-level array → empty, with a fix line', () => {
     const doc = rawSeed()
     delete (doc as Record<string, unknown>).dump

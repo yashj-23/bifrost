@@ -43,12 +43,51 @@ const ARRAYS = {
   dailyPlan: [shape.dailyPlan.element, ['daily plan', 'daily plans']],
 } as const satisfies Record<string, readonly [z.ZodType, Noun]>
 
-/** Top-level records: each key is checked on its own; a broken entry is dropped. */
+/**
+ * Repairs one record entry. Returns the kept value and how many inner items were dropped,
+ * or null when the entry itself is broken and must go (counted as 1).
+ */
+type EntryRepair = (v: unknown) => { value: unknown; dropped: number } | null
+
+/** Keeps the inner items that pass `schema` and drops only the bad ones. */
+const keepGood =
+  <S extends z.ZodType>(container: 'array' | 'object', schema: S): EntryRepair =>
+  (v) => {
+    if (container === 'array') {
+      if (!Array.isArray(v)) return null
+      const kept = v.flatMap((item) => {
+        const p = schema.safeParse(item)
+        return p.success ? [p.data] : []
+      })
+      return { value: kept, dropped: v.length - kept.length }
+    }
+    if (!isObject(v)) return null
+    const kept: Raw = {}
+    let dropped = 0
+    for (const [k, item] of Object.entries(v)) {
+      const p = schema.safeParse(item)
+      if (p.success) kept[k] = p.data
+      else dropped++
+    }
+    return { value: kept, dropped }
+  }
+
+const whole =
+  (schema: z.ZodType): EntryRepair =>
+  (v) => {
+    const p = schema.safeParse(v)
+    return p.success ? { value: p.data, dropped: 0 } : null
+  }
+
+/**
+ * Top-level records: each key is checked on its own. Nested day lists/maps are repaired one
+ * level deeper, so one bad day drops only that day, never a whole history (§4.2).
+ */
 const RECORDS = {
-  routineLog: [z.array(z.string()), ['routine log entry', 'routine log entries'], 'routine log'],
-  checkins: [z.record(z.string(), TicksSchema), ['check-in', 'check-ins'], 'check-ins'],
-  pinSeen: [z.string(), ['pin record', 'pin records'], 'pin history'],
-} as const satisfies Record<string, readonly [z.ZodType, Noun, string]>
+  routineLog: [keepGood('array', z.string()), ['routine log entry', 'routine log entries'], 'routine log'],
+  checkins: [keepGood('object', TicksSchema), ['check-in', 'check-ins'], 'check-ins'],
+  pinSeen: [whole(z.string()), ['pin record', 'pin records'], 'pin history'],
+} as const satisfies Record<string, readonly [EntryRepair, Noun, string]>
 
 const DEFAULT_RITUAL: AppState['ritual'] = { doneOn: null, day: null, areaIds: [] }
 
@@ -81,7 +120,7 @@ export function repairDoc(raw: unknown): { state: AppState; fixes: string[] } | 
   }
 
   // 2 + 3. Records: drop broken entries; a missing or invalid record becomes {}.
-  for (const [key, [schema, noun, label]] of Object.entries(RECORDS)) {
+  for (const [key, [repairEntry, noun, label]] of Object.entries(RECORDS)) {
     const value = raw[key]
     if (!isObject(value)) {
       missingOrBroken(key, label)
@@ -91,9 +130,12 @@ export function repairDoc(raw: unknown): { state: AppState; fixes: string[] } | 
     const kept: Raw = {}
     let dropped = 0
     for (const [k, v] of Object.entries(value)) {
-      const parsed = schema.safeParse(v)
-      if (parsed.success) kept[k] = parsed.data
-      else dropped++
+      const repaired = repairEntry(v)
+      if (repaired === null) dropped++
+      else {
+        kept[k] = repaired.value
+        dropped += repaired.dropped
+      }
     }
     if (dropped > 0) fixes.push(`Removed ${count(dropped, broken(noun))}`)
     out[key] = kept
