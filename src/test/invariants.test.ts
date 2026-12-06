@@ -22,3 +22,12 @@ test('manifest permissions', () => {
   expect(m).toContain('android.permission.VIBRATE')
   expect(m).toContain('android:allowBackup="true"')
 })
+
+test('app names: release "Bifrost", debug "Bifrost Dev", without resValue', () => {
+  const main = readFileSync('android/app/src/main/res/values/strings.xml', 'utf8')
+  const debug = readFileSync('android/app/src/debug/res/values/strings.xml', 'utf8')
+  expect(main).toContain('<string name="app_name">Bifrost</string>')
+  expect(debug).toContain('<string name="app_name">Bifrost Dev</string>')
+  // AGP 9 disables custom resource values by default; resValue breaks the build.
+  expect(readFileSync('android/app/build.gradle', 'utf8')).not.toContain('resValue')
+})
