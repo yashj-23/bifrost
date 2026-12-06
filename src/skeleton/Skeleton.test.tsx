@@ -24,8 +24,8 @@ test('Notify in 10 s asks then schedules one item about 10 s ahead', async () =>
   const { p, user } = setup()
   const before = Date.now()
   await user.click(screen.getByRole('button', { name: 'Notify in 10 s' }))
-  const names = p.calls.map((c) => c.name)
-  expect(names.indexOf('notify.request')).toBeLessThan(names.indexOf('notify.schedule'))
+  const names = p.calls.map((c) => c.name).filter((n) => n.startsWith('notify.'))
+  expect(names).toEqual(['notify.request', 'notify.schedule'])
   const items = called(p, 'notify.schedule')[0]!.args[0] as ScheduledNotification[]
   expect(items).toHaveLength(1)
   const delta = items[0]!.at!.getTime() - before

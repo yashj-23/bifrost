@@ -19,7 +19,7 @@ export default tseslint.config(
     rules: {
       'no-restricted-imports': ['error', {
         paths: ['react', 'zustand'],
-        patterns: [capacitor, { group: ['**/store/**', '**/platform/**'], message: 'Domain code stays pure (TECH-DESIGN §2).' }],
+        patterns: [capacitor, { group: ['**/store', '**/store/**', '**/platform', '**/platform/**'], message: 'Domain code stays pure (TECH-DESIGN §2).' }],
       }],
     },
   },

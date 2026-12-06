@@ -39,6 +39,9 @@ export function createNativePlatform(): Platform {
             title: n.title,
             body: n.body,
             extra: n.extra,
+            // Inexact on purpose (TECH-DESIGN 8.5): an exact alarm makes Android 12+ open the
+            // "Alarms & reminders" screen on every schedule() until the user grants it.
+            isExactNotification: false,
             schedule: n.daily
               ? { on: { hour: n.daily.hour, minute: n.daily.minute }, repeats: true, allowWhileIdle: true }
               : n.at ? { at: n.at, allowWhileIdle: true } : undefined,

@@ -31,3 +31,10 @@ test('app names: release "Bifrost", debug "Bifrost Dev", without resValue', () =
   // AGP 9 disables custom resource values by default; resValue breaks the build.
   expect(readFileSync('android/app/build.gradle', 'utf8')).not.toContain('resValue')
 })
+
+test('no exact-alarm permission: reminders are inexact (TECH-DESIGN 8.5)', () => {
+  const m = readFileSync('android/app/src/main/AndroidManifest.xml', 'utf8')
+  // The plugin's own manifest adds SCHEDULE_EXACT_ALARM; ours must strip it.
+  expect(m).toMatch(/<uses-permission android:name="android\.permission\.SCHEDULE_EXACT_ALARM"\s+tools:node="remove"\s*\/>/)
+  expect(m).toContain('xmlns:tools="http://schemas.android.com/tools"')
+})

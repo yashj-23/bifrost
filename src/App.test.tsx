@@ -13,19 +13,31 @@ test('has no axe violations', async () => {
   expect(await axe(container)).toHaveNoViolations()
 })
 
-test('eslint blocks capacitor in domain', () => {
-  const r = spawnSync('npx', ['eslint', '--stdin', '--stdin-filename', 'src/domain/x.ts'], {
-    input: "import '@capacitor/core'\n",
-    encoding: 'utf8',
-  })
+function lint(file: string, source: string) {
+  return spawnSync('npx', ['eslint', '--stdin', '--stdin-filename', file], { input: source, encoding: 'utf8' })
+}
+
+// TECH-DESIGN §2: domain stays pure; screens never touch native code or persistence.
+test.each([
+  ['src/domain/x.ts', "import '@capacitor/core'"],
+  ['src/domain/x.ts', "import 'react'"],
+  ['src/domain/x.ts', "import 'zustand'"],
+  ['src/domain/x.ts', "import '../platform'"],
+  ['src/domain/x.ts', "import '../platform/native'"],
+  ['src/domain/x.ts', "import '../store'"],
+  ['src/domain/x.ts', "import '../store/persist'"],
+  ['src/screens/X.tsx', "import '@capacitor/core'"],
+  ['src/screens/X.tsx', "import '../store/persist'"],
+  ['src/ui/X.tsx', "import '../store/persist'"],
+])('eslint blocks %s: %s', (file, source) => {
+  const r = lint(file, source + '\n')
   expect(r.status).not.toBe(0)
   expect(r.stdout).toContain('no-restricted-imports')
 })
 
-test('eslint allows capacitor in platform', () => {
-  const r = spawnSync('npx', ['eslint', '--stdin', '--stdin-filename', 'src/platform/x.ts'], {
-    input: "import '@capacitor/core'\n",
-    encoding: 'utf8',
-  })
-  expect(r.status).toBe(0)
+test.each([
+  ['src/platform/x.ts', "import '@capacitor/core'"],
+  ['src/screens/X.tsx', "import '../store'"],
+])('eslint allows %s: %s', (file, source) => {
+  expect(lint(file, source + '\n').status).toBe(0)
 })
