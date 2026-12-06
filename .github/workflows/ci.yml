@@ -11,8 +11,8 @@ jobs:
   web:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
       - run: npm run lint
@@ -21,7 +21,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with: { name: playwright-report, path: playwright-report, retention-days: 7 }
 
   android:
@@ -29,8 +29,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
       - id: apk
@@ -38,8 +38,8 @@ jobs:
         with:
           keystore-b64: ${{ secrets.KEYSTORE_B64 }}
           keystore-password: ${{ secrets.KEYSTORE_PASSWORD }}
-          key-alias: ${{ secrets.KEY_ALIAS }}
+          key-alias: bifrost  # not a secret: a secret would mask "bifrost" in every log
           cert-sha256: ${{ secrets.BIFROST_CERT_SHA256 }}
       - run: cp "${{ steps.apk.outputs.apk }}" "bifrost-${GITHUB_SHA::7}.apk"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: "bifrost-${{ github.sha }}", path: "bifrost-*.apk", retention-days: 14 }
