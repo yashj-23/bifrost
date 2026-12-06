@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Becoming prototype 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Doto:wght@900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm and premium, with small moments of fun (holds, bursts, flowers).
+   IDEA: a stack of glowing pages you zoom in and out of (video 13); inside each page, frosted glass folders.
+   PICTURE: the page stack, the glass folders, the photo ringed by 4 ticks, the colourful flower and dot grids.
+   COLOUR and TYPE: Night Glow, near-black with one colour per section and area; Geist, Doto for big numbers.
+   LAYOUT: 3 levels only: Home stack, then section folders, then one page. Pinch out or back goes up one level. */
+:root{color-scheme:dark;--pg:#050507;--ink2:#ECEDF1}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--pg);color:var(--ink2);font:15px/1.45 Geist,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.wrap{display:flex;gap:40px;justify-content:center;align-items:flex-start;padding:28px 16px 40px;flex-wrap:wrap}
+.side{width:300px;padding-top:8px}
+.side h1{font-size:26px;line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}
+.side p{margin:0 0 14px;color:#9A9CA6;font-size:14px}
+.side h2{font-size:13px;margin:20px 0 8px;color:#9A9CA6;font-weight:600}
+.try{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:13.5px}
+.try li{display:flex;gap:10px}.try kbd{flex:none;font:600 11px Geist;padding:3px 7px;border-radius:7px;background:#1C1D23;height:22px}
+.snd{margin-top:18px;display:flex;align-items:center;gap:10px;font-size:14px;min-height:44px}.snd input{width:20px;height:20px;accent-color:#3B82F6}
+/* ---------- phone ---------- */
+.phone{--bg:#060608;--card:#121217;--card2:#191920;--ink:#F4F4F6;--mut:#9496A1;--line:#ffffff12;--off:#ffffff14;--E:cubic-bezier(.22,1,.36,1);
+position:relative;width:390px;height:844px;border-radius:52px;overflow:hidden;background:var(--bg);color:var(--ink);box-shadow:0 0 0 10px #141418,0 30px 80px #0008;isolation:isolate;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+@media(max-width:700px){.wrap{padding:0;gap:24px}.phone{width:100vw;height:100dvh;border-radius:0;box-shadow:none}.side{padding:0 18px 40px;width:100%}}
+.view{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none;transform-origin:50% 30%;background:var(--bg)}
+.view::-webkit-scrollbar{display:none}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.top{display:flex;align-items:center;gap:12px;padding:54px 18px 12px}
+.top .t{flex:1}.top small{display:block;font-size:13px;color:var(--mut)}.top h2{margin:0;font-size:28px;line-height:1.05;letter-spacing:-.03em;text-wrap:balance}
+.ib{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card2)}
+.glass{background:#ffffff1c;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 #ffffff30}
+.lab{font-size:12.5px;color:var(--mut);font-weight:500}
+.num{font:900 1em/1 Doto,Geist}
+.glow{position:relative;overflow:hidden;border-radius:30px;background:radial-gradient(115% 85% at 50% 125%,var(--a),transparent 62%),var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.glowt{background:radial-gradient(115% 85% at 50% -25%,var(--a),transparent 62%),var(--card)}
+/* ---------- home stack (video 13) ---------- */
+.stack{display:grid;gap:12px;padding:0 12px 120px}
+.pgc{display:flex;flex-direction:column;text-align:left;padding:18px 20px 18px;width:100%;transition:transform .25s var(--E)}
+.pgc:active{transform:scale(.975)}
+.pgc .h{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:650;font-weight:600}
+.pgc .h em{font-style:normal;font-size:12.5px;color:var(--mut);font-weight:500}
+.mini-ring{position:relative;width:86px;height:86px;flex:none}
+.mini-ring .ph{position:absolute;inset:12px;border-radius:50%;overflow:hidden}
+.areas{display:flex;gap:6px;margin-top:12px}
+.areas span{flex:1;padding:8px 10px;border-radius:14px;background:#ffffff0d;font-size:12px;color:var(--mut)}
+.areas b{display:block;color:var(--ink);font-size:13px;font-weight:600}
+.areas i{display:block;height:3px;border-radius:2px;margin-top:6px;background:var(--off);overflow:hidden}
+.areas i::after{content:"";display:block;height:100%;width:var(--p);background:var(--c)}
+.mgr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.mg{display:grid;grid-template-columns:repeat(7,1fr);gap:2.5px}.mg i{aspect-ratio:1;border-radius:2.5px;background:var(--off)}
+.fab{position:absolute;right:18px;bottom:24px;z-index:5;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);box-shadow:0 10px 30px #000a}
+.prl{display:grid;gap:9px;margin-top:14px}
+.pr1{display:flex;gap:12px;align-items:center;font-size:13.5px;color:var(--mut);line-height:1.3}
+.pr1 .num{flex:none;width:18px;font-size:22px;color:var(--c);text-align:center}.pr1 b:not(.num){color:var(--ink);font-weight:600;margin-right:7px}
+.ovc{min-height:120px;justify-content:center}
+.ovt{font-size:46px;font-weight:700;letter-spacing:-.045em;line-height:1;background:linear-gradient(180deg,#fff 30%,#9aa3b2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.idrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:4px}
+.idrow .mini-ring{width:100%;height:auto;aspect-ratio:1}.idrow .mini-ring .ph{inset:11%}
+.dayb{margin-top:14px;font-size:14px;color:var(--mut);font-weight:500}.dayb b{font-size:22px;color:var(--ink);margin-left:4px;vertical-align:-2px}
+.sw{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:8px;padding:4px 2px}
+.swb{aspect-ratio:1;border-radius:50%;background:var(--s);box-shadow:0 0 12px color-mix(in srgb,var(--s) 55%,transparent);transition:transform .25s var(--E)}
+.swb[aria-pressed=true]{outline:2.5px solid #fff;outline-offset:2px;transform:scale(1.1)}
+.choose{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choose button{display:grid;gap:6px;justify-items:start;text-align:left;padding:18px 16px;border-radius:22px;background:#ffffff10;min-height:120px;transition:transform .25s var(--E)}.choose button:active{transform:scale(.97)}
+.choose b{font-size:16px}.choose small{font-size:12.5px;color:var(--mut)}
+/* big streak page */
+.bhero{position:relative;padding:54px 18px 6px;background:radial-gradient(120% 75% at 50% -12%,color-mix(in srgb,var(--a) 80%,transparent),transparent 72%)}
+.bhero h3{margin:22px 0 0;font-size:28px;letter-spacing:-.03em;line-height:1.05;text-wrap:balance}
+.bignum{display:flex;align-items:center;gap:14px;margin:12px 0 18px}
+.bignum b{font:900 96px/.9 Doto,Geist;color:#fff;text-shadow:0 0 28px var(--a),0 0 6px color-mix(in srgb,var(--a) 70%,transparent)}
+.bignum span{font-size:15px;line-height:1.2;color:#ffffffcc;font-weight:500}
+.bstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:22px;margin-bottom:14px}
+.bstats div{padding:12px 6px 10px;text-align:center}.bstats div+div{box-shadow:-1px 0 0 #ffffff1c}
+.bstats b{display:block;font-size:24px}.bstats small{font-size:11.5px;color:#ffffffb0}
+.bmon{border-radius:28px;padding:16px 12px 14px;background:linear-gradient(180deg,color-mix(in srgb,var(--a) 16%,var(--card)),var(--card) 60%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--a) 30%,transparent)}
+.cal.bigcal .t{box-shadow:0 0 0 1.5px var(--a),0 0 18px color-mix(in srgb,var(--a) 55%,transparent);background:color-mix(in srgb,var(--a) 14%,transparent)}
+.bars .bar2 i{height:10px;border-radius:5px}.bars .bar2 i::after{background:linear-gradient(90deg,color-mix(in srgb,var(--a) 40%,transparent),var(--a));box-shadow:0 0 12px color-mix(in srgb,var(--a) 60%,transparent);border-radius:5px}
+.bars .bar2 b{font-size:18px;color:var(--a)}
+.grow{position:relative}.grow::before{content:"";position:absolute;left:44px;right:44px;top:36px;height:2px;border-radius:1px;background:linear-gradient(90deg,#ffffff14,var(--a))}
+.grow span{position:relative}.gb{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#16161c;box-shadow:inset 0 0 0 1px #ffffff14}
+.grow span:last-child .gb{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--a) 50%,transparent),0 0 16px color-mix(in srgb,var(--a) 40%,transparent)}
+/* ---------- photo, ringed by 4 ticks ---------- */
+.ph{background:radial-gradient(60% 60% at 30% 25%,color-mix(in srgb,var(--a) 90%,#fff 10%),transparent 70%),radial-gradient(70% 70% at 80% 90%,color-mix(in srgb,var(--a) 55%,#000),transparent 70%),radial-gradient(50% 50% at 75% 20%,#ffffff30,transparent 70%),#0c0c12;background-size:cover;background-position:center}
+.arc path{transition:opacity .4s,stroke-width .4s}
+/* ---------- layers ---------- */
+.layer{position:absolute;inset:0;z-index:10}
+/* ---------- section: glass folders ---------- */
+.intro{padding:0 22px 6px;color:var(--mut);font-size:14px;margin:0}
+.folders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px;padding:26px 16px 40px}
+.fd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.fd .body{position:relative;width:100%;height:132px}
+.fd .pp{position:absolute;top:0;width:48%;height:92px;border-radius:12px;transition:transform .45s var(--E);box-shadow:0 4px 12px #0006}
+.fd .pp.a{left:12%;background:#ECECEF;transform:rotate(-7deg)}
+.fd .pp.b{right:11%;top:4px;background:var(--a);transform:rotate(6deg)}
+.fd .pp.c{left:30%;top:-6px;background:color-mix(in srgb,var(--a) 50%,#fff);transform:rotate(-1deg);width:40%}
+.fd:hover .pp.a,.fd:active .pp.a{transform:translate(-6px,-8px) rotate(-11deg)}
+.fd:hover .pp.b,.fd:active .pp.b{transform:translate(6px,-10px) rotate(10deg)}
+.fd .pp.pic{border-radius:50%;width:62px;height:62px;top:10px}
+.fd .front{position:absolute;left:0;right:0;bottom:0;height:84px;border-radius:20px;background:#ffffff16;backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%);box-shadow:inset 0 1px 0 #ffffff38,inset 0 0 0 1px #ffffff14,0 14px 40px color-mix(in srgb,var(--a) 30%,transparent);display:flex;align-items:flex-end;justify-content:space-between;padding:10px 12px}
+.fd .front::before{content:"";position:absolute;left:0;top:-9px;width:44%;height:16px;border-radius:10px 10px 0 0;background:inherit;box-shadow:inherit;clip-path:inset(0 0 7px 0)}
+.fd .front .i{color:var(--ink)}
+.fd .front small{font-size:11.5px;color:#ffffffcc;font-weight:600}
+.fd b{font-size:16px;font-weight:600;margin-top:4px}
+.fd span.nx{font-size:12.5px;color:var(--mut);max-width:150px;line-height:1.3}
+.fd.new .front{background:none;backdrop-filter:none;box-shadow:inset 0 0 0 1.5px #ffffff22;justify-content:center;align-items:center}
+/* ---------- area page (prototype 1, improved) ---------- */
+.hero{position:relative;padding:54px 20px 22px;display:flex;flex-direction:column;gap:14px;background:radial-gradient(130% 85% at 50% -15%,color-mix(in srgb,var(--a) 85%,transparent),transparent 70%)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hero h3{margin:22px 0 0;font-size:38px;letter-spacing:-.035em;line-height:1}
+.who{display:flex;gap:10px;align-items:center;font-size:14px;color:#ffffffcc;text-align:left}
+.who .ph{flex:none;width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 2px #ffffff40}
+.segs{display:flex;gap:5px}.segs i{flex:1;height:5px;border-radius:3px;background:#ffffff24}.segs i.on{background:#fff}
+.sec{padding:0 14px 14px;display:grid;gap:10px}
+.rulechip{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:18px;font-size:14px}
+.rulechip .i{width:18px;height:18px;flex:none;color:#FFC93C}
+.next{padding:20px;border-radius:30px}
+.next small,.slab{font-size:12.5px;color:var(--mut);font-weight:600}
+.next b{display:block;font-size:26px;line-height:1.12;letter-spacing:-.025em;margin:6px 0 18px;text-wrap:balance}
+.hold{position:relative;width:100%;height:58px;border-radius:29px;background:var(--a);color:#fff;font-weight:700;font-size:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:8px}
+.hold::before{content:"";position:absolute;inset:0;background:#ffffff45;transform:scaleX(0);transform-origin:left}
+.hold.holding::before{transform:scaleX(1);transition:transform .65s linear}
+.hold>*{position:relative}
+.step{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);min-height:60px;width:100%;text-align:left;font-size:15px}
+.tk{flex:none;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 2px #ffffff45;display:grid;place-items:center;transition:background .25s,box-shadow .25s,transform .35s var(--E)}
+.tk .i{width:16px;height:16px;opacity:0;color:#fff}
+.on .tk{background:var(--a);box-shadow:none;transform:scale(1.08)}.on .tk .i{opacity:1}
+.step.on>span:last-child{color:var(--mut);text-decoration:line-through}
+.later{display:grid;gap:8px;overflow:hidden;transition:grid-template-rows .4s var(--E)}
+.lrow{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-radius:22px;background:#ffffff08;color:var(--mut);width:100%;font-size:14.5px;min-height:52px}
+.lrow .i{transition:transform .35s var(--E)}.lrow.open .i{transform:rotate(90deg)}
+.lsteps{display:none;gap:8px}.lsteps.open{display:grid}
+.lsteps .step{background:#ffffff06;font-size:14px;min-height:50px}
+.field{display:flex;gap:8px;padding:6px 6px 6px 18px;border-radius:26px;background:var(--card2);align-items:center}
+.field input{flex:1;min-height:44px;border:0;background:none;color:var(--ink);font:16px Geist;outline:none}
+.field button{width:44px;height:44px;border-radius:50%;background:var(--a);color:#fff;display:grid;place-items:center}
+/* ---------- identity page (board A + board E) ---------- */
+.idtop{display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 20px 16px;text-align:center}
+.pr{position:relative;width:210px;height:210px}
+.pr .ph{position:absolute;inset:26px;border-radius:50%;overflow:hidden;box-shadow:0 20px 50px color-mix(in srgb,var(--a) 45%,transparent)}
+.pr label{position:absolute;right:30px;bottom:30px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;z-index:2}
+.pr input{position:absolute;opacity:0;width:1px;height:1px}
+.pr .tl{position:absolute;font-size:12px;font-weight:600;transition:color .3s}
+.idtop h3{margin:0;font-size:26px;letter-spacing:-.03em;line-height:1.05}
+.idtop p{margin:0;font-size:16px;color:#ffffffd0;max-width:300px;text-wrap:balance}
+.chips{display:flex;gap:8px;justify-content:center}
+.chip{display:flex;gap:7px;align-items:center;height:40px;padding:0 14px 0 5px;border-radius:20px;background:var(--card2);font-size:13.5px;font-weight:600;color:var(--mut);transition:background .3s,color .3s}
+.chip .ph{width:30px;height:30px;border-radius:50%}
+.chip[aria-pressed=true]{background:#fff;color:#0B0B0F}
+.month{padding:16px 14px 14px;border-radius:28px}
+.mh{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 10px}
+.mh b{font-size:15px}.mh span{font-size:13px;color:var(--mut)}.mh span b{color:var(--ink);font-size:13px}
+.wd,.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd{font-size:11px;color:var(--mut);text-align:center;margin-bottom:4px}
+.cal i{aspect-ratio:1;display:grid;place-items:center;border-radius:50%}
+.cal svg{width:100%;height:100%;display:block}
+.cal i.t{box-shadow:0 0 0 1.5px var(--ink)}
+.cal i.x{visibility:hidden}
+.ticks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tick{position:relative;overflow:hidden;display:flex;gap:10px;align-items:center;padding:14px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);text-align:left;min-height:64px}
+.tick::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--a) 30%,transparent);transform:scaleX(0);transform-origin:left}
+.tick.holding::before{transform:scaleX(1);transition:transform .65s linear}
+.tick>*{position:relative}.tick b{display:block;font-size:14.5px}.tick small{display:block;font-size:12px;color:var(--mut);line-height:1.25}
+.cue{display:flex;justify-content:space-between;align-items:center;padding:16px;border-radius:22px;background:#ffffff08;width:100%;font-size:14.5px;min-height:56px}
+/* ---------- streaks (prototype 1, kept) ---------- */
+.seg{display:flex;padding:4px;border-radius:24px;background:var(--card2);margin:0 14px 12px}
+.seg button{flex:1;min-height:44px;border-radius:20px;font-weight:600;font-size:14px;color:var(--mut);transition:background .3s,color .3s}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.hgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:0 12px 20px}
+.hab{padding:14px 12px 12px;border-radius:26px;text-align:left;background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--a) 32%,transparent),transparent 75%),var(--card);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--a) 30%,transparent)}
+.hab h4{margin:0 0 10px 4px;font-size:14px;font-weight:600}
+.hcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.hcal i{aspect-ratio:1;border-radius:5px;background:var(--off)}
+.hcal i.l1{background:color-mix(in srgb,var(--a) 28%,transparent)}.hcal i.l2{background:color-mix(in srgb,var(--a) 50%,transparent)}.hcal i.l3{background:color-mix(in srgb,var(--a) 75%,transparent)}.hcal i.l4{background:var(--a);box-shadow:0 0 8px color-mix(in srgb,var(--a) 60%,transparent)}
+.hab{cursor:pointer;transition:transform .25s var(--E)}.hab:active{transform:scale(.98)}
+.hab h4{display:flex;justify-content:space-between;align-items:center}.hab h4 .i{width:16px;height:16px;color:var(--mut)}
+.hcal i.t{box-shadow:0 0 0 1.5px var(--ink)}
+.hcal svg{width:100%;height:100%;display:block}
+.m-pics .hcal i{background:none;border-radius:50%}
+.ck{margin-top:10px;width:100%;min-height:44px;border-radius:22px;background:color-mix(in srgb,var(--a) 28%,transparent);font-weight:700;font-size:14px}
+.ck.did{background:var(--a);color:#fff}
+.legend{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;font-size:12.5px;color:var(--mut);padding:4px 14px 8px;align-items:center}
+.legend svg{width:20px!important;height:20px!important;display:inline-block!important;vertical-align:-5px;margin-right:3px}
+/* ---------- playbook cards ---------- */
+.rule{padding:16px;border-radius:22px;font-size:15px;line-height:1.35;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.rule small{display:block;color:var(--mut);font-size:12px;margin-top:6px}
+.rule.note{box-shadow:inset 0 0 0 1px var(--line),inset 4px 0 0 var(--c)}
+.prow{display:flex;align-items:center;gap:12px;padding:12px 10px 12px 16px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line),inset 4px 0 0 var(--c)}
+.prow .num{flex:none;width:24px;font-size:30px;color:var(--c);text-align:center}
+.pmain{flex:1;text-align:left;display:grid;gap:2px;min-height:44px}.pmain b{font-size:16px}.pmain span{font-size:13.5px;color:var(--mut)}
+.up{flex:none;width:44px;height:44px;border-radius:50%;background:#ffffff0d;display:grid;place-items:center}.up .i{width:18px;height:18px}
+.smallb{margin-top:10px;width:100%;min-height:44px;border-radius:22px;background:#ffffff0f;color:#ffffffcc;font-size:14px;font-weight:600;display:flex;gap:8px;align-items:center;justify-content:center}.smallb .i{width:16px;height:16px}
+.drow{display:flex;gap:10px;align-items:center;padding:14px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:14.5px}
+.tyb{flex:none;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:10px;background:color-mix(in srgb,var(--a) 22%,transparent);color:var(--a)}
+.sortbtn{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:22px;background:linear-gradient(135deg,#3B82F6,#8B5CF6);color:#fff;text-align:left;width:100%}.sortbtn b{display:block;font-size:16px}.sortbtn small{display:block;opacity:.85;font-size:12.5px}
+.sortcard{display:grid;gap:10px;justify-items:start;padding:18px;border-radius:22px;background:#ffffff0d}.sortcard b{font-size:20px;line-height:1.25;letter-spacing:-.01em}
+button.rule{width:100%;text-align:left;transition:transform .25s var(--E)}button.rule:active{transform:scale(.98)}
+.rules{display:grid;gap:10px}
+.cue{text-align:left}.pen{display:flex;gap:6px;align-items:center;padding:8px 12px;border-radius:16px;background:#ffffff12;font-size:13px;font-weight:600}.pen .i{width:16px;height:16px}
+/* big streak page */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stats div{padding:14px 6px 10px;border-radius:20px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);text-align:center}
+.stats b{display:block;font-size:26px;color:var(--a)}.stats small{font-size:11px;color:var(--mut)}
+.cal.bigcal{gap:4px 4px}.cal.bigcal i,.cal.bigcal button{aspect-ratio:auto;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:12px;padding:3px 0 2px}
+.bigcal span{display:block;width:34px;height:34px}.bigcal em{font-style:normal;font-size:10.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.cal.bigcal .t{box-shadow:0 0 0 1.5px var(--ink)}
+.bars{display:grid;gap:12px;padding:16px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.bar2{display:grid;grid-template-columns:72px 1fr 28px;align-items:center;gap:10px;font-size:13.5px}
+.bar2 i{height:8px;border-radius:4px;background:var(--off);overflow:hidden}.bar2 i::after{content:"";display:block;height:100%;width:var(--p);background:var(--a);border-radius:4px}
+.bar2 b{text-align:right;font-variant-numeric:tabular-nums;font-size:13px}
+.grow{display:flex;justify-content:space-between;padding:14px 10px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.grow span{display:flex;flex-direction:column;align-items:center;gap:6px;width:62px}.grow svg{width:30px!important;height:30px!important}.grow small{font-size:10.5px;color:var(--mut);text-align:center;line-height:1.2}
+/* edit forms in the sheet */
+.sheet form{display:grid;gap:6px}.sheet form.field{display:flex;background:#ffffff10}
+.in,.sheet textarea,.edr input{width:100%;min-height:44px;border:0;border-radius:14px;background:#ffffff10;color:var(--ink);font:15px/1.35 Geist;padding:10px 12px;outline:none;resize:none}
+.in:focus,.sheet textarea:focus,.edr input:focus{box-shadow:0 0 0 1.5px var(--a)}
+.eds{display:grid;gap:6px}.edr{display:flex;gap:6px}.edr .x{flex:none;width:44px;height:44px;border-radius:14px;background:#ffffff0a;color:var(--mut);font-size:20px}
+.addln{min-height:42px;border-radius:14px;box-shadow:inset 0 0 0 1px #ffffff22;color:var(--mut);font-size:14px}
+.pins{display:flex;flex-wrap:wrap;gap:6px}.pin{height:40px;padding:0 14px;border-radius:20px;background:#ffffff10;font-size:13.5px;font-weight:600;transition:background .25s,color .25s}.pin[aria-pressed=true]{background:var(--a);color:#fff}
+.pin[data-add],.pin[data-to]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--a) 55%,transparent)}
+.row2{display:flex;gap:8px;margin:6px 0 -20px;padding:10px 0 20px;position:sticky;bottom:-20px;background:linear-gradient(transparent,#1d1e25 28%)}.row2 button{flex:1;min-height:50px;border-radius:25px;font-weight:700}.ghost{background:#33343c}.solid{background:var(--a);color:#fff}
+/* ---------- sheet, toast, burst ---------- */
+.scrim{position:absolute;inset:0;z-index:40;background:#000a;opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:10px;right:10px;bottom:10px;z-index:41;border-radius:32px;padding:20px;transform:translateY(120%);transition:transform .5s var(--E);background:#1b1c23d9;backdrop-filter:blur(30px) saturate(160%);-webkit-backdrop-filter:blur(30px) saturate(160%);box-shadow:inset 0 1px 0 #ffffff26;max-height:75%;overflow:auto}
+.sheet.on{transform:none}
+.sheet h3{margin:0 0 4px;font-size:20px}.sheet p{margin:0 0 14px;font-size:13.5px;color:var(--mut)}
+.sheet h4{margin:14px 0 6px;font-size:13px;color:var(--mut)}.sheet ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14.5px}
+.toast{position:absolute;left:50%;bottom:36px;z-index:50;transform:translate(-50%,120px);padding:10px 16px;border-radius:20px;font-size:13.5px;font-weight:600;transition:transform .45s var(--E);white-space:nowrap}
+.toast.on{transform:translate(-50%,0)}
+.burst{position:absolute;z-index:60;width:8px;height:8px;border-radius:3px;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="phone" id="ph">
+    <div class="view" id="home"></div>
+    <button class="fab" id="fab" aria-label="Quick capture"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <div class="scrim" id="scrim"></div>
+    <div class="sheet" id="sheet"></div>
+    <div class="toast glass" id="toast"></div>
+  </div>
+  <aside class="side">
+    <h1>Becoming, prototype 2</h1>
+    <p>Your picks: the zoom stack from video 13 as Home, glass folders inside each section, the photo-ring identity page with the flower month, the colourful streak grids, and the improved to-do page.</p>
+    <h2>3 levels, never more</h2>
+    <ul class="try">
+      <li><kbd>1</kbd>Home: 4 pages in a stack</li>
+      <li><kbd>2</kbd>Tap a page: its glass folders</li>
+      <li><kbd>3</kbd>Tap a folder: the to-do, identity or rules page</li>
+    </ul>
+    <h2>Things to try</h2>
+    <ul class="try">
+      <li><kbd>Pinch</kbd>out (or back) to go up one level</li>
+      <li><kbd>Hold</kbd>the NEXT button, or a tick, to confirm it</li>
+      <li><kbd>Tap</kbd>the camera to add your own photo</li>
+      <li><kbd>Tap</kbd>"Later" to unfold the rest of the steps</li>
+      <li><kbd>Switch</kbd>Dots / Flowers on Streaks</li>
+      <li><kbd>Tap</kbd>a streak grid to open it big, then tap a day</li>
+      <li><kbd>Write</kbd>a card inside a Playbook folder; tap a card to edit it</li>
+      <li><kbd>Edit</kbd>an identity's thoughts, choices and behaviors</li>
+    </ul>
+    <label class="snd"><input type="checkbox" id="snd" checked> Sounds and vibration</label>
+  </aside>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- A day grows with the ticks you keep: g0 slipped (dashed ring), g1 a sprout, g2 two leaves, g3 a bud, g4 a full flower with a glow. -->
+  <symbol id="g0" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.8" fill="none" stroke="#ffffff40" stroke-width="1.4" stroke-dasharray="1.9 2.1"/></symbol>
+  <symbol id="g1" viewBox="0 0 24 24"><ellipse cx="12" cy="20" rx="4" ry="1.2" fill="currentColor" opacity=".35"/><path d="M12 19.5v-5.5" stroke="#4ADE80" stroke-width="1.8" stroke-linecap="round"/><path d="M12 15.2c-3.8.2-5.4-2-5.4-4.6 3.1-.2 5.4 1.6 5.4 4.6z" fill="#4ADE80"/></symbol>
+  <symbol id="g2" viewBox="0 0 24 24"><ellipse cx="12" cy="20.5" rx="4.4" ry="1.2" fill="currentColor" opacity=".35"/><path d="M12 20v-10" stroke="#4ADE80" stroke-width="1.8" stroke-linecap="round"/><path d="M12 16.6c-3.8.2-5.4-2-5.4-4.6 3.1-.2 5.4 1.6 5.4 4.6z" fill="#4ADE80"/><path d="M12 13.4c3.8.2 5.4-2 5.4-4.6-3.1-.2-5.4 1.6-5.4 4.6z" fill="#22C55E"/></symbol>
+  <symbol id="g3" viewBox="0 0 24 24"><path d="M12 21.5v-9" stroke="#4ADE80" stroke-width="1.7" stroke-linecap="round"/><path d="M12 18.6c-3.2.2-4.6-1.7-4.6-3.9 2.7-.2 4.6 1.3 4.6 3.9z" fill="#4ADE80"/><path d="M12 3c-3 1.8-4.2 4.2-4.2 6.4 0 2.4 1.9 3.9 4.2 3.9s4.2-1.5 4.2-3.9C16.2 7.2 15 4.8 12 3z" fill="currentColor"/><path d="M12 5.5v7" stroke="#ffffff59" stroke-width="1"/><path d="M8.3 10.8c1.1 2.1 2.4 2.6 3.7 2.6s2.6-.5 3.7-2.6c-1.3.6-2.4.9-3.7.9s-2.4-.3-3.7-.9z" fill="#22C55E"/></symbol>
+  <symbol id="g4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.5" fill="currentColor" opacity=".2"/><g fill="currentColor"><ellipse cx="12" cy="5.6" rx="3.1" ry="4.4"/><ellipse cx="12" cy="5.6" rx="3.1" ry="4.4" transform="rotate(45 12 12)"/><ellipse cx="12" cy="5.6" rx="3.1" ry="4.4" transform="rotate(90 12 12)"/><ellipse cx="12" cy="5.6" rx="3.1" ry="4.4" transform="rotate(135 12 12)"/><ellipse cx="12" cy="5.6" rx="3.1" ry="4.4" transform="rotate(180 12 12)"/><ellipse cx="12" cy="5.6" rx="3.1" ry="4.4" transform="rotate(225 12 12)"/><ellipse cx="12" cy="5.6" rx="3.1" ry="4.4" transform="rotate(270 12 12)"/><ellipse cx="12" cy="5.6" rx="3.1" ry="4.4" transform="rotate(315 12 12)"/></g><circle cx="12" cy="12" r="3.4" fill="#FFC93C"/><circle cx="12" cy="12" r="1.3" fill="#B5462B"/></symbol>
+</svg>
+<script>
+{
+const $ = s => document.querySelector(s);
+const ph = $('#ph'), home = $('#home');
+const E = 'cubic-bezier(.22,1,.36,1)';
+const ic = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const IC = {
+  back: '<path d="M15 5l-7 7 7 7"/>', check: '<path d="M5 12.5l4.5 4.5L19 7"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>', chev: '<path d="M9 5l7 7-7 7"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>', menu: '<path d="M4 7h16M4 12h16M4 17h10"/>', bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  book: '<path d="M4 5h6a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H4zM20 5h-6a3 3 0 0 0-3 3v11a2 2 0 0 1 2-2h7z"/>', code: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>', gym: '<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-4 4-6 7-6s6 2 7 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14c2 .8 3.4 2.8 4 6"/>', rep: '<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/>',
+  rule: '<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>', bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>', home: '<path d="M4 11 12 4l8 7v9H4z"/>', mist: '<path d="M4 12h16M7 16h10M9 8h6"/>', pen: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14 6 4 4"/>', star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>', note: '<path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h6"/>', up: '<path d="M12 19V5M6 11l6-6 6 6"/>', sort: '<path d="M4 6h16M7 12h10M10 18h4"/>', shrink: '<path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/>'
+};
+// ---------- sample content ----------
+const AREAS = [
+  { id: 'study', n: 'Study', c: '#3B82F6', ic: 'book', next: 'Open Chapter 1, solve question 1', steps: ['Open Chapter 1, solve question 1', 'Make 5 flash cards', 'Explain it out loud once'], later: ['Chapter 1 exercises', 'Solve 2023 PYQ paper', 'Revise formulas sheet', 'Chapter 2 reading'], done: 1, rule: 'Phone goes in the other room before I study.', ids: ['student', 'learner'] },
+  { id: 'coding', n: 'Coding', c: '#8B5CF6', ic: 'code', next: 'Fix the login bug', steps: ['Fix the login bug', 'Write my guess before asking AI', 'Push one commit'], later: ['Add a settings screen', 'Read about indexes'], done: 0, rule: 'No AI until I write my own guess.', ids: ['engineer'] },
+  { id: 'gym', n: 'Gym', c: '#F97316', ic: 'gym', next: 'Leg day: 4 × 10 squats', steps: ['Leg day: 4 × 10 squats', 'Stretch 10 minutes'], later: ['Book a form check'], done: 0, rule: 'Gym bag packed the night before.', ids: ['body'] },
+  { id: 'friends', n: 'Friends', c: '#EC4899', ic: 'users', next: 'Call Rahul at 7 pm', steps: ['Call Rahul at 7 pm'], later: ['Plan Sunday cricket'], done: 0, rule: 'Reply to messages after work, not during.', ids: ['friend'] },
+];
+const IDS = {
+  engineer: { n: 'Independent Engineer', area: 'coding', c: '#8B5CF6', iam: 'I am a software engineer who solves problems on my own.', k: 1, best: 18, streak: 12 },
+  student: { n: 'Focused Student', area: 'study', c: '#3B82F6', iam: 'I am a student who starts before I feel ready.', k: 0, best: 11, streak: 8 },
+  learner: { n: 'Calm Learner', area: 'study', c: '#06B6D4', iam: 'I am a learner who stays calm when it gets hard.', k: 2, best: 6, streak: 3 },
+  body: { n: 'Strong Body', area: 'gym', c: '#F97316', iam: 'I am someone who shows up for my body.', k: 3, best: 9, streak: 5 },
+  friend: { n: 'Good Friend', area: 'friends', c: '#EC4899', iam: 'I am a friend people can count on.', k: 2, best: 7, streak: 4 },
+};
+// The 4 ticks. Each tick's small line is the first line of its list below, so editing a list changes tonight's check-in.
+const TK = [['Thought', 'Thought cues'], ['Choice', 'Choices'], ['Behavior', 'Behaviors'], ['Feeling', 'Feel instead']];
+const CUE = {
+  engineer: { 'Thought cues': ['What do I know so far?', 'Bugs are puzzles, not proof I\'m bad'], Choices: ['My guess before AI', 'Read the error message fully'], Behaviors: ['Code 25 min, mood or not', 'Push one commit a day'], 'Feel instead': ['Curious, not scared'], 'Old emotions to drop': ['Fear of looking stupid', 'Panic when nothing works'] },
+  student: { 'Thought cues': ['Starting is the hard part, not the work'], Choices: ['Open the book before the phone'], Behaviors: ['Study 25 min, then a break'], 'Feel instead': ['Calm and steady'], 'Old emotions to drop': ['Guilt about yesterday'] },
+  learner: { 'Thought cues': ['Hard means I am learning'], Choices: ['Slow down instead of quitting'], Behaviors: ['Re-read once, then try again'], 'Feel instead': ['Patient with myself'], 'Old emotions to drop': ['Shame when I don\'t get it fast'] },
+  body: { 'Thought cues': ['Showing up is the workout'], Choices: ['Gym bag over the snooze button'], Behaviors: ['Warm up, then the first set'], 'Feel instead': ['Proud of the effort'], 'Old emotions to drop': ['Comparing myself to others'] },
+  friend: { 'Thought cues': ['People remember who checked in'], Choices: ['Reply today, not "later"'], Behaviors: ['One message or call a day'], 'Feel instead': ['Warm and present'], 'Old emotions to drop': ['Awkward about the long gap'] },
+};
+const nextOf = a => a.steps[a.done] || (a.steps.length ? 'All done for today' : 'Write your first step below');
+const areaOf = id => AREAS.find(a => a.id === id);
+const rankOf = id => PRIO.findIndex(p => p.area === id);
+const sortedAreas = () => [...AREAS].sort((a, b) => { const x = rankOf(a.id), y = rankOf(b.id); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); });
+const TAGS = () => ['General', ...Object.values(IDS).map(d => d.n)];
+const tagColor = t => (Object.values(IDS).find(d => d.n === t) || { c: '#9496A1' }).c;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// Overview: your ranked priority areas (one short line each), free notes, and the brain dump.
+const PRIO = [{ area: 'study', line: 'Exam in 3 weeks. Chapter 1 first.' }, { area: 'coding', line: 'Ship the login fix this week.' }, { area: 'gym', line: '4 days a week, legs included.' }];
+const NOTES = [{ t: 'Engineers I admire debug calmly. Copy that.', tag: 'Independent Engineer' }, { t: 'Exam dates: maths 2 Jan, physics 5 Jan.', tag: 'General' }, { t: 'My best study time is 7 to 9 am.', tag: 'Focused Student' }];
+const TYPES = { Task: '#3B82F6', Idea: '#FACC15', Worry: '#F472B6', Note: '#A78BFA', Question: '#34D399' };
+const DUMP = [{ t: 'Buy a new notebook', type: 'Task' }, { t: 'App idea: streaks for water', type: 'Idea' }, { t: 'Did I reply to Rahul?', type: 'Worry' }, { t: 'Ask sir how chapter 4 is marked', type: 'Question' }];
+let dumpType = 'Task', todoTab = 'areas';
+// Overview folders you make yourself: each holds cards like Notes.
+const OVF = [];
+// 20 glowing colours. A new area, identity or folder gets the first colour nobody uses yet, so colours don't repeat.
+const PALETTE = ['#3B82F6', '#8B5CF6', '#F97316', '#EC4899', '#06B6D4', '#22C55E', '#FACC15', '#F43F5E', '#A3E635', '#6366F1', '#D946EF', '#14B8A6', '#FB923C', '#0EA5E9', '#C084FC', '#10B981', '#FF5C8A', '#FDE047', '#7DD3FC', '#E11D48'];
+const usedColors = () => [...AREAS.map(a => a.c), ...Object.values(IDS).map(d => d.c), ...OVF.map(f => f.c)].map(c => c.toUpperCase());
+const nextColor = () => PALETTE.find(c => !usedColors().includes(c)) || PALETTE[usedColors().length % PALETTE.length];
+const swatches = cur => `<div class="sw">${PALETTE.map(c => `<button type="button" class="swb" style="--s:${c}" data-c="${c}" aria-pressed="${c === cur}" aria-label="Colour ${c}"></button>`).join('')}</div>`;
+function pickSwatch(onPick) { sh.querySelectorAll('.swb').forEach(b => b.addEventListener('click', () => { sh.querySelectorAll('.swb').forEach(x => x.setAttribute('aria-pressed', x === b)); sh.style.setProperty('--a', b.dataset.c); onPick(b.dataset.c); S.tap(); })); }
+const ROUT = [['Water 2 L', '#22D3EE'], ['Morning sunlight', '#FACC15'], ['Read 10 pages', '#A78BFA'], ['Walk 20 min', '#34D399'], ['No reels before noon', '#F472B6']];
+const RULES = Object.fromEntries(Object.entries({ Environment: ['Work at the desk, never on the bed.', 'Phone in another room while studying.', 'Water bottle filled before I sit down.'], 'Past mistakes': ['I planned 10 tasks and did none. Max 3.', 'I waited to feel ready. Start before ready.'], Knowledge: ['Same thoughts lead to the same choices.', 'Identity grows from small votes, daily.', 'Never miss twice.'], Rules: ['If I open my phone in study time, it goes in the other room.', 'No coding with AI before my own guess.'] })
+  .map(([k, l]) => [k, l.map((t, i) => ({ t, pin: ['Study', 'All areas', 'Coding'][i % 3] }))]));
+const LV = [2,3,1,0,2,3,3,2,0,1,2,3,3,3,1,2,0,2,3,2,1,0,0,3,2,3,3,1,2,3,3,2,3,3,2];
+// Sample history: one value per day, 0 = slipped … 4 = all 4 ticks (a full flower).
+const hist = k => LV.map((v, i) => { const r = (v + k * (i % 3) + (k > 1 ? i % 2 : 0)) % 4; return r === 0 ? i % 2 : r + 1; });
+const today = {}; Object.keys(IDS).forEach(k => today[k] = k === 'engineer' ? [1, 1, 0, 0] : [1, 0, 0, 0]);
+const photos = {};
+// ---------- feedback ----------
+// Sound: soft marimba-like notes (a sine plus quiet overtones, gentle attack, slow fade) on one calm
+// C major pentatonic scale, so any mix of taps sounds like a tune. A small echo makes them feel warm.
+// Touch: short, light vibrations; a done moment gets a soft triple pulse.
+let ac, out;
+const PENTA = [261.63, 293.66, 329.63, 392, 440];
+const snap = f => { let best = f, dm = 9; for (let o = -2; o <= 3; o++) for (const p of PENTA) { const n = p * 2 ** o, d = Math.abs(Math.log(n / f)); if (d < dm) { dm = d; best = n; } } return best; };
+const buzz = p => { try { $('#snd').checked && navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+function audio() {
+  if (ac) return ac;
+  ac = new AudioContext();
+  const comp = ac.createDynamicsCompressor(); comp.threshold.value = -20; comp.ratio.value = 3; comp.connect(ac.destination);
+  out = ac.createGain(); out.gain.value = .9; out.connect(comp);
+  const dl = ac.createDelay(), fb = ac.createGain(), lp = ac.createBiquadFilter(), wet = ac.createGain();
+  dl.delayTime.value = .19; fb.gain.value = .28; lp.type = 'lowpass'; lp.frequency.value = 1700; wet.gain.value = .22;
+  out.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(wet); wet.connect(comp);
+  return ac;
+}
+function note(f, { at = 0, dur = .45, vol = .13, bright = 1 } = {}) {
+  if (!$('#snd').checked) return;
+  try {
+    const a = audio(), t = a.currentTime + .01 + at, g = a.createGain(), lp = a.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 2600 * bright; lp.connect(g); g.connect(out);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0008, t + dur);
+    [[1, 1, 'sine'], [4, .16, 'sine'], [2, .1, 'triangle']].forEach(([m, v, type]) => {
+      const o = a.createOscillator(), og = a.createGain(); o.type = type; o.frequency.value = f * m;
+      og.gain.setValueAtTime(v, t); og.gain.exponentialRampToValueAtTime(.0005, t + (m > 1 ? dur * .35 : dur));
+      o.connect(og).connect(lp); o.start(t); o.stop(t + dur + .05);
+    });
+  } catch (e) {}
+}
+const S = {
+  tap: () => { note(880, { dur: .25, vol: .07, bright: .7 }); buzz(5); },
+  open: () => { note(523.25, { dur: .55, vol: .09 }); note(783.99, { at: .07, dur: .65, vol: .08 }); buzz(7); },
+  close: () => { note(659.25, { dur: .45, vol: .08 }); note(392, { at: .06, dur: .55, vol: .08 }); buzz(5); },
+  on: () => { note(783.99, { dur: .6, vol: .12 }); note(1174.66, { at: .06, dur: .5, vol: .05 }); buzz([10, 40, 14]); },
+  off: () => { note(329.63, { dur: .35, vol: .09, bright: .45 }); buzz(7); },
+  done: () => { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => note(f, { at: i * .09, dur: 1.2, vol: .1 })); buzz([12, 60, 12, 60, 30]); },
+};
+const fx = f => { note(snap(f), { dur: .35, vol: .08 }); buzz(5); };
+const chord = S.done;
+// A soft rising tone while a hold-to-confirm fills, with light ticks of vibration; it fades if you let go early.
+function swell() {
+  if (!$('#snd').checked) return () => {};
+  buzz([4, 140, 4, 140, 4, 140, 4]);
+  try {
+    const a = audio(), t = a.currentTime, o = a.createOscillator(), g = a.createGain(), lp = a.createBiquadFilter();
+    o.type = 'triangle'; o.frequency.setValueAtTime(261.63, t); o.frequency.exponentialRampToValueAtTime(523.25, t + .65);
+    lp.type = 'lowpass'; lp.frequency.value = 900; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .6);
+    o.connect(lp).connect(g).connect(out); o.start(t);
+    return () => { const n = a.currentTime; g.gain.cancelScheduledValues(n); g.gain.setValueAtTime(g.gain.value, n); g.gain.linearRampToValueAtTime(0, n + .12); o.stop(n + .15); buzz(0); };
+  } catch (e) { return () => {}; }
+}
+const toast = t => { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1700); };
+const burst = (el, color) => {
+  const p = ph.getBoundingClientRect(), r = el.getBoundingClientRect(), x = r.left - p.left + r.width / 2, y = r.top - p.top + r.height / 2;
+  for (let i = 0; i < 16; i++) {
+    const b = document.createElement('i'); b.className = 'burst'; b.style.cssText = `left:${x}px;top:${y}px;background:${i % 3 ? color : '#FFC93C'}`; ph.append(b);
+    const a = Math.PI * 2 * i / 16, d = 50 + Math.random() * 50;
+    b.animate([{ transform: 'translate(-50%,-50%)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d - 4}px,${Math.sin(a) * d - 4}px) rotate(${Math.random() * 300}deg) scale(.4)`, opacity: 0 }], { duration: 800, easing: E }).onfinish = () => b.remove();
+  }
+};
+const hold = (el, fn) => {
+  let tm, end = () => {}; const stop = () => { clearTimeout(tm); el.classList.remove('holding'); end(); end = () => {}; };
+  el.addEventListener('pointerdown', () => { el.classList.add('holding'); end = swell(); tm = setTimeout(() => { end(); end = () => {}; el.classList.remove('holding'); fn(); }, 650); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => el.addEventListener(t, stop));
+};
+// ---------- shared drawings ----------
+const photo = (id, cls = 'ph', extra = '') => `<div class="${cls}" style="--a:${IDS[id].c};${photos[id] ? `background-image:url(${photos[id]})` : ''}${extra}"></div>`;
+function arcs(t, c, w = 6) { // today's 4 ticks as 4 arcs around the photo: Thought top-right, Choice bottom-right, Behavior bottom-left, Feeling top-left
+  return `<svg class="arc" viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%" aria-hidden="true">${[0, 1, 2, 3].map(k => { const a0 = -90 + k * 90 + 7, a1 = a0 + 76, r = 45, R = x => x * Math.PI / 180; return `<path d="M${50 + r * Math.cos(R(a0))} ${50 + r * Math.sin(R(a0))}A${r} ${r} 0 0 1 ${50 + r * Math.cos(R(a1))} ${50 + r * Math.sin(R(a1))}" fill="none" stroke="${t[k] ? c : '#ffffff1f'}" stroke-width="${w}" stroke-linecap="round"/>`; }).join('')}</svg>`;
+}
+const glyph = (l, c = '#888') => `<svg width="100%" height="100%" style="display:block;color:${c}"><use href="#g${l}"/></svg>`;
+const GROW = ['Slipped', '1 · sprout', '2 · leaves', '3 · bud', '4 · bloom'];
+const cnt = a => a.reduce((s, x) => s + x, 0);
+const lvlOf = n => n;
+// ---------- HOME: the stack (video 13) ----------
+function renderHome() {
+  const e = IDS.engineer;
+  home.innerHTML = `<div class="top"><div class="t"><small>Sunday, 6 December</small><h2>Becoming</h2></div><button class="ib" aria-label="Menu">${ic(IC.menu)}</button></div>
+  <div class="stack">
+    <button class="pgc glow ovc" data-go="overview" style="--a:#CBD5E1"><span class="ovt">Overview</span></button>
+    <button class="pgc glow" data-go="identity" style="--a:#7C5CFF"><span class="idrow">${Object.keys(IDS).slice(0, 4).map(k => `<span class="mini-ring">${arcs(today[k], IDS[k].c, 7)}${photo(k)}</span>`).join('')}</span><span class="dayb">Day <b class="num">12</b></span></button>
+    <button class="pgc glow" data-go="todo" style="--a:#3B82F6;min-height:214px"><span class="h">To-do<em>Today</em></span><span class="lab" style="margin-top:14px">${(areaOf(PRIO[0] && PRIO[0].area) || AREAS[0]).n} · next</span><b style="font-size:22px;letter-spacing:-.02em;line-height:1.15;text-wrap:balance">${esc(nextOf(areaOf(PRIO[0] && PRIO[0].area) || AREAS[0]))}</b>
+      <span class="areas">${sortedAreas().map(a => `<span style="--c:${a.c};--p:${Math.round(a.done / a.steps.length * 100)}%"><b>${a.n}</b>${a.done}/${a.steps.length}<i></i></span>`).join('')}</span></button>
+    <button class="pgc glow" data-go="streaks" style="--a:#F59E0B;min-height:176px"><span class="h">Streaks<em>27 of last 35 days</em></span><span class="mgr">${AREAS.map((a, k) => `<span class="mg">${hist(k).slice(-28).map(l => `<i style="${l ? `background:${a.c};opacity:${.2 + l * .2}` : ''}"></i>`).join('')}</span>`).join('')}</span></button>
+    <button class="pgc glow" data-go="playbook" style="--a:#14B8A6;min-height:150px"><span class="h">Playbook<em>3 reminders today</em></span><span class="lab" style="margin-top:14px">Today's reminder</span><b style="font-size:17px;line-height:1.3;font-weight:600;max-width:290px">Work at the desk, never on the bed.</b></button>
+  </div>`;
+  home.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => push(b, SECTIONS[b.dataset.go])));
+}
+// ---------- LEVEL 2: sections as glass folders ----------
+const folder = ({ c, icon, name, count, line, pics, go }) => `<button class="fd" data-go="${go}" style="--a:${c}"><span class="body">${pics ? '<span class="pp a"></span><span class="pp b"></span>' + pics.map((p, i) => `<span class="pp pic" style="left:${16 + i * 30}%;--a:${IDS[p].c};${photos[p] ? `background:url(${photos[p]}) center/cover` : ''}"><span class="ph" style="--a:${IDS[p].c};position:absolute;inset:0;border-radius:50%;${photos[p] ? `background-image:url(${photos[p]})` : ''}"></span></span>`).join('') : '<span class="pp a"></span><span class="pp c"></span><span class="pp b"></span>'}<span class="front">${ic(IC[icon])}<small>${count}</small></span></span><b>${name}</b><span class="nx">${line}</span></button>`;
+const SECTIONS = {
+  todo: { a: '#3B82F6', html: () => `${topbar('To-do', 'Today')}<div class="seg" id="tseg"><button data-tab="areas" aria-pressed="${todoTab === 'areas'}">Areas</button><button data-tab="dump" aria-pressed="${todoTab === 'dump'}">${dumpLabel()}</button></div><div id="tbody">${todoTab === 'areas' ? areasHtml() : dumpHtml()}</div>` },
+  overview: { a: '#CBD5E1', html: () => `${topbar('Overview', 'The big picture')}<p class="intro">What matters most, and the notes you want to keep.</p><div class="folders">${folder({ c: '#F59E0B', icon: 'star', name: 'Priorities', count: PRIO.length + ' areas', line: PRIO.map(p => areaOf(p.area).n).join(' · ') || 'None yet', go: 'ov:prio' })}${folder({ c: '#A78BFA', icon: 'note', name: 'Notes', count: NOTES.length + ' notes', line: NOTES[0] ? NOTES[0].t : 'Empty', go: 'ov:notes' })}${OVF.map(f => folder({ c: f.c, icon: 'note', name: esc(f.n), count: f.cards.length + ' cards', line: f.cards[0] ? esc(f.cards[0].t) : 'Empty', go: 'ov:f:' + f.id })).join('')}<button class="fd new" id="ovnew"><span class="body"><span class="front">${ic(IC.plus)}</span></span><b style="color:var(--mut)">Add</b><span class="nx">A folder or a note</span></button></div>` },
+  identity: { a: '#7C5CFF', html: () => `${topbar('Identity', 'Who I\'m becoming')}<p class="intro">One folder per area. Some areas have two identities.</p><div class="folders">${AREAS.filter(a => a.ids.length).map(a => folder({ c: a.c, icon: a.ic, name: esc(a.n), count: a.ids.length + (a.ids.length > 1 ? ' identities' : ' identity'), line: a.ids.map(i => esc(IDS[i].n)).join(' · '), pics: a.ids, go: 'id:' + a.ids[0] })).join('')}<button class="fd new" id="idnew"><span class="body"><span class="front">${ic(IC.plus)}</span></span><b style="color:var(--mut)">New identity</b><span class="nx">Paste from AI</span></button></div>` },
+  playbook: { a: '#14B8A6', html: () => `${topbar('Playbook', 'Rules and knowledge')}<p class="intro">Each rule also shows up inside the area it's pinned to.</p><div class="folders">${Object.entries(RULES).map(([n, list], i) => folder({ c: ['#14B8A6', '#F59E0B', '#60A5FA', '#E879F9'][i], icon: ['home', 'mist', 'bulb', 'rule'][i], name: n, count: list.length + ' cards', line: list[0] ? list[0].t : 'Empty', go: 'pb:' + n })).join('')}<button class="fd new"><span class="body"><span class="front">${ic(IC.plus)}</span></span><b style="color:var(--mut)">New folder</b></button></div>` },
+  streaks: { a: '#F59E0B', html: () => streaksHtml() },
+};
+const topbar = (title, small, right = '') => `<div class="top"><button class="ib" data-back aria-label="Back">${ic(IC.back)}</button><div class="t"><small>${small}</small><h2>${title}</h2></div>${right}</div>`;
+// ---------- LEVEL 3 pages ----------
+function areaHtml(a) {
+  const id = IDS[a.ids[0]];
+  return `<div class="hero" style="--a:${a.c}"><div class="bar"><button class="ib glass" data-back aria-label="Back">${ic(IC.back)}</button><span class="segs" style="width:120px">${a.steps.map((s, i) => `<i class="${i < a.done ? 'on' : ''}"></i>`).join('')}</span></div>
+    <h3>${esc(a.n)}</h3>${id ? `<button class="who" data-id="${a.ids[0]}">${photo(a.ids[0])}<span>${esc(id.iam)}</span></button>` : ''}</div>
+  <div class="sec" style="--a:${a.c}">
+    ${a.rule ? `<div class="rulechip glass">${ic(IC.bolt)}<span><b>Before you start:</b> ${esc(a.rule)}</span></div>` : ''}
+    <div class="next glow glowt"><small>Next</small><b>${esc(nextOf(a))}</b>${a.done < a.steps.length ? `<button class="hold" id="hd"><span>Hold to mark done</span>${ic(IC.check)}</button><button class="smallb" id="tb">${ic(IC.shrink)}Too big? Make it smaller</button>` : ''}</div>
+    <span class="slab" style="padding:8px 6px 0">Today · max 3</span>
+    ${a.steps.slice(0, a.done + 3).map((s, i) => `<button class="step ${i < a.done ? 'on' : ''}"><span class="tk">${ic(IC.check)}</span><span>${esc(s)}</span></button>`).join('')}
+    <button class="lrow" id="lr"><span>Later · ${a.steps.slice(a.done + 3).length + a.later.length} more</span>${ic(IC.chev)}</button>
+    <div class="lsteps" id="ls">${[...a.steps.slice(a.done + 3), ...a.later].map(s => `<button class="step"><span class="tk">${ic(IC.check)}</span><span>${esc(s)}</span></button>`).join('')}</div>
+    <span class="slab" style="padding:8px 6px 0">Leave a next step for future you</span>
+    <form class="field" id="ln"><input placeholder="e.g. Tomorrow: redo question 4" aria-label="Next step for later"><button aria-label="Save">${ic(IC.arrow)}</button></form>
+    <div style="height:30px"></div></div>`;
+}
+function idHtml(key) {
+  const d = IDS[key], a = AREAS.find(x => x.id === d.area), t = today[key];
+  const h = [...histOf(key).slice(-30), lvlOf(cnt(t))];
+  return `<div style="--a:${d.c}">${topbar(esc(d.n), a.n + ' · identity')}
+  ${a.ids.length > 1 ? `<div class="chips" style="margin-bottom:6px">${a.ids.map(i => `<button class="chip" data-sw="${i}" aria-pressed="${i === key}">${photo(i)}${esc(IDS[i].n.split(' ')[0])}</button>`).join('')}</div>` : ''}
+  <div class="idtop"><div class="pr" id="pr">${arcs(t, d.c)}${photo(key)}<label class="glass" aria-label="Add your photo">${ic(IC.cam)}<input type="file" accept="image/*" id="pf"></label>
+    ${TK.map(([n], k) => `<span class="tl" style="${['top:4px;right:-14px', 'bottom:4px;right:-14px', 'bottom:4px;left:-18px', 'top:4px;left:-14px'][k]};color:${t[k] ? d.c : 'var(--mut)'}">${n}</span>`).join('')}</div>
+    <p>${esc(d.iam)}</p></div>
+  <div class="sec">
+    <div class="month glow" style="--a:color-mix(in srgb,${d.c} 70%,transparent)"><div class="mh"><b>December</b><span><b>Day ${d.streak}</b> · best ${d.best}</span></div>
+      <div class="wd">${'MTWTFSS'.split('').map(x => `<span>${x}</span>`).join('')}</div>
+      <div class="cal" id="cal">${h.map((l, i) => `<i class="${i === 30 ? 't' : ''}">${glyph(l, d.c)}</i>`).join('')}</div></div>
+    <span class="slab" style="padding:6px 6px 0">Tonight's check-in · hold to confirm</span>
+    <div class="ticks">${TK.map(([n, s], k) => `<button class="tick ${t[k] ? 'on' : ''}" data-t="${k}"><span class="tk">${ic(IC.check)}</span><span><b>${n}</b><small>${esc(CUE[key][s][0] || 'Add a line')}</small></span></button>`).join('')}</div>
+    <button class="cue" id="cues"><span><b style="display:block;font-weight:600">Thoughts, choices, behaviors</b><small style="color:var(--mut);font-size:12.5px">Read or edit everything for this identity</small></span><span class="pen">${ic(IC.pen)}Edit</span></button>
+    <div style="height:30px"></div></div></div>`;
+}
+let mode = 'pics';
+function streaksHtml() {
+  const rows = Object.keys(ROWS).map(k => [ROWS[k].n, ROWS[k].c, ROWS[k].k, k]);
+  return `${topbar('Streaks', 'Day 12 · best 18 · 27 of last 35')}
+  <div class="seg"><button data-m="dots" aria-pressed="${mode === 'dots'}">Dots</button><button data-m="pics" aria-pressed="${mode === 'pics'}">Flowers</button></div>
+  <div class="hgrid m-${mode}">${rows.map(([n, c, k, key]) => `<div class="hab" data-k="${key}" style="--a:${c}"><h4>${esc(n)}<span>${ic(IC.chev)}</span></h4><div class="hcal">${histOf(key).slice(-31).map((l, i) => `<i class="${mode === 'dots' ? 'l' + l : ''}${i === 30 ? ' t' : ''}">${mode === 'pics' ? glyph(l, c) : ''}</i>`).join('')}</div><button class="ck">Check in</button></div>`).join('')}</div>
+  <div class="legend">${mode === 'pics' ? GROW.map((g, l) => `<span>${glyph(l, '#EC4899')}${g}</span>`).join('') : 'Brighter = more ticks · grey = slipped, never red'}</div><p class="intro" style="text-align:center;padding-bottom:40px">Tap a grid to open it big.</p>`;
+}
+function routinesHtml() { return `<div style="--a:#22C55E">${topbar('Routines', 'Every day')}<div class="sec">${ROUT.map(([n, c], i) => `<button class="step ${i < 2 ? 'on' : ''}" style="--a:${c}"><span class="tk">${ic(IC.check)}</span><span>${n}</span></button>`).join('')}</div></div>`; }
+const ruleCard = (r, i) => `<button class="rule" data-i="${i}">${esc(r.t)}</button>`;
+function pbHtml(n) { return `${topbar(esc(n), 'Playbook folder')}<div class="sec"><form class="field" id="nr"><input placeholder="Write a new card…" aria-label="New card" maxlength="160"><button aria-label="Add card">${ic(IC.plus)}</button></form><div class="rules" id="rl">${RULES[n].map(ruleCard).join('')}</div><p class="intro" style="padding:4px 6px 30px">Tap a card to edit it, pin it to an area, or delete it.</p></div>`; }
+// The streak rows: every identity plus the routines. Each opens a big streak page.
+const ROWS = { ...Object.fromEntries(Object.entries(IDS).map(([k, d]) => [k, { n: d.n, c: d.c, k: d.k, streak: d.streak, best: d.best, id: true }])), water: { n: 'Water 2 L', c: '#22D3EE', k: 3, streak: 21, best: 21 } };
+// A brand-new identity starts with an empty month instead of sample history.
+const histOf = key => ROWS[key].streak || ROWS[key].best ? hist(ROWS[key].k) : Array(35).fill(0);
+const dayOf = i => new Date(2026, 11, 6 - (30 - i));
+function bigHtml(key) {
+  const r = ROWS[key], h = histOf(key).slice(-31); if (r.id) h[30] = cnt(today[key]);
+  const shown = h.filter(l => l > 0).length, full = h.filter(l => l === 4).length, lead = (dayOf(0).getDay() + 6) % 7;
+  return `<div style="--a:${r.c}"><div class="bhero"><div class="bar"><button class="ib glass" data-back aria-label="Back">${ic(IC.back)}</button><span class="lab">Last 31 days</span></div>
+    <h3>${esc(r.n)}</h3><div class="bignum"><b>${r.streak}</b><span>day<br>streak</span></div>
+    <div class="bstats glass">${[[r.best, 'best'], [shown, 'of 31 days'], [full, 'full blooms']].map(([v, l]) => `<div><b class="num">${v}</b><small>${l}</small></div>`).join('')}</div></div>
+  <div class="sec">
+    <div class="month bmon"><div class="mh"><b>7 Nov – 6 Dec</b><span>tap a day</span></div>
+      <div class="wd">${'MTWTFSS'.split('').map(x => `<span>${x}</span>`).join('')}</div>
+      <div class="cal bigcal" id="bc">${'<i class="x"></i>'.repeat(lead)}${h.map((l, i) => `<button class="${i === 30 ? 't' : ''}" data-i="${i}" data-l="${l}"><span>${glyph(l, r.c)}</span><em>${dayOf(i).getDate()}</em></button>`).join('')}</div></div>
+    ${r.id ? `<span class="slab" style="padding:6px 6px 0">Which ticks you kept</span><div class="bars">${TK.map(([n], j) => { const x = h.filter(l => l > j).length; return `<div class="bar2"><span>${n}</span><i style="--p:${Math.round(x / 31 * 100)}%"></i><b class="num">${x}</b></div>`; }).join('')}</div>` : ''}
+    <span class="slab" style="padding:6px 6px 0">How a day grows</span>
+    <div class="grow">${GROW.map((g, l) => `<span><i class="gb">${glyph(l, r.c)}</i><small>${g}</small></span>`).join('')}</div>
+    <div style="height:30px"></div></div></div>`;
+}
+// ---------- zoom layers (video 13), up to 3 deep ----------
+const stack = [];
+const topView = () => stack.length ? stack[stack.length - 1].el.querySelector('.view') : home;
+function push(src, sec) {
+  const html = typeof sec === 'string' ? page(sec) : sec.html();
+  const acc = getComputedStyle(src).getPropertyValue('--a') || '#3B82F6';
+  const el = document.createElement('div'); el.className = 'layer'; el.innerHTML = `<div class="view">${html}</div>`; el.style.setProperty('--a', acc);
+  ph.insertBefore(el, $('#scrim'));
+  const p = ph.getBoundingClientRect(), r = src.getBoundingClientRect();
+  const from = `inset(${r.top - p.top}px ${p.right - r.right}px ${p.bottom - r.bottom}px ${r.left - p.left}px round 30px)`;
+  const under = topView();
+  stack.push({ el, from, src, top: r.top - p.top, under, sec, go: src.dataset.go });
+  el.animate([{ clipPath: from }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 560, easing: E });
+  el.firstChild.animate([{ transform: `translateY(${Math.min(r.top - p.top - 40, 300)}px) scale(.9)`, opacity: 0 }, { opacity: 1, offset: .5 }, { transform: 'none', opacity: 1 }], { duration: 560, easing: E });
+  under.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.92)', opacity: .3 }], { duration: 560, easing: E, fill: 'forwards' });
+  src.style.visibility = 'hidden'; S.open();
+  $('#fab').style.display = 'none';
+  wire(el, typeof sec === 'string' ? sec : null);
+  pinch(el);
+}
+function pop() {
+  const s = stack.pop(); if (!s) return; S.close();
+  const v = s.el.firstChild;
+  s.el.animate([{ clipPath: 'inset(0px 0px 0px 0px round 44px)' }, { clipPath: s.from }], { duration: 460, easing: E, fill: 'forwards' });
+  v.animate([{ transform: v.style.transform || 'none', opacity: 1 }, { opacity: 0, offset: .6 }, { transform: `translateY(${Math.min(s.top - 40, 300)}px) scale(.9)`, opacity: 0 }], { duration: 460, easing: E, fill: 'forwards' });
+  s.under.getAnimations().forEach(x => x.cancel());
+  s.under.animate([{ transform: 'scale(.92)', opacity: .3 }, { transform: 'scale(1)', opacity: 1 }], { duration: 460, easing: E }).onfinish = () => {
+    s.el.remove(); s.src.style.visibility = '';
+    const below = stack[stack.length - 1]; let src = s.src;
+    if (!below) { const st = home.scrollTop; renderHome(); home.scrollTop = st; src = home.querySelector(`[data-go="${s.go}"]`) || src; }
+    else if (typeof below.sec !== 'string') { const v = below.el.firstChild, st = v.scrollTop; v.innerHTML = below.sec.html(); v.scrollTop = st; wire(below.el, null); src = v.querySelector(`[data-go="${s.go}"]`) || src; }
+    src.animate([{ transform: 'scale(.96)' }, { transform: 'scale(1.015)' }, { transform: 'none' }], { duration: 380, easing: E });
+    if (!stack.length) $('#fab').style.display = '';
+  };
+}
+function pinch(el) { // pinch out = up one level; trackpad pinch arrives as ctrl+wheel
+  let p0 = 0, wz = 1, wt; const v = el.firstChild;
+  const d = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  el.addEventListener('touchstart', e => { if (e.touches.length === 2) p0 = d(e.touches); }, { passive: true });
+  el.addEventListener('touchmove', e => { if (e.touches.length === 2 && p0) { e.preventDefault(); v.style.transform = `scale(${Math.max(.7, Math.min(1, d(e.touches) / p0))})`; } }, { passive: false });
+  el.addEventListener('touchend', e => { if (!p0 || e.touches.length) return; p0 = 0; const s = parseFloat((v.style.transform.match(/[\d.]+/) || [1])[0]); if (s < .88) pop(); else { v.animate([{ transform: v.style.transform }, { transform: 'none' }], { duration: 300, easing: E }); v.style.transform = ''; } });
+  el.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); wz = Math.min(1, wz - e.deltaY * .01); v.style.transform = `scale(${Math.max(.7, wz)})`; clearTimeout(wt); wt = setTimeout(() => { if (wz < .9) pop(); else v.style.transform = ''; wz = 1; }, 160); }, { passive: false });
+}
+function page(go) {
+  const [kind, arg] = go.split(':');
+  return kind === 'area' ? areaHtml(AREAS.find(a => a.id === arg)) : kind === 'id' ? idHtml(arg) : kind === 'pb' ? pbHtml(arg) : kind === 'big' ? bigHtml(arg) : kind === 'ov' ? (arg === 'prio' ? prioHtml() : arg === 'f' ? ovfHtml(go.slice(5)) : notesHtml()) : routinesHtml();
+}
+// ---------- wiring per screen ----------
+function wire(el, go) {
+  const q = s => el.querySelector(s), qa = s => el.querySelectorAll(s);
+  qa('[data-back]').forEach(b => b.addEventListener('click', pop));
+  qa('.fd[data-go]').forEach(f => f.addEventListener('click', () => push(f, f.dataset.go)));
+  const kind = go ? go.split(':')[0] : null;
+  qa('.step').forEach(s => s.addEventListener('click', () => { s.classList.toggle('on'); s.classList.contains('on') ? S.on() : S.off(); if (s.classList.contains('on')) burst(s.querySelector('.tk'), getComputedStyle(s).getPropertyValue('--a')); }));
+  if (kind === 'area') {
+    const a = AREAS.find(x => x.id === go.split(':')[1]);
+    if (q('#hd')) hold(q('#hd'), () => {
+      const at = q('#hd'); a.done++; redo(el, go); burst(at.isConnected ? at : el.querySelector('.next'), a.c); S.done();
+      toast(a.done >= a.steps.length ? 'All done for today.' : 'Done. One more vote for who you are becoming.');
+      el.querySelector('.next b').animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 480, easing: E });
+    });
+    if (q('#tb')) q('#tb').addEventListener('click', () => {
+      sheet(`<h3>Make it smaller</h3><p>"${esc(nextOf(a))}" feels too big. What's a 2-minute version?</p><form id="ef"><input class="in" id="sm" placeholder="e.g. Just open the book" maxlength="80"><div class="pins" style="margin-top:6px">${['Just open it', 'Do the first line only', 'Set a 5-minute timer', 'Read it once, slowly'].map(x => `<button type="button" class="pin" data-sg>${x}</button>`).join('')}</div><div class="row2"><button type="button" class="ghost" id="ecx">Cancel</button><button class="solid">Use this</button></div></form>`, a.c);
+      sh.querySelectorAll('[data-sg]').forEach(b => b.addEventListener('click', () => { sh.querySelector('#sm').value = b.textContent; S.tap(); }));
+      sh.querySelector('#ecx').addEventListener('click', close);
+      sh.querySelector('#ef').addEventListener('submit', e => { e.preventDefault(); const v = sh.querySelector('#sm').value.trim(); if (!v) return; a.steps.splice(a.done, 0, v); close(); redo(el, go); S.on(); toast('Smaller step set. Just do this one.'); el.querySelector('.next').animate([{ transform: 'scale(.94)', opacity: .4 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: E }); });
+    });
+    q('#lr').addEventListener('click', () => { q('#lr').classList.toggle('open'); q('#ls').classList.toggle('open'); fx(800, .06); if (q('#ls').classList.contains('open')) q('#ls').querySelectorAll('.step').forEach((s, i) => s.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: i * 40, easing: E, fill: 'backwards' })); });
+    q('#ln').addEventListener('submit', e => { e.preventDefault(); const v = e.target[0].value.trim(); if (!v) return; a.steps.push(v); redo(el, go); S.on(); toast('Saved. It will be waiting for you.'); });
+    if (q('.who')) q('.who').addEventListener('click', () => push(q('.who'), 'id:' + a.ids[0]));
+  }
+  if (kind === 'id') wireId(el, go.split(':')[1]);
+  if (kind === 'pb') wirePb(el, go.slice(3));
+  if (kind === 'big') wireBig(el, go.slice(4));
+  if (go === 'ov:prio') wirePrio(el);
+  if (go === 'ov:notes') wireCards(el, { list: NOTES, key: 'tag', def: 'General', label: 'Link it to', choices: TAGS, title: 'Note', card: noteCard });
+  if (go && go.startsWith('ov:f:')) wireOvf(el, go.slice(5));
+  if (!go && q('#ovnew')) q('#ovnew').addEventListener('click', () => addToOverview(el));
+  if (!go && q('#idnew')) q('#idnew').addEventListener('click', () => newIdentity(el));
+  if (!go && q('#arnew')) q('#arnew').addEventListener('click', () => newArea(el));
+  if (!go && q('.hgrid')) wireStreaks(el);
+  if (!go && q('#tseg')) wireTodo(el, false);
+}
+function wireId(el, key) {
+  const d = IDS[key], v = el.firstChild;
+  el.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', pop));
+  const pr = el.querySelector('#pr'); const t = today[key];
+  pr.animate([{ transform: 'scale(.85)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 600, easing: E });
+  pr.querySelectorAll('.arc path').forEach((p, k) => p.animate([{ strokeDashoffset: 80, strokeDasharray: '80 80' }, { strokeDashoffset: 0, strokeDasharray: '80 80' }], { duration: 700, delay: 200 + k * 120, easing: E }));
+  el.querySelectorAll('#cal i').forEach((c, i) => c.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: 150 + i * 14, easing: E, fill: 'backwards' }));
+  el.querySelector('#pf').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; photos[key] = URL.createObjectURL(f); el.querySelectorAll(`.ph`).forEach(p => { if (p.closest('#pr') || p.parentElement.dataset.sw === key) p.style.backgroundImage = `url(${photos[key]})`; }); fx(1180); toast('Photo added'); });
+  el.querySelectorAll('[data-sw]').forEach(b => b.addEventListener('click', () => { if (b.dataset.sw === key) return; v.innerHTML = idHtml(b.dataset.sw); el.style.setProperty('--a', IDS[b.dataset.sw].c); fx(880); wireId(el, b.dataset.sw); }));
+  el.querySelectorAll('.tick').forEach(b => hold(b, () => {
+    const k = +b.dataset.t; t[k] = t[k] ? 0 : 1; b.classList.toggle('on', !!t[k]);
+    const old = pr.querySelector('.arc'); old.outerHTML = arcs(t, d.c);
+    pr.querySelectorAll('.tl')[k].style.color = t[k] ? d.c : 'var(--mut)';
+    const last = el.querySelector('#cal i.t'); last.innerHTML = glyph(lvlOf(cnt(t)), d.c); last.animate([{ transform: 'scale(2) rotate(-25deg)' }, { transform: 'scale(.9)' }, { transform: 'none' }], { duration: 560, easing: E });
+    if (t[k]) { burst(b.querySelector('.tk'), d.c); cnt(t) === 4 ? S.done() : S.on(); } else S.off();
+    if (cnt(t) === 4) toast('All 4 ticks. Today is a full flower.');
+  }));
+  el.querySelector('#cues').addEventListener('click', () => editId(el, key));
+}
+// Edit sheet for an identity: name, "I am" sentence, and every list. Each line is a text box; × removes it, "+ Add a line" adds one.
+const edRow = x => `<div class="edr"><input value="${esc(x)}" aria-label="Line" maxlength="120"><button type="button" class="x" aria-label="Remove line">×</button></div>`;
+function editId(el, key) {
+  const d = IDS[key], c = CUE[key];
+  sheet(`<h3>Edit identity</h3><p>The first line of Thought cues, Choices, Behaviors and Feel instead shows on tonight's check-in.</p>
+  <form id="ef"><h4>Name</h4><input class="in" id="enm" value="${esc(d.n)}" maxlength="40"><h4>I am…</h4><textarea id="eiam" rows="2" maxlength="140">${esc(d.iam)}</textarea>
+  ${Object.entries(c).map(([h, l]) => `<h4>${h}</h4><div class="eds" data-s="${h}">${l.map(edRow).join('')}<button type="button" class="addln">+ Add a line</button></div>`).join('')}
+  <div class="row2"><button type="button" class="ghost" id="ecx">Cancel</button><button class="solid">Save</button></div></form>`, d.c);
+  sh.querySelector('#ecx').addEventListener('click', close);
+  sh.addEventListener('click', edClicks);
+  sh.querySelector('#ef').addEventListener('submit', e => {
+    e.preventDefault();
+    d.n = sh.querySelector('#enm').value.trim() || d.n; d.iam = sh.querySelector('#eiam').value.trim() || d.iam; ROWS[key].n = d.n;
+    sh.querySelectorAll('.eds').forEach(g => { c[g.dataset.s] = [...g.querySelectorAll('input')].map(i => i.value.trim()).filter(Boolean); });
+    close(); el.firstChild.innerHTML = idHtml(key); wireId(el, key); S.on(); toast('Saved');
+  });
+}
+function edClicks(e) {
+  const x = e.target.closest('.x'), add = e.target.closest('.addln');
+  if (x) { const r = x.parentElement; r.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(20px)' }], { duration: 200 }).onfinish = () => r.remove(); S.off(); }
+  if (add) { add.insertAdjacentHTML('beforebegin', edRow('')); const i = add.previousElementSibling.querySelector('input'); i.focus(); S.tap(); }
+}
+function wirePb(el, n) { wireCards(el, { list: RULES[n], key: 'pin', def: 'All areas', label: 'Show it inside', choices: () => ['All areas', ...AREAS.map(a => a.n)], title: n, card: ruleCard }); }
+// Cards you write yourself (Playbook and Notes): a field to add one, tap one to edit its text, pick where it belongs, or delete it.
+function wireCards(el, { list, key, def, label, choices, title, card }) {
+  const rl = el.querySelector('#rl');
+  const draw = () => { rl.innerHTML = list.map(card).join(''); };
+  el.querySelector('#nr').addEventListener('submit', e => {
+    e.preventDefault(); const v = e.target[0].value.trim(); if (!v) return;
+    list.unshift({ t: v, [key]: def }); draw(); e.target.reset(); S.on(); toast('Added');
+    rl.firstChild.animate([{ opacity: 0, transform: 'translateY(-12px) scale(.97)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: E });
+  });
+  rl.addEventListener('click', e => {
+    const b = e.target.closest('.rule'); if (!b) return; const r = list[+b.dataset.i]; let pick = r[key];
+    sheet(`<h3>Edit</h3><p>${esc(title)}</p><form id="ef"><textarea id="et" rows="3" maxlength="200">${esc(r.t)}</textarea><h4>${label}</h4><div class="pins">${choices().map(p => `<button type="button" class="pin" aria-pressed="${p === pick}">${esc(p)}</button>`).join('')}</div>
+      <div class="row2"><button type="button" class="ghost" id="del">Delete</button><button class="solid">Save</button></div></form>`, getComputedStyle(el).getPropertyValue('--a'));
+    sh.querySelectorAll('.pin').forEach(p => p.addEventListener('click', () => { pick = p.textContent; sh.querySelectorAll('.pin').forEach(q => q.setAttribute('aria-pressed', q === p)); S.tap(); }));
+    sh.querySelector('#del').addEventListener('click', () => { list.splice(+b.dataset.i, 1); close(); draw(); S.off(); toast('Deleted'); });
+    sh.querySelector('#ef').addEventListener('submit', e => { e.preventDefault(); r.t = sh.querySelector('#et').value.trim() || r.t; r[key] = pick; close(); draw(); S.on(); toast('Saved'); });
+  });
+}
+const noteCard = (n, i) => `<button class="rule note" data-i="${i}" style="--c:${tagColor(n.tag)}">${esc(n.t)}</button>`;
+function notesHtml() { return `${topbar('Notes', 'Overview')}<div class="sec"><form class="field" id="nr"><input placeholder="Write a note…" aria-label="New note" maxlength="200"><button aria-label="Add note">${ic(IC.plus)}</button></form><div class="rules" id="rl">${NOTES.map(noteCard).join('')}</div><p class="intro" style="padding:4px 6px 30px">The colour line shows which identity a note belongs to. Tap a note to edit or link it.</p></div>`; }
+function prioHtml() {
+  const free = AREAS.filter(a => rankOf(a.id) < 0);
+  return `${topbar('Priorities', 'Overview')}<p class="intro">Top = first priority. To-do shows your areas in this order.</p><div class="sec" style="padding-top:12px"><div class="rules" id="pl">${PRIO.map((p, i) => { const a = areaOf(p.area); return `<div class="prow" style="--c:${a.c}"><b class="num">${i + 1}</b><button class="pmain" data-i="${i}"><b>${a.n}</b><span>${esc(p.line)}</span></button>${i ? `<button class="up" data-up="${i}" aria-label="Move ${a.n} up">${ic(IC.up)}</button>` : ''}</div>`; }).join('')}</div>
+  ${free.length ? `<span class="slab" style="padding:10px 6px 0">Add to priorities</span><div class="pins">${free.map(a => `<button class="pin" data-add="${a.id}" style="--a:${a.c}">+ ${a.n}</button>`).join('')}</div>` : ''}<div style="height:30px"></div></div>`;
+}
+function wirePrio(el) {
+  el.querySelectorAll('[data-up]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.up; [PRIO[i - 1], PRIO[i]] = [PRIO[i], PRIO[i - 1]]; redo(el, 'ov:prio'); S.tap(); el.querySelectorAll('.prow')[i - 1].animate([{ transform: 'translateY(40px)' }, { transform: 'none' }], { duration: 420, easing: E }); }));
+  el.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => { PRIO.push({ area: b.dataset.add, line: 'Tap to write why it matters' }); redo(el, 'ov:prio'); S.on(); }));
+  el.querySelectorAll('.pmain').forEach(b => b.addEventListener('click', () => {
+    const p = PRIO[+b.dataset.i], a = areaOf(p.area);
+    sheet(`<h3>${a.n}</h3><p>Priority ${+b.dataset.i + 1}. One short line: why it matters right now.</p><form id="ef"><textarea id="et" rows="2" maxlength="90">${esc(p.line)}</textarea><div class="row2"><button type="button" class="ghost" id="del">Remove</button><button class="solid">Save</button></div></form>`, a.c);
+    sh.querySelector('#del').addEventListener('click', () => { PRIO.splice(+b.dataset.i, 1); close(); redo(el, 'ov:prio'); S.off(); });
+    sh.querySelector('#ef').addEventListener('submit', e => { e.preventDefault(); p.line = sh.querySelector('#et').value.trim() || p.line; close(); redo(el, 'ov:prio'); S.on(); toast('Saved'); });
+  }));
+}
+// To-do: Areas | Brain dump
+const dumpLabel = () => `Brain dump${DUMP.length ? ` · ${DUMP.length}` : ''}`;
+function areasHtml() { return `<p class="intro">Sorted by your priorities. Each area shows only its next step.</p><div class="folders">${sortedAreas().map(a => { const r = rankOf(a.id); return folder({ c: a.c, icon: a.ic, name: esc(a.n), count: `${r >= 0 ? '#' + (r + 1) + ' · ' : ''}${a.done}/${a.steps.length}`, line: esc(nextOf(a)), go: 'area:' + a.id }); }).join('')}${folder({ c: '#22C55E', icon: 'rep', name: 'Routines', count: '2/5', line: 'Every day, no matter what', go: 'routines' })}<button class="fd new" id="arnew"><span class="body"><span class="front">${ic(IC.plus)}</span></span><b style="color:var(--mut)">New area</b></button></div>`; }
+const typePins = cur => Object.keys(TYPES).map(t => `<button type="button" class="pin" data-ty="${t}" style="--a:${TYPES[t]}" aria-pressed="${t === cur}">${t}</button>`).join('');
+const dumpRow = d => `<div class="drow"><span class="tyb" style="--a:${TYPES[d.type]}">${d.type}</span><span>${esc(d.t)}</span></div>`;
+function dumpHtml() { return `<p class="intro">Anything that pops into your head. Get it out, sort it later.</p><div class="sec" style="padding-top:12px"><form class="field" id="dr" style="--a:${TYPES[dumpType]}"><input placeholder="What's on your mind?" aria-label="Brain dump" maxlength="160"><button aria-label="Add">${ic(IC.plus)}</button></form><div class="pins" id="dt">${typePins(dumpType)}</div>
+  ${DUMP.length ? `<button class="sortbtn" id="sortit">${ic(IC.sort)}<span><b>Sort it</b><small>${DUMP.length} items · about ${Math.max(1, Math.ceil(DUMP.length / 3))} min</small></span></button>` : ''}
+  <div class="rules" id="dl">${DUMP.map(dumpRow).join('') || '<p class="intro" style="text-align:center;padding:30px">Empty. Your head is clear.</p>'}</div><div style="height:30px"></div></div>`; }
+function wireTodo(el, folders) {
+  if (!folders) el.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => {
+    if (todoTab === b.dataset.tab) return; todoTab = b.dataset.tab;
+    el.querySelectorAll('[data-tab]').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const tb = el.querySelector('#tbody'); tb.innerHTML = todoTab === 'areas' ? areasHtml() : dumpHtml(); wireTodo(el, true); S.tap();
+    tb.animate([{ opacity: 0, transform: `translateX(${todoTab === 'dump' ? 28 : -28}px)` }, { opacity: 1, transform: 'none' }], { duration: 380, easing: E });
+  }));
+  if (folders) el.querySelectorAll('#tbody .fd[data-go]').forEach(f => f.addEventListener('click', () => push(f, f.dataset.go)));
+  const dr = el.querySelector('#dr'); if (!dr) return;
+  el.querySelectorAll('[data-ty]').forEach(b => b.addEventListener('click', () => { dumpType = b.dataset.ty; dr.style.setProperty('--a', TYPES[dumpType]); el.querySelectorAll('[data-ty]').forEach(x => x.setAttribute('aria-pressed', x === b)); S.tap(); }));
+  dr.addEventListener('submit', e => { e.preventDefault(); const v = e.target[0].value.trim(); if (!v) return; DUMP.unshift({ t: v, type: dumpType }); redoDump(el); S.on(); el.querySelector('#dl').firstChild.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 400, easing: E }); });
+  const sb = el.querySelector('#sortit'); if (sb) sb.addEventListener('click', () => sortFlow(el));
+}
+function redoDump(el) { el.querySelector('[data-tab=dump]').textContent = dumpLabel(); el.querySelector('#tbody').innerHTML = dumpHtml(); wireTodo(el, true); }
+// Sort it: one item at a time, one tap to send it somewhere.
+function sortFlow(el) {
+  let i = 0;
+  const step = () => {
+    if (i >= DUMP.length) { close(); redoDump(el); S.done(); toast(DUMP.length ? 'Sorted. The rest can wait.' : 'Brain dump is clear'); return; }
+    const d = DUMP[i];
+    sheet(`<h3>Sort it</h3><p>${i + 1} of ${DUMP.length} · where does this go?</p><div class="sortcard"><span class="tyb" style="--a:${TYPES[d.type]}">${d.type}</span><b>${esc(d.t)}</b></div><h4>Move it to</h4><div class="pins">${AREAS.map(a => `<button class="pin" data-to="${a.id}" style="--a:${a.c}">${a.n} · later</button>`).join('')}<button class="pin" data-to="notes" style="--a:#A78BFA">Notes</button></div><div class="row2"><button class="ghost" data-to="bin">Bin it</button><button class="ghost" data-to="keep">Keep for now</button></div>`, TYPES[d.type], true);
+    sh.querySelector('.sortcard').animate([{ opacity: 0, transform: 'translateX(30px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: E });
+    sh.querySelectorAll('[data-to]').forEach(b => b.addEventListener('click', () => {
+      const to = b.dataset.to;
+      if (to === 'keep') i++; else { DUMP.splice(i, 1); if (to === 'notes') NOTES.unshift({ t: d.t, tag: 'General' }); else if (to !== 'bin') areaOf(to).later.push(d.t); }
+      to === 'bin' ? S.off() : S.on(); step();
+    }));
+  };
+  step();
+}
+function redoSection(el, name) { const v = el.firstChild, st = v.scrollTop; v.innerHTML = SECTIONS[name].html(); v.scrollTop = st; wire(el, null); }
+function addToOverview(el) {
+  sheet(`<h3>Add to Overview</h3><p>A folder for anything you want to keep, or a quick note.</p><div class="choose"><button id="aof">${ic(IC.note)}<b>New folder</b><small>Goals, ideas, people, anything</small></button><button id="aon">${ic(IC.pen)}<b>New note</b><small>Goes into Notes</small></button></div>`, '#CBD5E1');
+  sh.querySelector('#aon').addEventListener('click', () => {
+    sheet(`<h3>New note</h3><form id="ef"><textarea id="et" rows="3" maxlength="200" placeholder="Write it down…"></textarea><div class="row2"><button type="button" class="ghost" id="ecx">Cancel</button><button class="solid">Save</button></div></form>`, '#A78BFA', true);
+    setTimeout(() => sh.querySelector('#et').focus(), 200);
+    sh.querySelector('#ecx').addEventListener('click', close);
+    sh.querySelector('#ef').addEventListener('submit', e => { e.preventDefault(); const v = sh.querySelector('#et').value.trim(); if (!v) return; NOTES.unshift({ t: v, tag: 'General' }); close(); redoSection(el, 'overview'); S.on(); toast('Note saved'); });
+  });
+  sh.querySelector('#aof').addEventListener('click', () => folderForm(null, el));
+}
+function folderForm(f, el) {
+  let c = f ? f.c : nextColor();
+  sheet(`<h3>${f ? 'Edit folder' : 'New folder'}</h3><form id="ef"><h4>Name</h4><input class="in" id="fn" maxlength="24" placeholder="e.g. Goals" value="${f ? esc(f.n) : ''}"><h4>Colour</h4>${swatches(c)}<div class="row2">${f ? '<button type="button" class="ghost" id="del">Delete folder</button>' : '<button type="button" class="ghost" id="ecx">Cancel</button>'}<button class="solid">${f ? 'Save' : 'Create'}</button></div></form>`, c, true);
+  pickSwatch(v => c = v);
+  if (!f) { setTimeout(() => sh.querySelector('#fn').focus(), 200); sh.querySelector('#ecx').addEventListener('click', close); }
+  else sh.querySelector('#del').addEventListener('click', () => { OVF.splice(OVF.indexOf(f), 1); close(); pop(); S.off(); toast('Folder deleted'); });
+  sh.querySelector('#ef').addEventListener('submit', e => {
+    e.preventDefault(); const n = sh.querySelector('#fn').value.trim(); if (!n) return;
+    if (f) { f.n = n; f.c = c; close(); el.style.setProperty('--a', c); redo(el, 'ov:f:' + f.id); }
+    else { OVF.push({ id: 'f' + Date.now(), n, c, cards: [] }); close(); redoSection(el, 'overview'); el.querySelector('.folders .fd:nth-last-child(2)').animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: E }); }
+    S.on(); toast(f ? 'Saved' : 'Folder created');
+  });
+}
+const ovfOf = id => OVF.find(f => f.id === id);
+function ovfHtml(id) { const f = ovfOf(id); return `<div style="--a:${f.c}">${topbar(esc(f.n), 'Overview folder', `<button class="ib" id="fedit" aria-label="Edit folder">${ic(IC.pen)}</button>`)}<div class="sec"><form class="field" id="nr"><input placeholder="Write a card…" aria-label="New card" maxlength="200"><button aria-label="Add card">${ic(IC.plus)}</button></form><div class="rules" id="rl">${f.cards.map(noteCard).join('')}</div><p class="intro" style="padding:4px 6px 30px">Tap a card to edit it. The pen at the top renames, recolours or deletes the folder.</p></div></div>`; }
+function wireOvf(el, id) { const f = ovfOf(id); wireCards(el, { list: f.cards, key: 'tag', def: 'General', label: 'Link it to', choices: TAGS, title: f.n, card: noteCard }); el.querySelector('#fedit').addEventListener('click', () => folderForm(f, el)); }
+function newIdentity(el) {
+  let c = nextColor(), area = AREAS[0].id;
+  sheet(`<h3>New identity</h3><p>Who are you becoming? You can fill in thoughts, choices and behaviors later (or paste them from AI).</p><form id="ef"><h4>Name</h4><input class="in" id="nn" maxlength="40" placeholder="e.g. Early Riser"><h4>I am…</h4><textarea id="ni" rows="2" maxlength="140" placeholder="I am someone who…"></textarea><h4>Area</h4><div class="pins">${AREAS.map(a => `<button type="button" class="pin" data-ar="${a.id}" aria-pressed="${a.id === area}">${esc(a.n)}</button>`).join('')}</div><h4>Colour</h4>${swatches(c)}<div class="row2"><button type="button" class="ghost" id="ecx">Cancel</button><button class="solid">Create</button></div></form>`, c);
+  pickSwatch(v => c = v);
+  sh.querySelectorAll('[data-ar]').forEach(b => b.addEventListener('click', () => { area = b.dataset.ar; sh.querySelectorAll('[data-ar]').forEach(x => x.setAttribute('aria-pressed', x === b)); S.tap(); }));
+  sh.querySelector('#ecx').addEventListener('click', close);
+  sh.querySelector('#ef').addEventListener('submit', e => {
+    e.preventDefault(); const n = sh.querySelector('#nn').value.trim(); if (!n) return;
+    const key = 'i' + Date.now();
+    IDS[key] = { n, area, c, iam: sh.querySelector('#ni').value.trim() || 'I am ' + n + '.', k: 0, best: 0, streak: 0 };
+    CUE[key] = { 'Thought cues': [], Choices: [], Behaviors: [], 'Feel instead': [], 'Old emotions to drop': [] };
+    today[key] = [0, 0, 0, 0]; ROWS[key] = { n, c, k: 0, streak: 0, best: 0, id: true }; areaOf(area).ids.push(key);
+    close(); redoSection(el, 'identity'); S.done(); toast(n + ' created');
+  });
+}
+function newArea(el) {
+  let c = nextColor();
+  sheet(`<h3>New area</h3><p>A part of your day, like Reading or Music.</p><form id="ef"><h4>Name</h4><input class="in" id="an" maxlength="20" placeholder="e.g. Reading"><h4>Colour</h4>${swatches(c)}<div class="row2"><button type="button" class="ghost" id="ecx">Cancel</button><button class="solid">Create</button></div></form>`, c);
+  pickSwatch(v => c = v); setTimeout(() => sh.querySelector('#an').focus(), 200);
+  sh.querySelector('#ecx').addEventListener('click', close);
+  sh.querySelector('#ef').addEventListener('submit', e => {
+    e.preventDefault(); const n = sh.querySelector('#an').value.trim(); if (!n) return;
+    AREAS.push({ id: 'a' + Date.now(), n, c, ic: 'star', steps: [], later: [], done: 0, rule: '', ids: [] });
+    close(); redoSection(el, 'todo'); S.done(); toast(n + ' added');
+  });
+}
+// Re-draw one page in place after its data changed, keeping the scroll position.
+function redo(el, go) { const v = el.firstChild, st = v.scrollTop; v.innerHTML = page(go); v.scrollTop = st; wire(el, go); }
+function wireBig(el, key) {
+  el.querySelectorAll('#bc button').forEach((c, i) => c.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 120 + i * 16, easing: E, fill: 'backwards' }));
+  el.querySelectorAll('.bar2 i').forEach((b, i) => b.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 800, delay: 400 + i * 90, easing: E, fill: 'backwards' }));
+  el.querySelector('#bc').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const l = +b.dataset.l;
+    fx(300 + l * 120); b.animate([{ transform: 'scale(1.25)' }, { transform: 'none' }], { duration: 380, easing: E });
+    toast(`${dayOf(+b.dataset.i).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })} · ${GROW[l]}`);
+  });
+}
+function wireStreaks(el) {
+  el.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', pop));
+  el.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => { mode = b.dataset.m; el.firstChild.innerHTML = streaksHtml(); wireStreaks(el); fx(mode === 'pics' ? 1046 : 784); el.querySelectorAll('.hcal i').forEach((d, i) => d.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: (i % 31) * 12, easing: E, fill: 'backwards' })); }));
+  el.querySelectorAll('.hab').forEach(h => h.addEventListener('click', e => { if (!e.target.closest('.ck')) push(h, 'big:' + h.dataset.k); }));
+  el.querySelectorAll('.ck').forEach(b => b.addEventListener('click', () => { b.classList.toggle('did'); const on = b.classList.contains('did'); b.textContent = on ? 'Done today' : 'Check in'; const c = getComputedStyle(b).getPropertyValue('--a'); const t = b.parentElement.querySelector('.t'); if (on) { t.className = 't l4'; if (mode === 'pics') t.innerHTML = glyph(4, c); t.animate([{ transform: 'scale(2) rotate(-20deg)' }, { transform: 'scale(.9)' }, { transform: 'none' }], { duration: 520, easing: E }); burst(t, c); S.done(); } else S.off(); }));
+}
+// ---------- sheet (frosted pop-up) ----------
+const sh = $('#sheet'), scrim = $('#scrim');
+function sheet(html, acc = '#3B82F6', quiet) { sh.removeEventListener('click', edClicks); sh.style.setProperty('--a', acc); sh.innerHTML = html; sh.scrollTop = 0; if (!(quiet && sh.classList.contains('on'))) S.open(); sh.classList.add('on'); scrim.classList.add('on'); }
+const close = () => { sh.classList.remove('on'); scrim.classList.remove('on'); S.close(); };
+scrim.addEventListener('click', close);
+$('#fab').addEventListener('click', () => {
+  let ty = 'Task';
+  sheet(`<h3>Dump it</h3><p>Anything on your mind. It goes to the Brain dump in To-do, to sort later.</p><form class="field" id="cf" style="--a:${TYPES[ty]}"><input id="cap" placeholder="Buy notebook, ask Rahul about notes…" aria-label="Quick note" maxlength="160"><button aria-label="Save">${ic(IC.check)}</button></form><div class="pins" style="margin-top:10px">${typePins(ty)}</div>`, TYPES[ty]);
+  setTimeout(() => $('#cap') && $('#cap').focus(), 300);
+  sh.querySelectorAll('[data-ty]').forEach(b => b.addEventListener('click', () => { ty = b.dataset.ty; $('#cf').style.setProperty('--a', TYPES[ty]); sh.style.setProperty('--a', TYPES[ty]); sh.querySelectorAll('[data-ty]').forEach(x => x.setAttribute('aria-pressed', x === b)); S.tap(); }));
+  $('#cf').addEventListener('submit', e => { e.preventDefault(); const v = $('#cap').value.trim(); if (v) DUMP.unshift({ t: v, type: ty }); close(); renderHome(); toast(v ? 'In your Brain dump' : 'Nothing to save'); });
+});
+// ---------- start: zoom out into the stack ----------
+renderHome();
+home.animate([{ transform: 'scale(1.1)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: E });
+home.querySelectorAll('.pgc').forEach((c, i) => c.animate([{ transform: 'translateY(40px) scale(.96)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 650, delay: 80 + i * 60, easing: E, fill: 'backwards' }));
+}
+</script>
+</body>
+</html>

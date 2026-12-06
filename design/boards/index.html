@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Becoming: 5 options</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Doto:wght@900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm design review; five options laid side by side, each a short story you can judge in a glance.
+   IDEA: a designer's pin-up wall: each option is one row of three phone screens (Home, To-do, Identity).
+   PICTURE: the phones themselves, drawn in Night Glow with the real app content.
+   COLOUR and TYPE: near-black ground, one glow colour per section; Geist for words, Doto for the big numbers.
+   LAYOUT: option header (letter, name, idea, good, watch) then its three phones; stacks to one phone per row on mobiles. */
+:root{color-scheme:dark;--bg:#050507;--card:#111116;--card2:#17171D;--line:#ffffff12;--ink:#F4F4F6;--mut:#9A9CA6;--off:#ffffff14;
+--id:#7C5CFF;--todo:#3B82F6;--st:#F59E0B;--pb:#14B8A6;--study:#3B82F6;--coding:#8B5CF6;--gym:#F97316;--friends:#EC4899}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-font-smoothing:antialiased}
+body{margin:0;background:#0A0A0D;color:var(--ink);font:15px/1.45 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{max-width:1180px;margin:0 auto;padding:40px 20px}
+.intro h1{font-size:40px;line-height:1.05;margin:0 0 10px;letter-spacing:-.03em;text-wrap:balance}
+.intro p{color:var(--mut);max-width:680px;margin:0 0 8px;font-size:16px}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}.rules span{padding:7px 12px;border-radius:14px;background:var(--card);font-size:13px;color:var(--mut)}
+.opt{padding-top:56px}
+.oh{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:start;margin-bottom:22px}
+.lt{grid-row:span 3;width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font:700 32px Geist;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line)}
+.oh h2{margin:0;font-size:28px;letter-spacing:-.02em;line-height:1.1}
+.oh p{margin:0;color:var(--mut);max-width:760px}.oh p b{color:var(--ink);font-weight:600}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,340px));gap:28px;justify-content:center}
+.cap{font-size:13px;color:var(--mut);text-align:center;margin-top:10px}
+@media(max-width:1100px){.row{grid-template-columns:repeat(auto-fit,minmax(300px,340px))}}
+/* phone */
+.ph{position:relative;width:100%;aspect-ratio:340/720;border-radius:44px;background:var(--bg);overflow:hidden;box-shadow:0 0 0 8px #18181C,0 24px 60px #0008;container-type:inline-size}
+.in{position:absolute;inset:0;padding:11.7cqw 4.7cqw 5cqw;display:flex;flex-direction:column;gap:3cqw}
+.tp{display:flex;justify-content:space-between;align-items:center;padding:0 1.5cqw}
+.tp small{display:block;color:var(--mut);font-size:3.6cqw}.tp h3{margin:0;font-size:8.2cqw;letter-spacing:-.03em;line-height:1.05}
+.ib{flex:none;width:11cqw;height:11cqw;border-radius:50%;background:var(--card2);display:grid;place-items:center}
+.i{width:5.6cqw;height:5.6cqw;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.glow{position:relative;border-radius:8.5cqw;overflow:hidden;background:radial-gradient(120% 85% at 50% 125%,var(--a),transparent 62%),var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.glowt{background:radial-gradient(120% 85% at 50% -25%,var(--a),transparent 62%),var(--card)}
+.lab{font-size:3.4cqw;color:var(--mut);font-weight:500}
+.big{font-size:5.6cqw;font-weight:600;letter-spacing:-.02em;line-height:1.15;text-wrap:balance}
+.num{font:900 13cqw/1 Doto,Geist}
+.pill{display:inline-flex;align-items:center;gap:1.5cqw;padding:1.6cqw 3cqw;border-radius:5cqw;background:#ffffff14;font-size:3.3cqw;font-weight:600}
+.hold{display:flex;align-items:center;justify-content:space-between;padding:3.6cqw 5cqw;border-radius:6cqw;background:var(--a);font-weight:600;font-size:4cqw}
+.hold small{display:block;font-size:3.1cqw;opacity:.8;font-weight:500}
+.sq{flex:none;width:9.5cqw;height:9.5cqw;border-radius:3cqw;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 22%,transparent);color:var(--a)}
+.sq .i{width:5cqw;height:5cqw}
+.li{display:flex;gap:3.4cqw;align-items:center;padding:3.4cqw 3.8cqw;border-radius:6cqw;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.li div{flex:1}.li b{display:block;font-size:4.1cqw;font-weight:600}.li span{font-size:3.4cqw;color:var(--mut)}
+.li em{font-style:normal;font-size:3.2cqw;color:var(--mut);font-variant-numeric:tabular-nums}
+.tk{flex:none;width:7cqw;height:7cqw;border-radius:50%;box-shadow:inset 0 0 0 .55cqw #ffffff40;display:grid;place-items:center}
+.tk.on{background:var(--a);box-shadow:none}.tk .i{width:4cqw;height:4cqw;color:#fff}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1.3cqw}
+.cal i{aspect-ratio:1;border-radius:1.8cqw;background:var(--off);display:block}
+.cal i.l1{background:color-mix(in srgb,var(--a) 40%,transparent)}.cal i.l2{background:color-mix(in srgb,var(--a) 70%,transparent)}.cal i.l3{background:var(--a)}
+.cal i.fl{background:none}.cal svg{display:block;width:100%;height:100%}
+.cal i.t{box-shadow:0 0 0 .5cqw var(--ink)}
+.wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1.3cqw;font-size:2.8cqw;color:var(--mut);text-align:center}
+.art{position:absolute;inset:0}
+.frost{background:#ffffff14;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 #ffffff26}
+.dots{display:flex;gap:1.4cqw;justify-content:center}.dots i{width:1.6cqw;height:1.6cqw;border-radius:1cqw;background:var(--off)}.dots i.on{width:5cqw;background:var(--ink)}
+</style>
+</head>
+<body>
+<div class="band intro">
+  <h1>Becoming: 5 options to pick from</h1>
+  <p>All five use Night Glow and the same simple 3-level rule: <b>Home (4 tiles) → section overview → one category</b>. Each option shows the same three screens, so you can compare: Home, the To-do overview, and one Identity with its month.</p>
+  <p>Reply with a letter, or a mix like "Home from A, Identity from D, month from E".</p>
+  <div class="rules"><span>Max 5–6 things per screen</span><span>One big thing per screen</span><span>One colour per section</span><span>Slipped days grey, never red</span><span>No bottom bar</span></div>
+</div>
+<div class="band" id="opts" style="padding-top:0"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="fl" viewBox="0 0 24 24"><g fill="currentColor"><ellipse cx="12" cy="5.6" rx="3.1" ry="4.4"/><ellipse cx="12" cy="5.6" rx="3.1" ry="4.4" transform="rotate(45 12 12)"/><ellipse cx="12" cy="5.6" rx="3.1" ry="4.4" transform="rotate(90 12 12)"/><ellipse cx="12" cy="5.6" rx="3.1" ry="4.4" transform="rotate(135 12 12)"/><ellipse cx="12" cy="5.6" rx="3.1" ry="4.4" transform="rotate(180 12 12)"/><ellipse cx="12" cy="5.6" rx="3.1" ry="4.4" transform="rotate(225 12 12)"/><ellipse cx="12" cy="5.6" rx="3.1" ry="4.4" transform="rotate(270 12 12)"/><ellipse cx="12" cy="5.6" rx="3.1" ry="4.4" transform="rotate(315 12 12)"/></g><circle cx="12" cy="12" r="3.4" fill="#FFC93C"/><circle cx="12" cy="12" r="1.3" fill="#B5462B"/></symbol>
+  <symbol id="bud" viewBox="0 0 24 24"><g fill="currentColor"><ellipse cx="12" cy="9" rx="3.4" ry="5"/><ellipse cx="12" cy="9" rx="3.4" ry="5" transform="rotate(-35 12 13)"/><ellipse cx="12" cy="9" rx="3.4" ry="5" transform="rotate(35 12 13)"/></g><circle cx="12" cy="12.5" r="2.4" fill="#FFC93C"/></symbol>
+  <symbol id="sd" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="#FFC93C"/></symbol>
+  <symbol id="slip" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6" fill="none" stroke="#ffffff40" stroke-width="1.6"/></symbol>
+</svg>
+<script>
+{
+const ic = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const P = {
+  menu: '<path d="M4 7h16M4 12h16M4 17h10"/>', back: '<path d="M15 5l-7 7 7 7"/>', check: '<path d="M5 12.5l4.5 4.5L19 7"/>', plus: '<path d="M12 5v14M5 12h14"/>', arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  id: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', todo: '<path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>',
+  st: '<path d="M12 22c4 0 7-3 7-7 0-4-3-6-4-10-2 2-3 4-3 6-1-1-2-2-2-4-2 2-5 5-5 8 0 4 3 7 7 7z"/>', pb: '<path d="M4 5h6a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H4zM20 5h-6a3 3 0 0 0-3 3v11a2 2 0 0 1 2-2h7z"/>',
+  book: '<path d="M4 5h6a3 3 0 0 1 3 3v11a2 2 0 0 0-2-2H4zM20 5h-6a3 3 0 0 0-3 3v11a2 2 0 0 1 2-2h7z"/>', code: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>', gym: '<path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/>', users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-4 4-6 7-6s6 2 7 6"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14c2 .8 3.4 2.8 4 6"/>', rep: '<path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.3L4 15M4 20v-5h5"/>', cam: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'
+};
+const SEC = [['Identity', '--id', 'id'], ['To-do', '--todo', 'todo'], ['Streaks', '--st', 'st'], ['Playbook', '--pb', 'pb']];
+const AR = [['Study', '--study', 'book', 'Open Chapter 1, solve Q1', '1 of 3'], ['Coding', '--coding', 'code', 'Fix the login bug', '0 of 3'], ['Gym', '--gym', 'gym', 'Leg day: 4 × 10 squats', '0 of 2'], ['Friends', '--friends', 'users', 'Call Rahul at 7 pm', '0 of 1']];
+const IDS = [['Independent Engineer', '--coding', 'code', 12], ['Focused Student', '--study', 'book', 8], ['Calm Learner', '--study', 'book', 3], ['Strong Body', '--gym', 'gym', 5]];
+const TK = [['Thought', 'What do I know so far?', 1], ['Choice', 'My guess before AI', 1], ['Behavior', 'Coded 25 min', 0], ['Feeling', 'Curious, not scared', 0]];
+const LV = [2,3,1,0,2,3,3,2,0,1,2,3,3,3,1,2,0,2,3,2,1,0,0,3,2,3,3,1,2,3,2];
+const IAM = 'I am a software engineer who solves problems on my own.';
+const v = n => `var(${n})`;
+const ph = (inner, cap) => `<div><div class="ph"><div class="in">${inner}</div></div><p class="cap">${cap}</p></div>`;
+const top = (sm, h, right = P.menu) => `<div class="tp"><div><small>${sm}</small><h3>${h}</h3></div><span class="ib">${ic(right)}</span></div>`;
+const topB = (sm, h) => `<div class="tp"><span class="ib">${ic(P.back)}</span><div style="flex:1;margin-left:3cqw"><small>${sm}</small><h3 style="font-size:6.4cqw">${h}</h3></div></div>`;
+const fl = (l, c) => `<svg style="color:${l ? c : '#666'}"><use href="#${['slip', 'sd', 'bud', 'fl'][l]}"/></svg>`;
+const cal = (mode, c, cols = 7) => `<div class="wd">${'MTWTFSS'.split('').map(d => `<span>${d}</span>`).join('')}</div><div class="cal" style="--a:${c}">${'<i style="visibility:hidden"></i>'.repeat(0)}${LV.map((l, i) => mode === 'fl' ? `<i class="fl${i === 30 ? ' t' : ''}" style="border-radius:50%">${fl(l, c)}</i>` : `<i class="l${l}${i === 30 ? ' t' : ''}"></i>`).join('')}</div>`;
+const tickList = c => TK.map(([t, d, on]) => `<div class="li" style="--a:${c};padding:2.8cqw 3.6cqw"><span class="tk ${on ? 'on' : ''}">${on ? ic(P.check) : ''}</span><div><b style="font-size:3.9cqw">${t}</b><span>${d}</span></div></div>`).join('');
+// orb art for "your photo": layered glows + an emblem
+const orb = (c, icon, size = 1) => `<div class="art" style="background:radial-gradient(60% 60% at 30% 25%,color-mix(in srgb,${c} 90%,#fff 10%),transparent 70%),radial-gradient(70% 70% at 80% 90%,color-mix(in srgb,${c} 60%,#000),transparent 70%),radial-gradient(50% 50% at 75% 20%,#ffffff30,transparent 70%),#0c0c12"></div>`;
+const rings = (size, c) => { const R = [42, 33, 24, 15]; return `<svg viewBox="0 0 100 100" style="width:${size};height:${size}">${R.map((r, k) => { const L = 2 * Math.PI * r, p = TK[k][2] ? 1 : (k === 2 ? .4 : 0); return `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${c}" stroke-opacity=".16" stroke-width="7"/>${p ? `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${c}" stroke-opacity="${1 - k * .15}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${L * p} ${L}" transform="rotate(-90 50 50)"/>` : ''}`; }).join('')}</svg>`; };
+const arcs = (c) => { // 4 labelled arc segments around a circle
+  const seg = (k) => { const a0 = -90 + k * 90 + 6, a1 = a0 + 78, r = 44, rad = x => x * Math.PI / 180; const x0 = 50 + r * Math.cos(rad(a0)), y0 = 50 + r * Math.sin(rad(a0)), x1 = 50 + r * Math.cos(rad(a1)), y1 = 50 + r * Math.sin(rad(a1)); return `<path d="M${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round" opacity="${TK[k][2] ? 1 : .2}"/>`; };
+  return `<svg viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%">${[0, 1, 2, 3].map(seg).join('')}</svg>`;
+};
+const O = [];
+// ================= A =================
+O.push({ L: 'A', n: 'Glow Tiles', idea: '<b>Home is four glowing tiles</b> and one "first move" bar. Identity gets a photo hero and a flower calendar; today\'s 4 ticks are a clear checklist.',
+  good: 'The calmest and easiest to read. Every screen has one obvious place to look.', watch: 'Less "wow"; the delight comes from motion and the flowers, not the layout.',
+  s: [
+    ph(`${top('Sunday, 6 December', 'Becoming')}<p class="lab" style="margin:0 1.5cqw">I am becoming an <b style="color:var(--ink)">Independent Engineer</b></p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2.6cqw;flex:1">${SEC.map(([n, c, i], k) => `<div class="glow" style="--a:${v(c)};padding:4.4cqw;display:flex;flex-direction:column"><span class="sq">${ic(P[i])}</span><span style="margin-top:auto">${[`<span class="num" style="font-size:11cqw">12</span>`, `<b style="display:block;font-size:3.9cqw;line-height:1.25">Fix the login bug</b>`, `<span style="display:flex;gap:.4cqw">${LV.slice(-6).map(l => `<svg style="width:5cqw;height:5cqw;color:var(--st)"><use href="#${['slip', 'sd', 'bud', 'fl'][l]}"/></svg>`).join('')}</span>`, `<b style="display:block;font-size:3.6cqw;line-height:1.3;font-weight:500">Phone goes in the other room.</b>`][k]}</span><b style="margin-top:3cqw;font-size:5cqw">${n}</b><span class="lab">${['12 days · 4 identities', '4 next steps', '27 of 35 days', '3 reminders today'][k]}</span></div>`).join('')}</div>
+    <div class="hold" style="--a:var(--study)"><div><small>First move · hold to start</small>Open Chapter 1, solve Q1</div>${ic(P.arrow)}</div>`, 'Home: 4 tiles + first move'),
+    ph(`${topB('Today', 'To-do')}
+    ${AR.map(([n, c, i, nx, pr]) => `<div class="li" style="--a:${v(c)}"><span class="sq">${ic(P[i])}</span><div><b>${n}</b><span>${nx}</span></div><em>${pr}</em></div>`).join('')}
+    <div class="li" style="--a:#22C55E"><span class="sq">${ic(P.rep)}</span><div><b>Routines</b><span>Water, read, walk…</span></div><em>2 of 5</em></div>`, 'To-do overview: one row per area'),
+    ph(`${topB('Coding', 'Independent Engineer')}
+    <div class="glow" style="height:30cqw;--a:var(--coding);display:flex;align-items:flex-end;padding:4cqw">${orb(v('--coding'))}<span class="ib frost" style="position:absolute;top:3cqw;right:3cqw">${ic(P.cam)}</span><b style="position:relative;font-size:4.6cqw;line-height:1.2;text-wrap:balance">${IAM}</b></div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;padding:0 1cqw"><span class="lab">December</span><span class="lab"><b style="color:var(--ink)">Day 12</b> · best 18</span></div>
+    ${cal('fl', v('--coding'))}<div style="display:grid;grid-template-columns:1fr 1fr;gap:2cqw">${TK.map(([t, d, on]) => `<div class="li" style="--a:var(--coding);padding:2.6cqw 3cqw;gap:2cqw"><span class="tk ${on ? 'on' : ''}" style="width:6cqw;height:6cqw">${on ? ic(P.check) : ''}</span><b style="font-size:3.6cqw">${t}</b></div>`).join('')}</div>`, 'Identity: photo, flower month, ticks')
+  ]
+});
+// ================= B =================
+O.push({ L: 'B', n: 'Page Deck', idea: '<b>Home is a deck of four pages</b> (like your video 13), each peeking out. To-do shows one area at a time, swiped sideways. Identity uses four labelled rings for today, and a week of flowers.',
+  good: 'Closest to the zoom feeling you loved. Only one area on screen at a time, so it\'s very focused.', watch: 'You swipe to reach other areas, so you see less at a glance.',
+  s: [
+    ph(`${top('Sunday, 6 December', 'Becoming')}
+    <div style="position:relative;flex:1">${SEC.map(([n, c, i], k) => `<div class="glow glowt" style="--a:${v(c)};position:absolute;left:0;right:0;top:${k * 27}cqw;height:${k === 3 ? 80 : 60}cqw;padding:4.6cqw;box-shadow:0 -3cqw 6cqw #000c,inset 0 0 0 1px var(--line)"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:5.4cqw">${n}</b><span class="pill">${['Day 12', '4 next', '27/35', '3 today'][k]}</span></div><p class="lab" style="margin:1.5cqw 0 0;font-size:3.8cqw">${['Independent Engineer', 'Next: Open Chapter 1, solve Q1', 'Best streak 18 days', 'Phone goes in the other room.'][k]}</p>${k === 3 ? `<p class="big" style="margin-top:8cqw">If I open my phone in study time, I put it in the other room.</p>` : ''}</div>`).join('')}</div>`, 'Home: a deck of 4 pages'),
+    ph(`${topB('To-do', 'Study')}
+    <div style="display:flex;gap:2.6cqw;flex:1;margin:0 -4.7cqw;padding:0 4.7cqw;overflow:hidden">
+      <div class="glow glowt" style="--a:var(--study);flex:none;width:84%;padding:5cqw;display:flex;flex-direction:column;gap:3cqw"><span class="lab">Next</span><b class="big" style="font-size:7cqw">Open Chapter 1, solve Q1</b>
+      ${['Make 5 flash cards', 'Explain it out loud once'].map(s => `<div class="li" style="background:#ffffff0c"><span class="tk"></span><div><b style="font-size:3.8cqw">${s}</b></div></div>`).join('')}<div class="hold" style="--a:var(--study);margin-top:auto">Hold to mark done ${ic(P.check)}</div></div>
+      <div class="glow glowt" style="--a:var(--coding);flex:none;width:84%;padding:5cqw"><span class="lab">Next</span></div></div>
+    <div class="dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>`, 'To-do: swipe one area at a time'),
+    ph(`${topB('Coding', 'Independent Engineer')}
+    <div style="display:flex;gap:4cqw;align-items:center">${rings('40cqw', v('--coding'))}<div style="display:grid;gap:1.6cqw">${TK.map(([t, , on], k) => `<span style="font-size:3.6cqw;display:flex;gap:2cqw;align-items:center"><i style="width:2.6cqw;height:2.6cqw;border-radius:50%;background:var(--coding);opacity:${1 - k * .15}"></i>${t}<b style="color:var(--mut);font-weight:500">${on ? 'done' : k === 2 ? '10/25 min' : 'tonight'}</b></span>`).join('')}</div></div>
+    <div class="glow" style="--a:var(--coding);padding:4cqw"><div style="display:flex;justify-content:space-between"><span class="lab">This week</span><span class="lab"><b style="color:var(--ink)">Day 12</b> · best 18</span></div><div class="cal" style="margin-top:2.6cqw">${LV.slice(-7).map((l, i) => `<i class="fl${i === 6 ? ' t' : ''}" style="border-radius:50%">${fl(l, 'var(--coding)')}</i>`).join('')}</div><div class="wd" style="margin-top:1cqw">${'MTWTFSS'.split('').map(d => `<span>${d}</span>`).join('')}</div></div>
+    <div class="li"><div><b>See the whole month</b><span>27 of last 35 days</span></div>${ic(P.arrow)}</div>
+    <p class="lab" style="margin:0 1cqw">${IAM}</p>`, 'Identity: 4 labelled rings + week of flowers')
+  ]
+});
+// ================= C =================
+O.push({ L: 'C', n: 'Spotlight', idea: '<b>Home is one big "Now" card</b>, with the 4 sections as circles below that open into pills (your page 19). Identity is a big poster sentence, with the month drawn as a row of flowers that grow taller on better days.',
+  good: 'The least to think about: open the app and the next step is right there. The flower garden is the most "becoming" picture.', watch: 'Sections are one tap further away from Home.',
+  s: [
+    ph(`${top('Sunday, 6 December', 'Now')}
+    <div class="glow" style="--a:var(--study);flex:1;padding:6cqw;display:flex;flex-direction:column"><span class="lab" style="font-size:3.6cqw">I am becoming an <b style="color:var(--ink)">Independent Engineer</b></span><div style="display:flex;gap:1.4cqw;margin-top:3cqw">${[1,1,0,0].map(o=>`<i style="flex:1;height:1.6cqw;border-radius:1cqw;background:${o?'var(--id)':'var(--off)'}"></i>`).join('')}</div><span class="lab" style="margin-top:1.4cqw">2 of 4 ticks today · day 12</span><span class="pill" style="align-self:flex-start;margin-top:auto">Study · 1 of 3</span><b style="font-size:9cqw;line-height:1.05;letter-spacing:-.03em;margin-top:2cqw">Open Chapter 1, solve question 1</b><p class="lab" style="font-size:3.8cqw">Before you start: phone in the other room.</p><div class="hold" style="--a:var(--study);margin-top:3cqw">Hold to start ${ic(P.arrow)}</div></div>
+    <div style="display:flex;gap:2.4cqw;align-items:center">${SEC.map(([n, c, i], k) => k === 0 ? `<span class="pill" style="height:14cqw;padding:0 4.4cqw;border-radius:7cqw;background:var(--id);font-size:3.9cqw">${ic(P[i])}${n}</span>` : `<span class="ib" style="width:14cqw;height:14cqw;color:${v(c)};background:color-mix(in srgb,${v(c)} 20%,var(--card))">${ic(P[i])}</span>`).join('')}</div>`, 'Home: one "Now" card + 4 circles'),
+    ph(`${topB('Today', 'To-do')}
+    <div style="display:flex;gap:2.2cqw">${AR.map(([n, c, i], k) => k === 0 ? `<span class="pill" style="height:12cqw;padding:0 4cqw;border-radius:6cqw;background:${v(c)}">${ic(P[i])}${n}</span>` : `<span class="ib" style="width:12cqw;height:12cqw;color:${v(c)};background:color-mix(in srgb,${v(c)} 20%,var(--card))">${ic(P[i])}</span>`).join('')}</div>
+    <div class="glow glowt" style="--a:var(--study);padding:5cqw"><span class="lab">Next</span><b class="big" style="display:block;font-size:6.6cqw;margin-top:1cqw">Open Chapter 1, solve question 1</b></div>
+    <span class="lab" style="margin:1cqw 1cqw 0">Today, max 3</span>
+    ${['Make 5 flash cards', 'Explain it out loud once'].map(s => `<div class="li" style="--a:var(--study)"><span class="tk"></span><div><b style="font-size:3.9cqw">${s}</b></div></div>`).join('')}
+    <div class="li" style="opacity:.6"><div><b style="font-size:3.9cqw">Later</b><span>4 more steps</span></div>${ic(P.arrow)}</div>`, 'To-do: area circles, one list below'),
+    ph(`${topB('Coding', 'Identity')}
+    <b style="font-size:8.6cqw;line-height:1.04;letter-spacing:-.035em;text-wrap:balance;margin-top:2cqw">${IAM}</b>
+    <div style="display:flex;gap:2cqw;align-items:center">${IDS.map(([n, c, i], k) => k === 0 ? `<span class="pill" style="height:10cqw;background:${v(c)}">${ic(P[i])}Engineer</span>` : `<span class="ib" style="width:10cqw;height:10cqw;color:${v(c)}">${ic(P[i])}</span>`).join('')}</div>
+    <div class="glow" style="--a:var(--coding);padding:4cqw 3cqw 3cqw;margin-top:3cqw"><div style="display:flex;justify-content:space-between;padding:0 1cqw"><span class="lab">December · the garden</span><span class="lab"><b style="color:var(--ink)">Day 12</b></span></div>
+    <svg viewBox="0 0 310 120" style="width:100%;display:block;margin-top:2cqw">${LV.map((l, i) => { const x = 6 + i * 9.8, h = [8, 40, 62, 86][l], y = 112 - h; return `<line x1="${x}" y1="112" x2="${x}" y2="${y + 4}" stroke="${l ? '#4ADE80' : '#ffffff25'}" stroke-width="1.4"/>${l ? `<use href="#${['', 'sd', 'bud', 'fl'][l]}" x="${x - 8}" y="${y - 8}" width="16" height="16" style="color:var(--coding)"/>` : ''}`; }).join('')}<circle cx="${6 + 30 * 9.8}" cy="117" r="2" fill="#fff"/></svg></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.6cqw">${TK.map(([t, , on]) => `<div style="text-align:center;font-size:3cqw;color:var(--mut)"><i style="display:block;height:2cqw;border-radius:1cqw;margin-bottom:1.4cqw;background:${on ? 'var(--coding)' : 'var(--off)'}"></i>${t}</div>`).join('')}</div>`, 'Identity: poster + flower garden')
+  ]
+});
+// ================= D =================
+O.push({ L: 'D', n: 'Night Bento', idea: '<b>Home is a calm bento</b>: Identity tall on the left, To-do and Streaks on the right, Playbook along the bottom. Identities show as round photos (your page 8). The month shows four rows, one per tick, so you can see exactly which part slipped.',
+  good: 'The most information without clutter. The four-row month is the most useful picture: "my thoughts are fine, but behavior slips".', watch: 'Busier than A or C, so the tiles must stay quiet.',
+  s: [
+    ph(`${top('Sunday, 6 December', 'Becoming')}
+    <div style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr auto;gap:2.6cqw;flex:1">
+      <div class="glow" style="--a:var(--id);grid-row:span 2;padding:4.4cqw;display:flex;flex-direction:column">${orb('var(--coding)')}<span class="lab" style="position:relative">Identity</span><span class="num" style="position:relative;margin-top:auto">12</span><b style="position:relative;font-size:4cqw">days as an Independent Engineer</b></div>
+      <div class="glow" style="--a:var(--todo);padding:4.4cqw;display:flex;flex-direction:column"><span class="lab">To-do · next</span><b style="margin-top:auto;font-size:4.3cqw;line-height:1.2">Open Chapter 1, solve Q1</b></div>
+      <div class="glow" style="--a:var(--st);padding:4.4cqw;display:flex;flex-direction:column"><span class="lab">Streaks</span><div class="cal" style="margin-top:auto;--a:var(--st);gap:.9cqw">${LV.slice(-14).map(l => `<i class="l${l}" style="border-radius:1cqw"></i>`).join('')}</div></div>
+      <div class="glow" style="--a:var(--pb);grid-column:span 2;padding:4.4cqw"><span class="lab">Playbook · reminder 1 of 3</span><b style="display:block;font-size:4.2cqw;margin-top:1cqw">Phone goes in the other room before I study.</b></div></div>`, 'Home: quiet bento'),
+    ph(`${topB('Today', 'To-do')}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2.6cqw">${AR.map(([n, c, i, nx, pr]) => `<div class="glow" style="--a:${v(c)};padding:4cqw;height:36cqw;display:flex;flex-direction:column"><div style="display:flex;justify-content:space-between"><b style="font-size:4.4cqw">${n}</b><em class="lab" style="font-style:normal">${pr}</em></div><span style="margin-top:auto;font-size:3.9cqw;font-weight:600;line-height:1.2">${nx}</span></div>`).join('')}</div>
+    <div class="li" style="--a:#22C55E"><span class="sq">${ic(P.rep)}</span><div><b>Routines</b><span>2 of 5 done</span></div><div style="display:flex;gap:1cqw">${[1, 1, 0, 0, 0].map(o => `<i style="width:3cqw;height:3cqw;border-radius:50%;background:${o ? '#22C55E' : 'var(--off)'}"></i>`).join('')}</div></div>`, 'To-do: area tiles + routines'),
+    ph(`${topB('Identity', 'Independent Engineer')}
+    <div style="display:flex;gap:3cqw;align-items:center">${IDS.map(([n, c, i, d], k) => `<div style="text-align:center;flex:1"><div style="position:relative;aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 0 0 ${k ? '0' : '.8cqw'} ${v(c)}">${orb(v(c))}<span style="position:absolute;inset:0;display:grid;place-items:center">${ic(P[i])}</span></div><span class="lab" style="font-size:2.9cqw">${n.split(' ')[1]}</span></div>`).join('')}</div>
+    <p style="margin:1cqw 1cqw 0;font-size:4.4cqw;font-weight:600;line-height:1.2">${IAM}</p>
+    <div class="glow" style="--a:var(--coding);padding:4cqw 3.6cqw"><div style="display:flex;justify-content:space-between"><span class="lab">Last 31 days</span><span class="lab"><b style="color:var(--ink)">Day 12</b> · best 18</span></div>
+    ${TK.map(([t], k) => `<div style="display:grid;grid-template-columns:15cqw 1fr;align-items:center;margin-top:2cqw"><span style="font-size:3cqw;color:var(--mut)">${t}</span><div style="display:grid;grid-template-columns:repeat(31,1fr);gap:.5cqw">${LV.map((l, i) => `<i style="aspect-ratio:1/2.2;border-radius:.6cqw;background:${(k < [0, 2, 3, 4][l] && !(i === 30 && !TK[k][2])) ? 'var(--coding)' : 'var(--off)'}"></i>`).join('')}</div></div>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:2cqw">${TK.map(([t, d, on]) => `<div class="li" style="--a:var(--coding);padding:2.6cqw 3cqw;gap:2cqw"><span class="tk ${on ? 'on' : ''}" style="width:6cqw;height:6cqw">${on ? ic(P.check) : ''}</span><b style="font-size:3.6cqw">${t}</b></div>`).join('')}</div>`, 'Identity: photo circles + 4-row month')
+  ]
+});
+// ================= E =================
+O.push({ L: 'E', n: 'Glass Folders', idea: '<b>Home is four frosted folders</b> with coloured papers peeking out (your pages 4, 16, 17). To-do opens a folder with file tabs on top. Identity puts your photo in a circle, ringed by today\'s four ticks, above a dot-to-flower calendar.',
+  good: 'Feels physical and organized, like real folders. It fits your "proper sections so I don\'t get overwhelmed" idea best.', watch: 'Frosted glass needs care so it stays smooth on your phone.',
+  s: [
+    ph(`${top('Sunday, 6 December', 'Becoming')}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:5cqw 3cqw;flex:1;align-content:center">${SEC.map(([n, c, i], k) => `<div style="text-align:center"><div style="position:relative;height:30cqw"><div style="position:absolute;left:14%;top:0;width:44%;height:22cqw;border-radius:2.4cqw;background:#EDEDF0;transform:rotate(-7deg)"></div><div style="position:absolute;right:12%;top:1cqw;width:44%;height:22cqw;border-radius:2.4cqw;background:${v(c)};transform:rotate(6deg)"></div><div class="frost" style="position:absolute;left:0;right:0;bottom:0;height:20cqw;border-radius:4cqw;box-shadow:inset 0 1px 0 #ffffff30,0 0 8cqw color-mix(in srgb,${v(c)} 35%,transparent);display:grid;place-items:center">${ic(P[i])}</div></div><b style="display:block;margin-top:2.4cqw;font-size:4.4cqw">${n}</b><span class="pill" style="margin-top:1cqw;color:var(--mut)">${['4 identities', '4 areas', 'Day 12', '20 cards'][k]}</span></div>`).join('')}</div>`, 'Home: 4 frosted folders'),
+    ph(`${topB('Folder', 'To-do')}
+    <div style="display:flex;gap:1cqw;margin-bottom:-3cqw;position:relative;z-index:1">${AR.map(([n, c], k) => `<span style="padding:2.4cqw 3.4cqw 4cqw;border-radius:3cqw 3cqw 0 0;font-size:3.5cqw;font-weight:600;background:${k ? 'var(--card2)' : 'color-mix(in srgb,var(--study) 35%,var(--card))'};color:${k ? 'var(--mut)' : 'var(--ink)'}">${n}</span>`).join('')}</div>
+    <div style="position:relative;flex:1;border-radius:0 6cqw 6cqw 6cqw;background:linear-gradient(color-mix(in srgb,var(--study) 35%,var(--card)),var(--card) 45%);padding:5cqw;display:flex;flex-direction:column;gap:2.8cqw">
+    <span class="lab">Next</span><b class="big" style="font-size:6.6cqw;margin-top:-1.6cqw">Open Chapter 1, solve question 1</b>
+    ${['Make 5 flash cards', 'Explain it out loud once'].map(s => `<div class="li" style="background:#ffffff0a"><span class="tk"></span><div><b style="font-size:3.8cqw">${s}</b></div></div>`).join('')}
+    <div class="li" style="background:#ffffff06;box-shadow:inset 0 0 0 1px #ffffff10"><div><b style="font-size:3.8cqw">Leave a next step</b><span>For future you</span></div>${ic(P.plus)}</div>
+    <div class="hold" style="--a:var(--study);margin-top:auto">Hold to mark done ${ic(P.check)}</div></div>`, 'To-do: a folder with file tabs'),
+    ph(`${topB('Coding', 'Independent Engineer')}
+    <div style="position:relative;width:52cqw;aspect-ratio:1;margin:1cqw auto 0">${arcs('var(--coding)')}<div style="position:absolute;inset:14%;border-radius:50%;overflow:hidden">${orb('var(--coding)')}<span style="position:absolute;inset:0;display:grid;place-items:center">${ic(P.cam)}</span></div>
+    ${TK.map(([t], k) => `<span style="position:absolute;font-size:2.8cqw;color:${TK[k][2] ? 'var(--ink)' : 'var(--mut)'};${['top:-1cqw;right:-6cqw', 'bottom:-1cqw;right:-6cqw', 'bottom:-1cqw;left:-6cqw', 'top:-1cqw;left:-6cqw'][k]}">${t}</span>`).join('')}</div>
+    <p style="text-align:center;margin:0;font-size:4.2cqw;font-weight:600;line-height:1.2;text-wrap:balance">${IAM}</p>
+    <div class="glow" style="--a:var(--coding);padding:3.6cqw"><div style="display:flex;justify-content:space-between;margin-bottom:2cqw"><span class="lab">December</span><span class="lab"><b style="color:var(--ink)">Day 12</b> · best 18</span></div>
+    <div class="cal" style="--a:var(--coding)">${LV.map((l, i) => `<i class="fl${i === 30 ? ' t' : ''}" style="border-radius:50%">${l === 3 ? fl(3, 'var(--coding)') : `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="${[3, 4, 5.5][l] || 3}" fill="${l ? 'var(--coding)' : '#ffffff30'}" opacity="${[1, .45, .75][l]}"/></svg>`}</i>`).join('')}</div>
+    <p class="lab" style="margin:2cqw 0 0;font-size:3cqw;text-align:center">Dot grows with each tick · all 4 = a flower</p></div>`, 'Identity: photo ringed by 4 ticks')
+  ]
+});
+document.getElementById('opts').innerHTML = O.map(o => `<section class="opt" id="opt-${o.L.toLowerCase()}"><div class="oh"><span class="lt">${o.L}</span><h2>${o.n}</h2><p>${o.idea}</p><p><b>Good:</b> ${o.good} &nbsp; <b>Watch:</b> ${o.watch}</p></div><div class="row">${o.s.join('')}</div></section>`).join('');
+}
+</script>
+</body>
+</html>

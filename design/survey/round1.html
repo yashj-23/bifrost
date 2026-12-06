@@ -1,0 +1,377 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Becoming theme survey · Round 1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;500;600;700;800&family=Manrope:wght@300;400;600;700&family=Yatra+One&family=Anton&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600;700;800&display=block">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+@page{size:A4;margin:0}
+html,body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:'Nunito',sans-serif;color:#1E1B2E}
+.page{width:210mm;height:297mm;padding:30px 34px 26px;break-after:page;position:relative;overflow:hidden}
+.ph{display:flex;gap:16px;align-items:flex-start;margin-bottom:14px}
+.code{flex:none;width:64px;height:64px;border-radius:18px;background:#2B2340;color:#FFDCE8;display:grid;place-items:center;font:800 40px 'Baloo 2'}
+.ph h2{font:800 30px/1 'Baloo 2'}.ph h2 .star{font:700 12px Nunito;background:#FFE9A8;color:#7A5200;border-radius:99px;padding:3px 9px;vertical-align:middle;margin-left:8px}
+.ph p{font-size:12.5px;line-height:1.45;color:#45405A;margin-top:6px;max-width:600px}
+.gw{display:flex;gap:18px;margin-top:8px;font-size:11.5px;line-height:1.4}.gw div{flex:1}.gw b{font:800 9.5px Nunito;letter-spacing:.12em;display:block;margin-bottom:2px}.gw .g b{color:#21734A}.gw .w b{color:#A2312E}
+.phones{display:flex;justify-content:center;gap:24px;zoom:1.1}
+.ph-wrap{text-align:center}.ph-wrap>span{display:block;margin-top:7px;font:800 9.5px Nunito;letter-spacing:.14em;color:#6B6680}
+.frame{width:316px;height:640px;border-radius:40px;background:#16181C;padding:8px;box-shadow:0 14px 30px -14px rgba(0,0,0,.45)}
+.phone{width:300px;height:624px;border-radius:32px;overflow:hidden;position:relative;text-align:left}
+.foot{position:absolute;left:34px;right:34px;bottom:24px;display:grid;grid-template-columns:1.35fr 1fr;gap:18px;font-size:10.5px;line-height:1.45}
+.foot h4{font:800 9.5px Nunito;letter-spacing:.12em;color:#6B6680;margin-bottom:5px}
+.sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.sw div{font-size:8px;line-height:1.2;color:#45405A}.sw i{display:block;height:26px;border-radius:6px;border:1px solid rgba(0,0,0,.12);margin-bottom:3px}
+.pins span{display:inline-block;background:#F4F1F6;border-radius:99px;padding:2px 8px;margin:0 3px 3px 0;font-size:9.5px}
+/* phone screen skeleton (directions restyle it through variables + scoped rules) */
+.scr{position:relative;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:13px/1.35 var(--body),sans-serif}
+.top{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--top-bg);color:var(--top-ink);border-bottom:1px solid var(--line)}
+.menu{width:22px;height:22px;flex:none}.app{font:700 18px/1 var(--display);flex:1}.date{font-size:11px;opacity:.75}
+.bunt{display:none}
+.idl{margin:12px 14px 2px;padding:9px 12px;border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow)}
+.idl small{display:block;font:800 9px var(--body);letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin-bottom:2px}.idl p{font:600 13.5px/1.3 var(--display)}
+.lbl{padding:10px 16px 6px;font:800 9.5px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.area{display:flex;gap:10px;align-items:center;margin:0 14px 8px;padding:9px 11px;border-radius:var(--r);background:var(--surface);box-shadow:var(--shadow)}
+.ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;background:var(--ac)}
+.ab{flex:1;min-width:0}.ab b{display:block;font:700 16px/1.15 var(--display)}.hi{display:none}
+.nx{font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nx i{font-style:normal;font-weight:800;color:var(--accent);margin-right:5px;font-size:9px;letter-spacing:.1em}
+.prog{flex:none;font:800 10px var(--body);padding:3px 8px;border-radius:99px;background:var(--chip);color:var(--chip-ink)}
+.rts{display:flex;gap:6px;padding:0 14px;flex-wrap:wrap}.rt{font-size:11px;font-weight:700;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:var(--surface)}
+.rt.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.fab{position:absolute;right:16px;bottom:16px;width:50px;height:50px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font:400 30px/1 var(--body);box-shadow:0 8px 18px -6px rgba(0,0,0,.35);z-index:3}
+.ihead{padding:12px 16px 6px;display:flex;align-items:center;gap:8px}.ihead b{font:700 21px/1.1 var(--display);flex:1}
+.achip{flex:none;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--ac);color:var(--ink)}
+.xp{display:none}
+.iam{margin:2px 16px 8px;font-size:12px;line-height:1.4}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 14px}
+.st{background:var(--surface);border-radius:var(--r-sm);padding:7px 4px;text-align:center;box-shadow:var(--shadow)}.st b{display:block;font:700 19px/1.15 var(--display)}.st span{font-size:9.5px;color:var(--muted)}
+.st.hot b{color:var(--hot)}
+.dw,.dots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:0 58px}
+.dw{padding-bottom:4px}.dw i{font:800 8.5px var(--body);font-style:normal;color:var(--muted);text-align:center}
+.d{aspect-ratio:1;border-radius:6px;background:var(--l0)}.d.l1{background:var(--l1)}.d.l2{background:var(--l2)}.d.l3{background:var(--l3)}.d.t{outline:2px solid var(--ink);outline-offset:1.5px}
+.chk{display:flex;gap:9px;align-items:center;margin:0 14px 5px;padding:6px 10px;border-radius:var(--r-sm);background:var(--surface);box-shadow:var(--shadow);font-size:11.5px}
+.bx{flex:none;width:18px;height:18px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--on-accent)}
+.chk.on .bx{background:var(--accent);border-color:var(--accent)}
+.chk em{flex:none;width:54px;font-style:normal;font-weight:800;font-size:8.5px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.emo{margin:7px 16px 0;font-size:11px;color:var(--muted)}.emo b{color:var(--ink)}
+
+.d-A .scr{--bg:#FFF9FB;--surface:#fff;--ink:#2B2340;--muted:#7A7091;--line:#F0E4EC;--accent:#E8578A;--on-accent:#fff;--display:'Baloo 2';--body:'Nunito';--r:18px;--r-sm:14px;--shadow:0 2px 10px -4px rgba(120,60,100,.2);--l0:#EEE6EC;--l1:#CDEFD6;--l2:#8FDBA4;--l3:#3DBE6A;--top-bg:#FFDCE8;--top-ink:#2B2340;--chip:#fff;--chip-ink:#B0306A;--hot:#F27A2A;}
+.d-A .area{background:color-mix(in srgb,var(--ac) 55%,#fff)}
+.d-A .ic{background:#fff}
+.d-A .idl{background:#FFF0F5;border:1.5px dashed #F4B6CD;box-shadow:none}
+.d-A .app{font-weight:800}
+.d-A .ihead b{font-weight:800}
+.d-A .d{border-radius:8px}
+.d-B .scr{--bg:#FFFFFF;--surface:#fff;--ink:#1D2521;--muted:#77817C;--line:#E8ECEA;--accent:#3F7A5E;--on-accent:#fff;--display:'Manrope';--body:'Manrope';--r:14px;--r-sm:12px;--shadow:none;--l0:#EEF1EF;--l1:#CFE3D7;--l2:#8DBFA3;--l3:#3F7A5E;--top-bg:#fff;--top-ink:#1D2521;--chip:#F1F4F2;--chip-ink:#3F7A5E;--hot:#C9772B;}
+.d-B .area,.d-B .idl,.d-B .st,.d-B .chk{border:1px solid #E8ECEA}
+.d-B .ic{width:10px;height:10px;border-radius:50%;background:var(--ac);font-size:0;margin:0 4px}
+.d-B .ab b{font-weight:600}
+.d-B .app{font-weight:300;letter-spacing:-.02em}
+.d-B .ihead b{font-weight:300;font-size:23px;letter-spacing:-.02em}
+.d-B .fab{box-shadow:none}
+.d-B .d{border-radius:50%}
+.d-B .achip{background:#F1F4F2}
+.d-C .scr{--bg:#FFF8E7;--surface:#fff;--ink:#1A1A1A;--muted:#5A5245;--line:#1A1A1A;--accent:#E83F6F;--on-accent:#fff;--display:'Baloo 2';--body:'Baloo 2';--r:14px;--r-sm:12px;--shadow:3px 3px 0 #1A1A1A;--l0:#F1E6CC;--l1:#BFE3B4;--l2:#5FC06A;--l3:#2E933C;--top-bg:#1A1A1A;--top-ink:#FFC914;--chip:#FFC914;--chip-ink:#1A1A1A;--hot:#E83F6F;}
+.d-C .bunt{display:block;height:12px;background:linear-gradient(135deg,#E83F6F 25%,transparent 25%) -6px 0/12px 12px,linear-gradient(225deg,#2E933C 25%,transparent 25%) -6px 0/12px 12px,#FFC914}
+.d-C .area{background-color:var(--ac);color:#fff;border:2px solid #1A1A1A;background-image:radial-gradient(rgba(255,255,255,.2) 2px,transparent 2.5px);background-size:14px 14px}
+.d-C .area .nx{color:#fff}
+.d-C .area .nx i{color:#FFC914}
+.d-C .ic{background:#FFC914;border:2px solid #1A1A1A}
+.d-C .hi{display:inline;font:400 14px 'Yatra One';color:#FFC914;margin-left:6px;text-shadow:1px 1px 0 #1A1A1A}
+.d-C .ab b{text-shadow:1.5px 1.5px 0 #1A1A1A}
+.d-C .prog{border:2px solid #1A1A1A}
+.d-C .idl,.d-C .st,.d-C .chk{border:2px solid #1A1A1A}
+.d-C .rt{border:2px solid #1A1A1A}
+.d-C .app{font-weight:800}
+.d-C .achip{color:#fff;border:2px solid #1A1A1A}
+.d-C .d{border-radius:5px;border:1.5px solid #1A1A1A}
+.d-C .fab{border:2.5px solid #1A1A1A;box-shadow:3px 3px 0 #1A1A1A}
+.d-D .scr{--bg:#F6F2EA;--surface:#FFFDF8;--ink:#22304A;--muted:#6A6F7C;--line:#DCD3C2;--accent:#C2362F;--on-accent:#fff;--display:'Anton';--body:'IBM Plex Sans';--r:8px;--r-sm:6px;--shadow:0 1px 0 #DCD3C2;--l0:transparent;--l1:transparent;--l2:transparent;--l3:transparent;--top-bg:#F6F2EA;--top-ink:#22304A;--chip:transparent;--chip-ink:#2F7A4B;--hot:#C2362F;}
+.d-D .app{font:400 18px Anton;letter-spacing:.06em;text-transform:uppercase}
+.d-D .ihead b{font:400 22px Anton;text-transform:uppercase;letter-spacing:.02em}
+.d-D .area{padding:0;gap:0;overflow:hidden;border:1px solid #DCD3C2}
+.d-D .ic{align-self:stretch;height:auto;width:50px;border-radius:0;border-right:2px dashed #C9BFAC;margin-right:10px}
+.d-D .ab{padding:9px 0}
+.d-D .ab b{font:400 17px Anton;text-transform:uppercase;letter-spacing:.03em}
+.d-D .prog{margin-right:10px;border:1.5px solid #2F7A4B;transform:rotate(-5deg);border-radius:4px;font-family:'IBM Plex Mono'}
+.d-D .lbl{font-family:'IBM Plex Mono'}
+.d-D .st b{font:400 22px Anton}
+.d-D .st,.d-D .chk,.d-D .idl{border:1px solid #DCD3C2}
+.d-D .d{border-radius:50%;border:1.5px dashed #C9BFAC}
+.d-D .d.l1{border:2px solid rgba(47,122,75,.45)}
+.d-D .d.l2{border:2px solid #2F7A4B;background:radial-gradient(circle,#2F7A4B 28%,transparent 31%)}
+.d-D .d.l3{border:2.5px solid #2F7A4B;background:radial-gradient(circle,#2F7A4B 46%,transparent 49%);transform:rotate(-10deg)}
+.d-D .chk.on .bx{background:transparent;color:#C2362F;border:2px solid #C2362F;transform:rotate(-8deg)}
+.d-D .rt.on{background:#2F7A4B;border-color:#2F7A4B}
+.d-D .fab{border-radius:10px}
+.d-E .scr{--bg:#F4F6FF;--surface:#fff;--ink:#1E1B4B;--muted:#6B6B9A;--line:#E1E4F7;--accent:#6D4AFF;--on-accent:#fff;--display:'Fredoka';--body:'Nunito';--r:16px;--r-sm:12px;--shadow:0 3px 0 #DCDDF5;--l0:#E6E8F7;--l1:#C9F2D9;--l2:#7BDDA0;--l3:#22B866;--top-bg:#fff;--top-ink:#1E1B4B;--chip:#FFF1C9;--chip-ink:#A86B00;--hot:#FF8A00;}
+.d-E .xp{display:block;margin:0 14px 8px;padding:8px 11px;background:#1E1B4B;color:#fff;border-radius:12px;font:600 11.5px Fredoka}
+.d-E .bar{height:8px;background:#3A3570;border-radius:99px;margin:5px 0 3px}
+.d-E .bar i{display:block;height:100%;background:linear-gradient(90deg,#FFC93C,#FF8A00);border-radius:99px}
+.d-E .xp small{font:500 9.5px Nunito;opacity:.8}
+.d-E .ic{background:var(--ac);box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
+.d-E .app,.d-E .ab b,.d-E .ihead b,.d-E .st b{font-weight:600}
+.d-E .fab{border-radius:16px;box-shadow:0 4px 0 #4A2FCC}
+.d-E .iam{display:none}
+.d-F .scr{--bg:#F7F5EE;--surface:#fff;--ink:#233127;--muted:#6D7A70;--line:#E4E2D6;--accent:#4C8C5A;--on-accent:#fff;--display:'Quicksand';--body:'Quicksand';--r:20px;--r-sm:16px;--shadow:0 2px 8px -4px rgba(40,60,40,.22);--l0:#E9E6DA;--l1:#D4EBC6;--l2:#9CCF86;--l3:#4C8C5A;--top-bg:#F7F5EE;--top-ink:#233127;--chip:#EEF5E6;--chip-ink:#4C8C5A;--hot:#D9822B;}
+.d-F .xp{display:flex;gap:10px;align-items:center;margin:0 14px 8px;padding:6px 12px;background:#EEF5E6;border-radius:16px}
+.d-F .xp b{display:block;font:700 12.5px Quicksand}
+.d-F .xp small{font:500 10px Quicksand;color:#6D7A70}
+.d-F .d{border-radius:0 70% 0 70%}
+.d-F .app,.d-F .ab b,.d-F .ihead b{font-weight:700}
+.d-F .iam{display:none}
+.d-F .ic{background:var(--ac)}
+.d-G .scr{--bg:#FFFDF5;--surface:#fff;--ink:#111;--muted:#444;--line:#111;--accent:#111;--on-accent:#FFE14D;--display:'Space Grotesk';--body:'Space Grotesk';--r:10px;--r-sm:8px;--shadow:3px 3px 0 #111;--l0:#EDEAE0;--l1:#B8F0C8;--l2:#5EE08A;--l3:#14B84F;--top-bg:#FFE14D;--top-ink:#111;--chip:#111;--chip-ink:#FFE14D;--hot:#FF4D2E;}
+.d-G .area,.d-G .idl,.d-G .st,.d-G .chk{border:2.5px solid #111}
+.d-G .area{background:var(--ac)}
+.d-G .ic{background:#fff;border:2px solid #111}
+.d-G .area .nx{color:#111}
+.d-G .area .nx i{color:#111}
+.d-G .d{border:2px solid #111;border-radius:4px}
+.d-G .top{border-bottom:2.5px solid #111}
+.d-G .ab b,.d-G .app,.d-G .ihead b{font-weight:700}
+.d-G .rt{border:2px solid #111}
+.d-G .achip{border:2px solid #111}
+.d-G .fab{border-radius:12px;border:2.5px solid #111;box-shadow:3px 3px 0 #111;background:#FFE14D;color:#111}
+.d-G .chk.on .bx{color:#FFE14D}
+.d-H .scr{--bg:#0F1218;--surface:#181D27;--ink:#E9EDF3;--muted:#8A93A3;--line:#262C38;--accent:#F5B83D;--on-accent:#111;--display:'Inter';--body:'Inter';--r:14px;--r-sm:12px;--shadow:none;--l0:#222835;--l1:#1F4A33;--l2:#2F8A55;--l3:#46D17E;--top-bg:#0F1218;--top-ink:#E9EDF3;--chip:#262C38;--chip-ink:#F5B83D;--hot:#F5B83D;}
+.d-H .area,.d-H .st,.d-H .chk,.d-H .idl{border:1px solid #262C38}
+.d-H .ic{background:var(--ac)}
+.d-H .d.l3{box-shadow:0 0 8px rgba(70,209,126,.6)}
+.d-H .app,.d-H .ab b,.d-H .ihead b{font-weight:700}
+.d-H .achip{color:#E9EDF3}</style></head><body><section class="page cover">
+  <div style="display:flex;align-items:center;gap:12px"><span style="background:#FFDCE8;border-radius:12px;padding:3px 12px;font:800 22px 'Baloo 2';color:#2B2340">Becoming</span><span style="font:800 11px Nunito;letter-spacing:.14em;color:#6B6680">THEME SURVEY · ROUND 1 OF 2</span></div>
+  <h1 style="font:800 54px/0.98 'Baloo 2';margin:26px 0 12px">Pick the mood<br>for your new app</h1>
+  <p style="font-size:14px;line-height:1.55;max-width:600px;color:#45405A">Eight different looks for the same app. Every page shows the <b>Today</b> screen and an <b>Identity + streak</b> screen with real content, drawn exactly as it could be built. This round only picks the overall <b>mood</b>. Details (exact colours, icons, menu, buttons, the app icon, sounds) come in Round 2, only inside the look you choose. I made 8 instead of 10 so the choice stays easy.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin-top:26px">
+    <div style="display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid #ECE6EE"><span class="code" style="width:40px;height:40px;font-size:24px;border-radius:12px">A</span><div style="flex:1"><b style="font:800 17px 'Baloo 2'">Soft pastel cards ★</b><div style="display:flex;height:10px;border-radius:3px;overflow:hidden;margin-top:5px;border:1px solid rgba(0,0,0,.1)"><i style="flex:1;background:#E8578A"></i><i style="flex:1;background:#FFDCE8"></i><i style="flex:1;background:#DCEBFF"></i><i style="flex:1;background:#E7E0FF"></i><i style="flex:1;background:#FFE2D4"></i><i style="flex:1;background:#3DBE6A"></i></div></div></div><div style="display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid #ECE6EE"><span class="code" style="width:40px;height:40px;font-size:24px;border-radius:12px">B</span><div style="flex:1"><b style="font:800 17px 'Baloo 2'">Calm minimal</b><div style="display:flex;height:10px;border-radius:3px;overflow:hidden;margin-top:5px;border:1px solid rgba(0,0,0,.1)"><i style="flex:1;background:#FFFFFF"></i><i style="flex:1;background:#F1F4F2"></i><i style="flex:1;background:#1D2521"></i><i style="flex:1;background:#3F7A5E"></i><i style="flex:1;background:#8DBFA3"></i><i style="flex:1;background:#C9772B"></i></div></div></div><div style="display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid #ECE6EE"><span class="code" style="width:40px;height:40px;font-size:24px;border-radius:12px">C</span><div style="flex:1"><b style="font:800 17px 'Baloo 2'">Desi painted boards</b><div style="display:flex;height:10px;border-radius:3px;overflow:hidden;margin-top:5px;border:1px solid rgba(0,0,0,.1)"><i style="flex:1;background:#E83F6F"></i><i style="flex:1;background:#FFC914"></i><i style="flex:1;background:#2E933C"></i><i style="flex:1;background:#2364AA"></i><i style="flex:1;background:#F08A24"></i><i style="flex:1;background:#FFF8E7"></i></div></div></div><div style="display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid #ECE6EE"><span class="code" style="width:40px;height:40px;font-size:24px;border-radius:12px">D</span><div style="flex:1"><b style="font:800 17px 'Baloo 2'">Stamp card</b><div style="display:flex;height:10px;border-radius:3px;overflow:hidden;margin-top:5px;border:1px solid rgba(0,0,0,.1)"><i style="flex:1;background:#F6F2EA"></i><i style="flex:1;background:#FFFDF8"></i><i style="flex:1;background:#22304A"></i><i style="flex:1;background:#2F7A4B"></i><i style="flex:1;background:#C2362F"></i><i style="flex:1;background:#DCD3C2"></i></div></div></div><div style="display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid #ECE6EE"><span class="code" style="width:40px;height:40px;font-size:24px;border-radius:12px">E</span><div style="flex:1"><b style="font:800 17px 'Baloo 2'">Level up</b><div style="display:flex;height:10px;border-radius:3px;overflow:hidden;margin-top:5px;border:1px solid rgba(0,0,0,.1)"><i style="flex:1;background:#6D4AFF"></i><i style="flex:1;background:#1E1B4B"></i><i style="flex:1;background:#FFC93C"></i><i style="flex:1;background:#FF8A00"></i><i style="flex:1;background:#22B866"></i><i style="flex:1;background:#F4F6FF"></i></div></div></div><div style="display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid #ECE6EE"><span class="code" style="width:40px;height:40px;font-size:24px;border-radius:12px">F</span><div style="flex:1"><b style="font:800 17px 'Baloo 2'">Growing garden</b><div style="display:flex;height:10px;border-radius:3px;overflow:hidden;margin-top:5px;border:1px solid rgba(0,0,0,.1)"><i style="flex:1;background:#F7F5EE"></i><i style="flex:1;background:#4C8C5A"></i><i style="flex:1;background:#9CCF86"></i><i style="flex:1;background:#233127"></i><i style="flex:1;background:#D9822B"></i><i style="flex:1;background:#E9E6DA"></i></div></div></div><div style="display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid #ECE6EE"><span class="code" style="width:40px;height:40px;font-size:24px;border-radius:12px">G</span><div style="flex:1"><b style="font:800 17px 'Baloo 2'">Bold blocks</b><div style="display:flex;height:10px;border-radius:3px;overflow:hidden;margin-top:5px;border:1px solid rgba(0,0,0,.1)"><i style="flex:1;background:#FFE14D"></i><i style="flex:1;background:#111111"></i><i style="flex:1;background:#7CC4FF"></i><i style="flex:1;background:#C3A6FF"></i><i style="flex:1;background:#FF9F7A"></i><i style="flex:1;background:#14B84F"></i></div></div></div><div style="display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid #ECE6EE"><span class="code" style="width:40px;height:40px;font-size:24px;border-radius:12px">H</span><div style="flex:1"><b style="font:800 17px 'Baloo 2'">Night focus (dark)</b><div style="display:flex;height:10px;border-radius:3px;overflow:hidden;margin-top:5px;border:1px solid rgba(0,0,0,.1)"><i style="flex:1;background:#0F1218"></i><i style="flex:1;background:#181D27"></i><i style="flex:1;background:#E9EDF3"></i><i style="flex:1;background:#F5B83D"></i><i style="flex:1;background:#46D17E"></i><i style="flex:1;background:#8A93A3"></i></div></div></div>
+  </div>
+  <div style="position:absolute;left:34px;right:34px;bottom:30px;background:#FFF3F7;border-radius:18px;padding:18px 20px;font-size:12.5px;line-height:1.55">
+    <b style="font:800 18px 'Baloo 2'">How to answer</b><br>
+    1. Flip through pages A to H. Go with your gut; 5 minutes is enough.<br>
+    2. Reply with your <b>1 or 2 favourite letters</b>, e.g. <b>"A and D"</b>. Mixing is fine: <b>"A's colours with D's stamps"</b>.<br>
+    3. Tell me anything you <b>hate</b>. It goes on the NO list (last page has a quick checklist).<br>
+    4. Saw something on Pinterest you love? Send a screenshot and I'll match it.
+  </div>
+</section><section class="page">
+  <div class="ph"><div class="code">A</div><div><h2>Soft pastel cards<span class="star">★ suggested</span></h2><p>Light and friendly. Every area has its own soft pastel colour, a blush-pink top bar, chunky rounded font, pill buttons.</p>
+    <div class="gw"><div class="g"><b>GOOD</b>Closest to what you loved in Trippyyy (light, pastel, rounded, Baloo 2). Calm but still cheerful.</div><div class="w"><b>WATCH OUT</b>Pastels can look childish if overused; one strong pink keeps buttons clear.</div></div></div></div>
+  <div class="phones d-A">
+    <div class="ph-wrap"><div class="frame"><div class="phone"><div class="scr"><div class="top"><svg class="menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="app">Becoming</span><span class="date">Sun · 6 Dec</span></div><div class="bunt"></div>
+  <div class="idl"><small>Today I am</small><p>A software engineer who solves problems on my own.</p></div>
+  <div class="lbl">My areas</div>
+  <div class="area" style="--ac:#DCEBFF"><span class="ic">📚</span><div class="ab"><b>Study<span class="hi">पढ़ाई</span></b><div class="nx"><i>NEXT</i>Open Ch. 1, solve Q1</div></div><span class="prog">1 / 3</span></div><div class="area" style="--ac:#E7E0FF"><span class="ic">💻</span><div class="ab"><b>Coding<span class="hi">कोडिंग</span></b><div class="nx"><i>NEXT</i>Fix the login bug</div></div><span class="prog">0 / 2</span></div><div class="area" style="--ac:#FFE2D4"><span class="ic">🏋️</span><div class="ab"><b>Gym<span class="hi">जिम</span></b><div class="nx"><i>NEXT</i>Leg day: 4×10 squats</div></div><span class="prog">0 / 1</span></div><div class="area" style="--ac:#FFF0C2"><span class="ic">🤝</span><div class="ab"><b>Friends<span class="hi">दोस्त</span></b><div class="nx"><i>NEXT</i>Call Rahul at 7 pm</div></div><span class="prog">0 / 1</span></div>
+  <div class="lbl">Every day</div>
+  <div class="rts"><span class="rt on">✓ Study 1 h</span><span class="rt">Code 1 h</span><span class="rt">Gym 2 h</span></div>
+  <span class="fab">+</span>
+</div></div></div><span>TODAY</span></div>
+    <div class="ph-wrap"><div class="frame"><div class="phone"><div class="scr"><div class="top"><svg class="menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="app">Becoming</span><span class="date">Sun · 6 Dec</span></div><div class="bunt"></div>
+  <div class="ihead"><b>Independent Engineer</b><span class="achip" style="--ac:#E7E0FF">💻 Coding</span></div>
+  
+  <div class="iam">I am a software engineer who works through problems before asking for help.</div>
+  <div class="stats"><div class="st hot"><b>🔥 12</b><span>day streak</span></div><div class="st"><b>18</b><span>best streak</span></div><div class="st"><b>27/35</b><span>days practiced</span></div></div>
+  <div class="lbl">Last 5 weeks · grey = slipped</div>
+  <div class="dw"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></div>
+  <div class="dots"><span class="d l2"></span><span class="d l3"></span><span class="d l1"></span><span class="d l0"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2"></span><span class="d l0"></span><span class="d l1"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l3"></span><span class="d l1"></span><span class="d l2"></span><span class="d l0"></span><span class="d l2"></span><span class="d l3"></span><span class="d l2"></span><span class="d l1"></span><span class="d l0"></span><span class="d l0"></span><span class="d l3"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l1"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2 t"></span></div>
+  <div class="lbl">Tonight's check-in</div>
+  <div class="chk on"><span class="bx">✓</span><em>Thought</em>Asked: what do I know so far?</div><div class="chk on"><span class="bx">✓</span><em>Choice</em>Wrote my guess before AI</div><div class="chk"><span class="bx"></span><em>Behavior</em>Coded 25 min, mood or not</div><div class="chk"><span class="bx"></span><em>Feeling</em>Curious, not scared</div>
+  <div class="emo">Drop: <b>fear of looking stupid</b> → curiosity</div>
+</div></div></div><span>IDENTITY + STREAK</span></div>
+  </div>
+  <div class="foot"><div><h4>COLOURS</h4><div class="sw"><div><i style="background:#E8578A"></i>Button pink<br>#E8578A</div><div><i style="background:#FFDCE8"></i>Blush bar<br>#FFDCE8</div><div><i style="background:#DCEBFF"></i>Study sky<br>#DCEBFF</div><div><i style="background:#E7E0FF"></i>Coding lilac<br>#E7E0FF</div><div><i style="background:#FFE2D4"></i>Gym peach<br>#FFE2D4</div><div><i style="background:#3DBE6A"></i>Streak green<br>#3DBE6A</div></div></div>
+    <div><h4>FONTS</h4><div>Baloo 2 (headings) · Nunito (text)</div><h4 style="margin-top:8px">PINTEREST SEARCHES</h4><div class="pins"><span>pastel to do app ui</span><span>soft habit tracker app</span><span>rounded pastel mobile cards</span></div></div></div>
+</section><section class="page">
+  <div class="ph"><div class="code">B</div><div><h2>Calm minimal</h2><p>Quiet and airy. White space, thin lines, one sage-green accent. Areas are marked by a small coloured dot only.</p>
+    <div class="gw"><div class="g"><b>GOOD</b>The calmest screen to open on a stressed day. Nothing pulls your eyes. Ages well.</div><div class="w"><b>WATCH OUT</b>Can feel plain; ticking things gives less of a "reward" feeling.</div></div></div></div>
+  <div class="phones d-B">
+    <div class="ph-wrap"><div class="frame"><div class="phone"><div class="scr"><div class="top"><svg class="menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="app">Becoming</span><span class="date">Sun · 6 Dec</span></div><div class="bunt"></div>
+  <div class="idl"><small>Today I am</small><p>A software engineer who solves problems on my own.</p></div>
+  <div class="lbl">My areas</div>
+  <div class="area" style="--ac:#6C8EBF"><span class="ic">📚</span><div class="ab"><b>Study<span class="hi">पढ़ाई</span></b><div class="nx"><i>NEXT</i>Open Ch. 1, solve Q1</div></div><span class="prog">1 / 3</span></div><div class="area" style="--ac:#8A79C9"><span class="ic">💻</span><div class="ab"><b>Coding<span class="hi">कोडिंग</span></b><div class="nx"><i>NEXT</i>Fix the login bug</div></div><span class="prog">0 / 2</span></div><div class="area" style="--ac:#D08A5B"><span class="ic">🏋️</span><div class="ab"><b>Gym<span class="hi">जिम</span></b><div class="nx"><i>NEXT</i>Leg day: 4×10 squats</div></div><span class="prog">0 / 1</span></div><div class="area" style="--ac:#C9A93B"><span class="ic">🤝</span><div class="ab"><b>Friends<span class="hi">दोस्त</span></b><div class="nx"><i>NEXT</i>Call Rahul at 7 pm</div></div><span class="prog">0 / 1</span></div>
+  <div class="lbl">Every day</div>
+  <div class="rts"><span class="rt on">✓ Study 1 h</span><span class="rt">Code 1 h</span><span class="rt">Gym 2 h</span></div>
+  <span class="fab">+</span>
+</div></div></div><span>TODAY</span></div>
+    <div class="ph-wrap"><div class="frame"><div class="phone"><div class="scr"><div class="top"><svg class="menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="app">Becoming</span><span class="date">Sun · 6 Dec</span></div><div class="bunt"></div>
+  <div class="ihead"><b>Independent Engineer</b><span class="achip" style="--ac:#8A79C9">💻 Coding</span></div>
+  
+  <div class="iam">I am a software engineer who works through problems before asking for help.</div>
+  <div class="stats"><div class="st hot"><b>🔥 12</b><span>day streak</span></div><div class="st"><b>18</b><span>best streak</span></div><div class="st"><b>27/35</b><span>days practiced</span></div></div>
+  <div class="lbl">Last 5 weeks · grey = slipped</div>
+  <div class="dw"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></div>
+  <div class="dots"><span class="d l2"></span><span class="d l3"></span><span class="d l1"></span><span class="d l0"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2"></span><span class="d l0"></span><span class="d l1"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l3"></span><span class="d l1"></span><span class="d l2"></span><span class="d l0"></span><span class="d l2"></span><span class="d l3"></span><span class="d l2"></span><span class="d l1"></span><span class="d l0"></span><span class="d l0"></span><span class="d l3"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l1"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2 t"></span></div>
+  <div class="lbl">Tonight's check-in</div>
+  <div class="chk on"><span class="bx">✓</span><em>Thought</em>Asked: what do I know so far?</div><div class="chk on"><span class="bx">✓</span><em>Choice</em>Wrote my guess before AI</div><div class="chk"><span class="bx"></span><em>Behavior</em>Coded 25 min, mood or not</div><div class="chk"><span class="bx"></span><em>Feeling</em>Curious, not scared</div>
+  <div class="emo">Drop: <b>fear of looking stupid</b> → curiosity</div>
+</div></div></div><span>IDENTITY + STREAK</span></div>
+  </div>
+  <div class="foot"><div><h4>COLOURS</h4><div class="sw"><div><i style="background:#FFFFFF"></i>White<br>#FFFFFF</div><div><i style="background:#F1F4F2"></i>Mist<br>#F1F4F2</div><div><i style="background:#1D2521"></i>Ink<br>#1D2521</div><div><i style="background:#3F7A5E"></i>Sage<br>#3F7A5E</div><div><i style="background:#8DBFA3"></i>Soft sage<br>#8DBFA3</div><div><i style="background:#C9772B"></i>Streak amber<br>#C9772B</div></div></div>
+    <div><h4>FONTS</h4><div>Manrope (everything)</div><h4 style="margin-top:8px">PINTEREST SEARCHES</h4><div class="pins"><span>minimal habit tracker app</span><span>calm productivity app ui</span><span>minimal white mobile app</span></div></div></div>
+</section><section class="page">
+  <div class="ph"><div class="code">C</div><div><h2>Desi painted boards</h2><p>Truck-art energy: each area is a hand-painted board with dots and painted Hindi lettering, bunting under a black top bar.</p>
+    <div class="gw"><div class="g"><b>GOOD</b>Most fun and most desi; brings back the painted boards you loved. Nobody else has a habit app like this.</div><div class="w"><b>WATCH OUT</b>Loud. In a focus app it may pull attention; could be too much on an overwhelming day.</div></div></div></div>
+  <div class="phones d-C">
+    <div class="ph-wrap"><div class="frame"><div class="phone"><div class="scr"><div class="top"><svg class="menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="app">Becoming</span><span class="date">Sun · 6 Dec</span></div><div class="bunt"></div>
+  <div class="idl"><small>Today I am</small><p>A software engineer who solves problems on my own.</p></div>
+  <div class="lbl">My areas</div>
+  <div class="area" style="--ac:#2364AA"><span class="ic">📚</span><div class="ab"><b>Study<span class="hi">पढ़ाई</span></b><div class="nx"><i>NEXT</i>Open Ch. 1, solve Q1</div></div><span class="prog">1 / 3</span></div><div class="area" style="--ac:#E83F6F"><span class="ic">💻</span><div class="ab"><b>Coding<span class="hi">कोडिंग</span></b><div class="nx"><i>NEXT</i>Fix the login bug</div></div><span class="prog">0 / 2</span></div><div class="area" style="--ac:#2E933C"><span class="ic">🏋️</span><div class="ab"><b>Gym<span class="hi">जिम</span></b><div class="nx"><i>NEXT</i>Leg day: 4×10 squats</div></div><span class="prog">0 / 1</span></div><div class="area" style="--ac:#F08A24"><span class="ic">🤝</span><div class="ab"><b>Friends<span class="hi">दोस्त</span></b><div class="nx"><i>NEXT</i>Call Rahul at 7 pm</div></div><span class="prog">0 / 1</span></div>
+  <div class="lbl">Every day</div>
+  <div class="rts"><span class="rt on">✓ Study 1 h</span><span class="rt">Code 1 h</span><span class="rt">Gym 2 h</span></div>
+  <span class="fab">+</span>
+</div></div></div><span>TODAY</span></div>
+    <div class="ph-wrap"><div class="frame"><div class="phone"><div class="scr"><div class="top"><svg class="menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="app">Becoming</span><span class="date">Sun · 6 Dec</span></div><div class="bunt"></div>
+  <div class="ihead"><b>Independent Engineer</b><span class="achip" style="--ac:#E83F6F">💻 Coding</span></div>
+  
+  <div class="iam">I am a software engineer who works through problems before asking for help.</div>
+  <div class="stats"><div class="st hot"><b>🔥 12</b><span>day streak</span></div><div class="st"><b>18</b><span>best streak</span></div><div class="st"><b>27/35</b><span>days practiced</span></div></div>
+  <div class="lbl">Last 5 weeks · grey = slipped</div>
+  <div class="dw"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></div>
+  <div class="dots"><span class="d l2"></span><span class="d l3"></span><span class="d l1"></span><span class="d l0"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2"></span><span class="d l0"></span><span class="d l1"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l3"></span><span class="d l1"></span><span class="d l2"></span><span class="d l0"></span><span class="d l2"></span><span class="d l3"></span><span class="d l2"></span><span class="d l1"></span><span class="d l0"></span><span class="d l0"></span><span class="d l3"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l1"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2 t"></span></div>
+  <div class="lbl">Tonight's check-in</div>
+  <div class="chk on"><span class="bx">✓</span><em>Thought</em>Asked: what do I know so far?</div><div class="chk on"><span class="bx">✓</span><em>Choice</em>Wrote my guess before AI</div><div class="chk"><span class="bx"></span><em>Behavior</em>Coded 25 min, mood or not</div><div class="chk"><span class="bx"></span><em>Feeling</em>Curious, not scared</div>
+  <div class="emo">Drop: <b>fear of looking stupid</b> → curiosity</div>
+</div></div></div><span>IDENTITY + STREAK</span></div>
+  </div>
+  <div class="foot"><div><h4>COLOURS</h4><div class="sw"><div><i style="background:#E83F6F"></i>Truck pink<br>#E83F6F</div><div><i style="background:#FFC914"></i>Marigold<br>#FFC914</div><div><i style="background:#2E933C"></i>Parrot green<br>#2E933C</div><div><i style="background:#2364AA"></i>Lorry blue<br>#2364AA</div><div><i style="background:#F08A24"></i>Saffron<br>#F08A24</div><div><i style="background:#FFF8E7"></i>Chalk<br>#FFF8E7</div></div></div>
+    <div><h4>FONTS</h4><div>Baloo 2 · Yatra One (painted Hindi)</div><h4 style="margin-top:8px">PINTEREST SEARCHES</h4><div class="pins"><span>indian truck art</span><span>truck art pattern border</span><span>desi painted lettering</span></div></div></div>
+</section><section class="page">
+  <div class="ph"><div class="code">D</div><div><h2>Stamp card</h2><p>Like a loyalty card: every good day earns a rubber stamp. Areas are tickets with a perforated stub; progress is a tilted stamp.</p>
+    <div class="gw"><div class="g"><b>GOOD</b>Ticking feels like collecting stamps; a full row looks satisfying. Uses the stamps and tickets you liked.</div><div class="w"><b>WATCH OUT</b>Cream paper colours can feel a bit old-fashioned; tall poster font is loud at big sizes.</div></div></div></div>
+  <div class="phones d-D">
+    <div class="ph-wrap"><div class="frame"><div class="phone"><div class="scr"><div class="top"><svg class="menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="app">Becoming</span><span class="date">Sun · 6 Dec</span></div><div class="bunt"></div>
+  <div class="idl"><small>Today I am</small><p>A software engineer who solves problems on my own.</p></div>
+  <div class="lbl">My areas</div>
+  <div class="area" style="--ac:#DCEBF5"><span class="ic">📚</span><div class="ab"><b>Study<span class="hi">पढ़ाई</span></b><div class="nx"><i>NEXT</i>Open Ch. 1, solve Q1</div></div><span class="prog">1 / 3</span></div><div class="area" style="--ac:#E9E1F5"><span class="ic">💻</span><div class="ab"><b>Coding<span class="hi">कोडिंग</span></b><div class="nx"><i>NEXT</i>Fix the login bug</div></div><span class="prog">0 / 2</span></div><div class="area" style="--ac:#F8E0D2"><span class="ic">🏋️</span><div class="ab"><b>Gym<span class="hi">जिम</span></b><div class="nx"><i>NEXT</i>Leg day: 4×10 squats</div></div><span class="prog">0 / 1</span></div><div class="area" style="--ac:#F6EBC4"><span class="ic">🤝</span><div class="ab"><b>Friends<span class="hi">दोस्त</span></b><div class="nx"><i>NEXT</i>Call Rahul at 7 pm</div></div><span class="prog">0 / 1</span></div>
+  <div class="lbl">Every day</div>
+  <div class="rts"><span class="rt on">✓ Study 1 h</span><span class="rt">Code 1 h</span><span class="rt">Gym 2 h</span></div>
+  <span class="fab">+</span>
+</div></div></div><span>TODAY</span></div>
+    <div class="ph-wrap"><div class="frame"><div class="phone"><div class="scr"><div class="top"><svg class="menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="app">Becoming</span><span class="date">Sun · 6 Dec</span></div><div class="bunt"></div>
+  <div class="ihead"><b>Independent Engineer</b><span class="achip" style="--ac:#E9E1F5">💻 Coding</span></div>
+  
+  <div class="iam">I am a software engineer who works through problems before asking for help.</div>
+  <div class="stats"><div class="st hot"><b>🔥 12</b><span>day streak</span></div><div class="st"><b>18</b><span>best streak</span></div><div class="st"><b>27/35</b><span>days practiced</span></div></div>
+  <div class="lbl">Last 5 weeks · grey = slipped</div>
+  <div class="dw"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></div>
+  <div class="dots"><span class="d l2"></span><span class="d l3"></span><span class="d l1"></span><span class="d l0"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2"></span><span class="d l0"></span><span class="d l1"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l3"></span><span class="d l1"></span><span class="d l2"></span><span class="d l0"></span><span class="d l2"></span><span class="d l3"></span><span class="d l2"></span><span class="d l1"></span><span class="d l0"></span><span class="d l0"></span><span class="d l3"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l1"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2 t"></span></div>
+  <div class="lbl">Tonight's check-in</div>
+  <div class="chk on"><span class="bx">✓</span><em>Thought</em>Asked: what do I know so far?</div><div class="chk on"><span class="bx">✓</span><em>Choice</em>Wrote my guess before AI</div><div class="chk"><span class="bx"></span><em>Behavior</em>Coded 25 min, mood or not</div><div class="chk"><span class="bx"></span><em>Feeling</em>Curious, not scared</div>
+  <div class="emo">Drop: <b>fear of looking stupid</b> → curiosity</div>
+</div></div></div><span>IDENTITY + STREAK</span></div>
+  </div>
+  <div class="foot"><div><h4>COLOURS</h4><div class="sw"><div><i style="background:#F6F2EA"></i>Card cream<br>#F6F2EA</div><div><i style="background:#FFFDF8"></i>Ticket white<br>#FFFDF8</div><div><i style="background:#22304A"></i>Ink navy<br>#22304A</div><div><i style="background:#2F7A4B"></i>Stamp green<br>#2F7A4B</div><div><i style="background:#C2362F"></i>Stamp red<br>#C2362F</div><div><i style="background:#DCD3C2"></i>Pencil line<br>#DCD3C2</div></div></div>
+    <div><h4>FONTS</h4><div>Anton (headings) · IBM Plex Sans · IBM Plex Mono</div><h4 style="margin-top:8px">PINTEREST SEARCHES</h4><div class="pins"><span>rubber stamp loyalty card</span><span>vintage ticket design ui</span><span>stamp collection habit tracker</span></div></div></div>
+</section><section class="page">
+  <div class="ph"><div class="code">E</div><div><h2>Level up</h2><p>Becoming someone = levelling up a character. Next steps are quests, ticks give XP, each identity has a level bar. Bright but light, not pixel.</p>
+    <div class="gw"><div class="g"><b>GOOD</b>Most motivating for a reward-hungry ADHD brain; progress is always visible.</div><div class="w"><b>WATCH OUT</b>Points can become the goal instead of the identity; needs to stay subtle.</div></div></div></div>
+  <div class="phones d-E">
+    <div class="ph-wrap"><div class="frame"><div class="phone"><div class="scr"><div class="top"><svg class="menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="app">Becoming</span><span class="date">Sun · 6 Dec</span></div><div class="bunt"></div>
+  <div class="idl"><small>Today I am</small><p>A software engineer who solves problems on my own.</p></div>
+  <div class="lbl">My areas</div>
+  <div class="area" style="--ac:#DDE7FF"><span class="ic">📚</span><div class="ab"><b>Study<span class="hi">पढ़ाई</span></b><div class="nx"><i>QUEST</i>Open Ch. 1, solve Q1</div></div><span class="prog">+30</span></div><div class="area" style="--ac:#EDE3FF"><span class="ic">💻</span><div class="ab"><b>Coding<span class="hi">कोडिंग</span></b><div class="nx"><i>QUEST</i>Fix the login bug</div></div><span class="prog">+20</span></div><div class="area" style="--ac:#FFE4D6"><span class="ic">🏋️</span><div class="ab"><b>Gym<span class="hi">जिम</span></b><div class="nx"><i>QUEST</i>Leg day: 4×10 squats</div></div><span class="prog">+20</span></div><div class="area" style="--ac:#FFF2C6"><span class="ic">🤝</span><div class="ab"><b>Friends<span class="hi">दोस्त</span></b><div class="nx"><i>QUEST</i>Call Rahul at 7 pm</div></div><span class="prog">+20</span></div>
+  <div class="lbl">Every day</div>
+  <div class="rts"><span class="rt on">✓ Study 1 h</span><span class="rt">Code 1 h</span><span class="rt">Gym 2 h</span></div>
+  <span class="fab">+</span>
+</div></div></div><span>TODAY</span></div>
+    <div class="ph-wrap"><div class="frame"><div class="phone"><div class="scr"><div class="top"><svg class="menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="app">Becoming</span><span class="date">Sun · 6 Dec</span></div><div class="bunt"></div>
+  <div class="ihead"><b>Independent Engineer</b><span class="achip" style="--ac:#EDE3FF">💻 Coding</span></div>
+  <div class="xp"><span>Lv 4 · Independent Engineer</span><div class="bar"><i style="width:68%"></i></div><small>220 / 320 XP to Lv 5</small></div>
+  <div class="iam">I am a software engineer who works through problems before asking for help.</div>
+  <div class="stats"><div class="st hot"><b>🔥 12</b><span>day streak</span></div><div class="st"><b>18</b><span>best streak</span></div><div class="st"><b>27/35</b><span>days practiced</span></div></div>
+  <div class="lbl">Last 5 weeks · grey = slipped</div>
+  <div class="dw"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></div>
+  <div class="dots"><span class="d l2"></span><span class="d l3"></span><span class="d l1"></span><span class="d l0"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2"></span><span class="d l0"></span><span class="d l1"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l3"></span><span class="d l1"></span><span class="d l2"></span><span class="d l0"></span><span class="d l2"></span><span class="d l3"></span><span class="d l2"></span><span class="d l1"></span><span class="d l0"></span><span class="d l0"></span><span class="d l3"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l1"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2 t"></span></div>
+  <div class="lbl">Tonight's check-in</div>
+  <div class="chk on"><span class="bx">✓</span><em>Thought</em>Asked: what do I know so far?</div><div class="chk on"><span class="bx">✓</span><em>Choice</em>Wrote my guess before AI</div><div class="chk"><span class="bx"></span><em>Behavior</em>Coded 25 min, mood or not</div><div class="chk"><span class="bx"></span><em>Feeling</em>Curious, not scared</div>
+  <div class="emo">Drop: <b>fear of looking stupid</b> → curiosity</div>
+</div></div></div><span>IDENTITY + STREAK</span></div>
+  </div>
+  <div class="foot"><div><h4>COLOURS</h4><div class="sw"><div><i style="background:#6D4AFF"></i>Hero purple<br>#6D4AFF</div><div><i style="background:#1E1B4B"></i>Night ink<br>#1E1B4B</div><div><i style="background:#FFC93C"></i>XP gold<br>#FFC93C</div><div><i style="background:#FF8A00"></i>Fire orange<br>#FF8A00</div><div><i style="background:#22B866"></i>Level green<br>#22B866</div><div><i style="background:#F4F6FF"></i>Sky white<br>#F4F6FF</div></div></div>
+    <div><h4>FONTS</h4><div>Fredoka (headings) · Nunito (text)</div><h4 style="margin-top:8px">PINTEREST SEARCHES</h4><div class="pins"><span>gamified habit app ui</span><span>xp level progress bar design</span><span>rpg quest list mobile</span></div></div></div>
+</section><section class="page">
+  <div class="ph"><div class="code">F</div><div><h2>Growing garden</h2><p>Calm greens and sand. Your streak is a plant that grows a leaf every day you practice; days are little leaves.</p>
+    <div class="gw"><div class="g"><b>GOOD</b>Gentle and kind: a slipped day does not kill the plant. Very soothing to open.</div><div class="w"><b>WATCH OUT</b>Soft greens everywhere can feel sleepy; less push for gym days.</div></div></div></div>
+  <div class="phones d-F">
+    <div class="ph-wrap"><div class="frame"><div class="phone"><div class="scr"><div class="top"><svg class="menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="app">Becoming</span><span class="date">Sun · 6 Dec</span></div><div class="bunt"></div>
+  <div class="idl"><small>Today I am</small><p>A software engineer who solves problems on my own.</p></div>
+  <div class="lbl">My areas</div>
+  <div class="area" style="--ac:#DCE9F2"><span class="ic">📚</span><div class="ab"><b>Study<span class="hi">पढ़ाई</span></b><div class="nx"><i>NEXT</i>Open Ch. 1, solve Q1</div></div><span class="prog">1 / 3</span></div><div class="area" style="--ac:#E7E2F2"><span class="ic">💻</span><div class="ab"><b>Coding<span class="hi">कोडिंग</span></b><div class="nx"><i>NEXT</i>Fix the login bug</div></div><span class="prog">0 / 2</span></div><div class="area" style="--ac:#F6E1D3"><span class="ic">🏋️</span><div class="ab"><b>Gym<span class="hi">जिम</span></b><div class="nx"><i>NEXT</i>Leg day: 4×10 squats</div></div><span class="prog">0 / 1</span></div><div class="area" style="--ac:#F5EDC8"><span class="ic">🤝</span><div class="ab"><b>Friends<span class="hi">दोस्त</span></b><div class="nx"><i>NEXT</i>Call Rahul at 7 pm</div></div><span class="prog">0 / 1</span></div>
+  <div class="lbl">Every day</div>
+  <div class="rts"><span class="rt on">✓ Study 1 h</span><span class="rt">Code 1 h</span><span class="rt">Gym 2 h</span></div>
+  <span class="fab">+</span>
+</div></div></div><span>TODAY</span></div>
+    <div class="ph-wrap"><div class="frame"><div class="phone"><div class="scr"><div class="top"><svg class="menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="app">Becoming</span><span class="date">Sun · 6 Dec</span></div><div class="bunt"></div>
+  <div class="ihead"><b>Independent Engineer</b><span class="achip" style="--ac:#E7E2F2">💻 Coding</span></div>
+  <div class="xp"><svg viewBox="0 0 60 44" width="54" height="40"><path d="M30 44V14" stroke="#4C8C5A" stroke-width="2.5" fill="none"/><path d="M30 40 q-12 -6 -16 -2 q6 6 16 2z" fill="#4C8C5A"/><path d="M30 35 q12 -6 16 -2 q-6 6 -16 2z" fill="#4C8C5A"/><path d="M30 30 q-12 -6 -16 -2 q6 6 16 2z" fill="#4C8C5A"/><path d="M30 25 q12 -6 16 -2 q-6 6 -16 2z" fill="#4C8C5A"/><path d="M30 20 q-12 -6 -16 -2 q6 6 16 2z" fill="#9CCF86"/><path d="M30 15 q12 -6 16 -2 q-6 6 -16 2z" fill="#9CCF86"/><circle cx="30" cy="12" r="4" fill="#D9822B"/></svg><div><b>Your plant is 12 days old</b><small>It grows a leaf every day you practice.</small></div></div>
+  <div class="iam">I am a software engineer who works through problems before asking for help.</div>
+  <div class="stats"><div class="st hot"><b>🔥 12</b><span>day streak</span></div><div class="st"><b>18</b><span>best streak</span></div><div class="st"><b>27/35</b><span>days practiced</span></div></div>
+  <div class="lbl">Last 5 weeks · grey = slipped</div>
+  <div class="dw"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></div>
+  <div class="dots"><span class="d l2"></span><span class="d l3"></span><span class="d l1"></span><span class="d l0"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2"></span><span class="d l0"></span><span class="d l1"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l3"></span><span class="d l1"></span><span class="d l2"></span><span class="d l0"></span><span class="d l2"></span><span class="d l3"></span><span class="d l2"></span><span class="d l1"></span><span class="d l0"></span><span class="d l0"></span><span class="d l3"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l1"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2 t"></span></div>
+  <div class="lbl">Tonight's check-in</div>
+  <div class="chk on"><span class="bx">✓</span><em>Thought</em>Asked: what do I know so far?</div><div class="chk on"><span class="bx">✓</span><em>Choice</em>Wrote my guess before AI</div><div class="chk"><span class="bx"></span><em>Behavior</em>Coded 25 min, mood or not</div><div class="chk"><span class="bx"></span><em>Feeling</em>Curious, not scared</div>
+  <div class="emo">Drop: <b>fear of looking stupid</b> → curiosity</div>
+</div></div></div><span>IDENTITY + STREAK</span></div>
+  </div>
+  <div class="foot"><div><h4>COLOURS</h4><div class="sw"><div><i style="background:#F7F5EE"></i>Sand<br>#F7F5EE</div><div><i style="background:#4C8C5A"></i>Leaf green<br>#4C8C5A</div><div><i style="background:#9CCF86"></i>New leaf<br>#9CCF86</div><div><i style="background:#233127"></i>Soil ink<br>#233127</div><div><i style="background:#D9822B"></i>Sun orange<br>#D9822B</div><div><i style="background:#E9E6DA"></i>Pebble<br>#E9E6DA</div></div></div>
+    <div><h4>FONTS</h4><div>Quicksand (everything)</div><h4 style="margin-top:8px">PINTEREST SEARCHES</h4><div class="pins"><span>plant growth habit tracker</span><span>calm green app ui</span><span>cute minimal plant illustration</span></div></div></div>
+</section><section class="page">
+  <div class="ph"><div class="code">G</div><div><h2>Bold blocks</h2><p>Flat bright colour blocks with thick black outlines and solid shadows. Sunshine-yellow top bar. Every card feels like a solid button.</p>
+    <div class="gw"><div class="g"><b>GOOD</b>Very clear and confident; easy to read in sunlight; every tap feels solid.</div><div class="w"><b>WATCH OUT</b>Thick outlines and hard shadows can feel harsh after a while.</div></div></div></div>
+  <div class="phones d-G">
+    <div class="ph-wrap"><div class="frame"><div class="phone"><div class="scr"><div class="top"><svg class="menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="app">Becoming</span><span class="date">Sun · 6 Dec</span></div><div class="bunt"></div>
+  <div class="idl"><small>Today I am</small><p>A software engineer who solves problems on my own.</p></div>
+  <div class="lbl">My areas</div>
+  <div class="area" style="--ac:#7CC4FF"><span class="ic">📚</span><div class="ab"><b>Study<span class="hi">पढ़ाई</span></b><div class="nx"><i>NEXT</i>Open Ch. 1, solve Q1</div></div><span class="prog">1 / 3</span></div><div class="area" style="--ac:#C3A6FF"><span class="ic">💻</span><div class="ab"><b>Coding<span class="hi">कोडिंग</span></b><div class="nx"><i>NEXT</i>Fix the login bug</div></div><span class="prog">0 / 2</span></div><div class="area" style="--ac:#FF9F7A"><span class="ic">🏋️</span><div class="ab"><b>Gym<span class="hi">जिम</span></b><div class="nx"><i>NEXT</i>Leg day: 4×10 squats</div></div><span class="prog">0 / 1</span></div><div class="area" style="--ac:#FFE14D"><span class="ic">🤝</span><div class="ab"><b>Friends<span class="hi">दोस्त</span></b><div class="nx"><i>NEXT</i>Call Rahul at 7 pm</div></div><span class="prog">0 / 1</span></div>
+  <div class="lbl">Every day</div>
+  <div class="rts"><span class="rt on">✓ Study 1 h</span><span class="rt">Code 1 h</span><span class="rt">Gym 2 h</span></div>
+  <span class="fab">+</span>
+</div></div></div><span>TODAY</span></div>
+    <div class="ph-wrap"><div class="frame"><div class="phone"><div class="scr"><div class="top"><svg class="menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="app">Becoming</span><span class="date">Sun · 6 Dec</span></div><div class="bunt"></div>
+  <div class="ihead"><b>Independent Engineer</b><span class="achip" style="--ac:#C3A6FF">💻 Coding</span></div>
+  
+  <div class="iam">I am a software engineer who works through problems before asking for help.</div>
+  <div class="stats"><div class="st hot"><b>🔥 12</b><span>day streak</span></div><div class="st"><b>18</b><span>best streak</span></div><div class="st"><b>27/35</b><span>days practiced</span></div></div>
+  <div class="lbl">Last 5 weeks · grey = slipped</div>
+  <div class="dw"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></div>
+  <div class="dots"><span class="d l2"></span><span class="d l3"></span><span class="d l1"></span><span class="d l0"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2"></span><span class="d l0"></span><span class="d l1"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l3"></span><span class="d l1"></span><span class="d l2"></span><span class="d l0"></span><span class="d l2"></span><span class="d l3"></span><span class="d l2"></span><span class="d l1"></span><span class="d l0"></span><span class="d l0"></span><span class="d l3"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l1"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2 t"></span></div>
+  <div class="lbl">Tonight's check-in</div>
+  <div class="chk on"><span class="bx">✓</span><em>Thought</em>Asked: what do I know so far?</div><div class="chk on"><span class="bx">✓</span><em>Choice</em>Wrote my guess before AI</div><div class="chk"><span class="bx"></span><em>Behavior</em>Coded 25 min, mood or not</div><div class="chk"><span class="bx"></span><em>Feeling</em>Curious, not scared</div>
+  <div class="emo">Drop: <b>fear of looking stupid</b> → curiosity</div>
+</div></div></div><span>IDENTITY + STREAK</span></div>
+  </div>
+  <div class="foot"><div><h4>COLOURS</h4><div class="sw"><div><i style="background:#FFE14D"></i>Sun yellow<br>#FFE14D</div><div><i style="background:#111111"></i>Outline black<br>#111111</div><div><i style="background:#7CC4FF"></i>Study blue<br>#7CC4FF</div><div><i style="background:#C3A6FF"></i>Coding violet<br>#C3A6FF</div><div><i style="background:#FF9F7A"></i>Gym coral<br>#FF9F7A</div><div><i style="background:#14B84F"></i>Streak green<br>#14B84F</div></div></div>
+    <div><h4>FONTS</h4><div>Space Grotesk (everything)</div><h4 style="margin-top:8px">PINTEREST SEARCHES</h4><div class="pins"><span>neo brutalism mobile app</span><span>bold flat color ui cards</span><span>brutalist habit tracker</span></div></div></div>
+</section><section class="page">
+  <div class="ph"><div class="code">H</div><div><h2>Night focus (dark)</h2><p>Dark, quiet screens with one warm amber accent and glowing green streak dots. Shown so you can compare; you said no dark last time.</p>
+    <div class="gw"><div class="g"><b>GOOD</b>Easy on the eyes for the evening check-in in bed-time light.</div><div class="w"><b>WATCH OUT</b>"Dark screens" was on your NO list for Trippyyy; light mode would become the second look.</div></div></div></div>
+  <div class="phones d-H">
+    <div class="ph-wrap"><div class="frame"><div class="phone"><div class="scr"><div class="top"><svg class="menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="app">Becoming</span><span class="date">Sun · 6 Dec</span></div><div class="bunt"></div>
+  <div class="idl"><small>Today I am</small><p>A software engineer who solves problems on my own.</p></div>
+  <div class="lbl">My areas</div>
+  <div class="area" style="--ac:#23324D"><span class="ic">📚</span><div class="ab"><b>Study<span class="hi">पढ़ाई</span></b><div class="nx"><i>NEXT</i>Open Ch. 1, solve Q1</div></div><span class="prog">1 / 3</span></div><div class="area" style="--ac:#2E2847"><span class="ic">💻</span><div class="ab"><b>Coding<span class="hi">कोडिंग</span></b><div class="nx"><i>NEXT</i>Fix the login bug</div></div><span class="prog">0 / 2</span></div><div class="area" style="--ac:#43291F"><span class="ic">🏋️</span><div class="ab"><b>Gym<span class="hi">जिम</span></b><div class="nx"><i>NEXT</i>Leg day: 4×10 squats</div></div><span class="prog">0 / 1</span></div><div class="area" style="--ac:#423818"><span class="ic">🤝</span><div class="ab"><b>Friends<span class="hi">दोस्त</span></b><div class="nx"><i>NEXT</i>Call Rahul at 7 pm</div></div><span class="prog">0 / 1</span></div>
+  <div class="lbl">Every day</div>
+  <div class="rts"><span class="rt on">✓ Study 1 h</span><span class="rt">Code 1 h</span><span class="rt">Gym 2 h</span></div>
+  <span class="fab">+</span>
+</div></div></div><span>TODAY</span></div>
+    <div class="ph-wrap"><div class="frame"><div class="phone"><div class="scr"><div class="top"><svg class="menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="app">Becoming</span><span class="date">Sun · 6 Dec</span></div><div class="bunt"></div>
+  <div class="ihead"><b>Independent Engineer</b><span class="achip" style="--ac:#2E2847">💻 Coding</span></div>
+  
+  <div class="iam">I am a software engineer who works through problems before asking for help.</div>
+  <div class="stats"><div class="st hot"><b>🔥 12</b><span>day streak</span></div><div class="st"><b>18</b><span>best streak</span></div><div class="st"><b>27/35</b><span>days practiced</span></div></div>
+  <div class="lbl">Last 5 weeks · grey = slipped</div>
+  <div class="dw"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i></div>
+  <div class="dots"><span class="d l2"></span><span class="d l3"></span><span class="d l1"></span><span class="d l0"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2"></span><span class="d l0"></span><span class="d l1"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l3"></span><span class="d l1"></span><span class="d l2"></span><span class="d l0"></span><span class="d l2"></span><span class="d l3"></span><span class="d l2"></span><span class="d l1"></span><span class="d l0"></span><span class="d l0"></span><span class="d l3"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l1"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2"></span><span class="d l3"></span><span class="d l3"></span><span class="d l2 t"></span></div>
+  <div class="lbl">Tonight's check-in</div>
+  <div class="chk on"><span class="bx">✓</span><em>Thought</em>Asked: what do I know so far?</div><div class="chk on"><span class="bx">✓</span><em>Choice</em>Wrote my guess before AI</div><div class="chk"><span class="bx"></span><em>Behavior</em>Coded 25 min, mood or not</div><div class="chk"><span class="bx"></span><em>Feeling</em>Curious, not scared</div>
+  <div class="emo">Drop: <b>fear of looking stupid</b> → curiosity</div>
+</div></div></div><span>IDENTITY + STREAK</span></div>
+  </div>
+  <div class="foot"><div><h4>COLOURS</h4><div class="sw"><div><i style="background:#0F1218"></i>Night<br>#0F1218</div><div><i style="background:#181D27"></i>Card<br>#181D27</div><div><i style="background:#E9EDF3"></i>Moon text<br>#E9EDF3</div><div><i style="background:#F5B83D"></i>Amber<br>#F5B83D</div><div><i style="background:#46D17E"></i>Glow green<br>#46D17E</div><div><i style="background:#8A93A3"></i>Grey<br>#8A93A3</div></div></div>
+    <div><h4>FONTS</h4><div>Inter (everything)</div><h4 style="margin-top:8px">PINTEREST SEARCHES</h4><div class="pins"><span>dark mode habit tracker</span><span>dark minimal productivity app</span><span>amber accent dark ui</span></div></div></div>
+</section><section class="page">
+  <div class="ph"><div class="code">?</div><div><h2>Your answer</h2><p>Copy this into the chat and fill it in. Short answers are perfect.</p></div></div>
+  <div style="background:#FFF3F7;border-radius:18px;padding:20px 22px;font:600 14px/2.1 Nunito">
+    MY PICKS: ___ and ___<br>WHAT I LOVED IN THEM: ________________<br>MIX? (e.g. "A's colours + D's stamps"): ________________<br>NO LIST (numbers below + anything else): ________________
+  </div>
+  <h3 style="font:800 22px 'Baloo 2';margin:28px 0 10px">Quick NO checklist</h3>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;font-size:13.5px"><div style="padding:9px 0;border-top:1px solid #ECE6EE"><b style="margin-right:8px">1</b>Too dark / dark screens</div><div style="padding:9px 0;border-top:1px solid #ECE6EE"><b style="margin-right:8px">2</b>Too many colours</div><div style="padding:9px 0;border-top:1px solid #ECE6EE"><b style="margin-right:8px">3</b>Handwritten fonts</div><div style="padding:9px 0;border-top:1px solid #ECE6EE"><b style="margin-right:8px">4</b>Pixel / game look</div><div style="padding:9px 0;border-top:1px solid #ECE6EE"><b style="margin-right:8px">5</b>Paper and texture effects</div><div style="padding:9px 0;border-top:1px solid #ECE6EE"><b style="margin-right:8px">6</b>Blur / glass effects</div><div style="padding:9px 0;border-top:1px solid #ECE6EE"><b style="margin-right:8px">7</b>Serif (magazine) fonts</div><div style="padding:9px 0;border-top:1px solid #ECE6EE"><b style="margin-right:8px">8</b>Thick outlines / hard shadows</div><div style="padding:9px 0;border-top:1px solid #ECE6EE"><b style="margin-right:8px">9</b>Too cute / childish</div><div style="padding:9px 0;border-top:1px solid #ECE6EE"><b style="margin-right:8px">10</b>Too plain / boring</div><div style="padding:9px 0;border-top:1px solid #ECE6EE"><b style="margin-right:8px">11</b>Points, XP and levels</div><div style="padding:9px 0;border-top:1px solid #ECE6EE"><b style="margin-right:8px">12</b>Emoji icons</div></div>
+  <h3 style="font:800 22px 'Baloo 2';margin:28px 0 10px">What happens next</h3>
+  <p style="font-size:13px;line-height:1.6;color:#45405A">Round 2 goes deep inside your look: exact colours, fonts, the menu (no bottom bar, like last time?), area cards, the streak dots, buttons, the app icon, empty screens, and how animations, sounds and vibration should feel. Then a preview app on your phone, then the real build. Everything you choose is saved in a style rulebook (STYLE-BIBLE.md), so it never has to be explained again.</p>
+</section></body></html>

@@ -1,0 +1,9 @@
+- 2026-12-06 | step 1 design spec | superpowers:brainstorming (done inline over chat) | docs/DESIGN.md v2 | approved by user
+- 2026-12-06 | step 2 AI identity prompt | Claude directly | prompts/identity-prompt.md (+ prompts/parse_check.py) | clean and messy (bold, fences, • bullets, "Behaviours") answers both parse: 1/1/1/3/3/3/2 items
+- NEXT: step 3 look & feel with app-design-studio (Steps 0-3)
+- 2026-12-06 | step 3 look & feel (Round 1) | app-design-studio Step 0-1 | deliverables/Becoming-theme-round1.pdf, design/survey/round1.js | 10 pages, overflow check clean, every page viewed
+- 2026-12-06 | step 3 Round 1b | design-consultation (brief, research, independent voice) + app-design-studio survey + lean-voice design critic | deliverables/Becoming-theme-round1b.pdf | 7 pages, 10 critic fixes applied, overflow + font check clean
+- 2026-12-06 | BUILD step 1 tech design | Claude directly + plan-eng-review (outside voice: Claude subagent, Codex not installed) | docs/TECH-DESIGN.md v2 | 22 review + 18 outside findings, all accepted; Yash: key+private repo at step 3, auto daily backup, gh not Composio
+- NEXT: build step 2, implementation plan (superpowers:writing-plans)
+- 2026-12-06 | BUILD step 2 implementation plan | superpowers:writing-plans (whole) | docs/plans/00–05 (6 plans, 58 tasks, tests named) | self-review: 3 gaps fixed (edit area sheet, Your-day settings, save-failed banner); Routine.createdAt added to TECH-DESIGN
+- NEXT: build step 3, plan 00 scaffold + walking skeleton (asks before repo/key/push)
