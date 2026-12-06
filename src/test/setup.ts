@@ -6,4 +6,6 @@ import { expect } from 'vitest'
 expect.extend(axeMatchers)
 
 // jsdom has no canvas; axe probes it for colour checks. Return null quietly.
-HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext
+if (typeof HTMLCanvasElement !== 'undefined') {
+  HTMLCanvasElement.prototype.getContext = (() => null) as typeof HTMLCanvasElement.prototype.getContext
+}

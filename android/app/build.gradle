@@ -1,0 +1,85 @@
+apply plugin: 'com.android.application'
+
+import groovy.json.JsonSlurper
+
+// One version source: package.json. Mirrors scripts/version.mjs versionCode().
+def appVersion = new JsonSlurper().parse(file('../../package.json')).version
+def appVersionCode = { String v ->
+    def m = (v =~ /^(\d+)\.(\d+)\.(\d+)$/)
+    if (!m.matches()) throw new GradleException("Not a x.y.z version: " + v)
+    def (major, minor, patch) = [m.group(1) as int, m.group(2) as int, m.group(3) as int]
+    if (minor >= 100 || patch >= 100) throw new GradleException("minor and patch must be < 100: " + v)
+    return major * 10000 + minor * 100 + patch
+}
+def keystorePath = System.getenv('BECOMING_KEYSTORE')
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+
+android {
+    namespace = "com.yashj.becoming"
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId "com.yashj.becoming"
+        minSdkVersion rootProject.ext.minSdkVersion
+        versionCode appVersionCode(appVersion)
+        versionName appVersion
+        resValue "string", "app_name", "Becoming"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        release {
+            if (keystorePath) {
+                storeFile file(keystorePath)
+                storeType "pkcs12"
+                storePassword System.getenv('BECOMING_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('BECOMING_KEY_ALIAS')
+                keyPassword System.getenv('BECOMING_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            applicationIdSuffix ".debug"
+            resValue "string", "app_name", "Becoming Dev"
+        }
+        release {
+            if (keystorePath) {
+                signingConfig signingConfigs.release
+            }
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
