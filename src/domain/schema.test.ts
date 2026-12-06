@@ -1,5 +1,5 @@
 import { AppStateSchema, DEFAULT_SETTINGS } from './schema'
-import { clampText, LIMITS } from './limits'
+import { clampText, graphemeCount, LIMITS } from './limits'
 import type { AppState } from './types'
 
 function minimalState(): AppState {
@@ -64,6 +64,23 @@ test('clampText counts emoji as one', () => {
   expect(r.cut).toBe(true)
   expect(clampText('abc', 100)).toEqual({ text: 'abc', cut: false })
   expect(LIMITS).toEqual({ line: 100, iam: 120, card: 280, name: 32 })
+})
+
+test('clampText counts and cuts by grapheme (ZWJ emoji, flags, Devanagari)', () => {
+  const family = '👨‍👩‍👧'
+  const r = clampText(family.repeat(101), 100)
+  expect(r.text).toBe(family.repeat(100))
+  expect(r.cut).toBe(true)
+  expect(graphemeCount(r.text)).toBe(100)
+
+  const flag = '🇮🇳'
+  const f = clampText(flag.repeat(5), 3)
+  expect(f).toEqual({ text: flag.repeat(3), cut: true })
+  expect(clampText(flag.repeat(3), 3)).toEqual({ text: flag.repeat(3), cut: false })
+
+  expect(graphemeCount('नमस्ते')).toBe(3)
+  expect(clampText('नमस्ते', 3)).toEqual({ text: 'नमस्ते', cut: false })
+  expect(graphemeCount('')).toBe(0)
 })
 
 test('DEFAULT_SETTINGS', () => {
