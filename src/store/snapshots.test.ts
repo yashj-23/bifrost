@@ -1,0 +1,87 @@
+import { IDBFactory } from 'fake-indexeddb'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { addDays } from '../domain/dates'
+import { createSeed } from '../domain/seed'
+import { openDb } from './db'
+import { dailySnapshotIfNeeded, gcPhotos, listSnapshots, restoreSnapshot, takeSnapshot } from './snapshots'
+
+const NOW = new Date('2026-12-07T09:00:00')
+
+beforeEach(() => {
+  globalThis.indexedDB = new IDBFactory()
+})
+
+describe('snapshots', () => {
+  it('daily snapshot once per day keeps 7', async () => {
+    const db = await openDb()
+    const state = createSeed(NOW)
+    const days = Array.from({ length: 9 }, (_, i) => addDays('2026-12-01', i))
+    for (const day of days) expect(await dailySnapshotIfNeeded(db, state, day)).toBe(true)
+
+    let daily = (await listSnapshots(db)).filter((s) => s.reason === 'daily')
+    expect(daily).toHaveLength(7)
+    expect(daily.map((s) => s.day)).toEqual(days.slice(2).reverse())
+
+    const next = addDays(days[8]!, 1)
+    expect(await dailySnapshotIfNeeded(db, state, next)).toBe(true)
+    expect(await dailySnapshotIfNeeded(db, state, next)).toBe(false)
+    daily = (await listSnapshots(db)).filter((s) => s.reason === 'daily')
+    expect(daily).toHaveLength(7)
+    expect(daily.filter((s) => s.day === next)).toHaveLength(1)
+  })
+
+  it('pre-migration and pre-import keep the newest 5 together', async () => {
+    const db = await openDb()
+    for (let i = 0; i < 4; i++) await takeSnapshot(db, 'pre-migration', { n: i }, [])
+    for (let i = 4; i < 8; i++) await takeSnapshot(db, 'pre-import', { n: i }, [])
+    const kept = await listSnapshots(db)
+    expect(kept).toHaveLength(5)
+    const states = await Promise.all(kept.map(async (s) => (await db.get('snapshots', s.id))?.state))
+    expect(states).toEqual([7, 6, 5, 4, 3].map((n) => ({ n })))
+  })
+
+  it('pinned snapshots are never evicted', async () => {
+    const db = await openDb()
+    for (let i = 0; i < 10; i++) await takeSnapshot(db, 'raw-failure', `raw ${i}`, [])
+    for (let i = 0; i < 12; i++) await takeSnapshot(db, 'pre-import', {}, [])
+    for (let i = 0; i < 12; i++) await takeSnapshot(db, 'pre-migration', {}, [])
+    for (let i = 0; i < 12; i++) await dailySnapshotIfNeeded(db, createSeed(NOW), addDays('2026-12-01', i))
+    const raw = (await listSnapshots(db)).filter((s) => s.reason === 'raw-failure')
+    expect(raw).toHaveLength(10)
+    expect(raw.every((s) => s.pinned)).toBe(true)
+  })
+
+  it('lists newest first without the state', async () => {
+    const db = await openDb()
+    await takeSnapshot(db, 'pre-import', { a: 1 }, [])
+    await takeSnapshot(db, 'raw-failure', 'x', [])
+    const list = await listSnapshots(db)
+    expect(list.map((s) => s.reason)).toEqual(['raw-failure', 'pre-import'])
+    expect(list[1]).toEqual({ id: expect.any(String), at: expect.any(String), reason: 'pre-import', pinned: false })
+    expect(Date.parse(list[0]!.at)).toBeGreaterThanOrEqual(Date.parse(list[1]!.at))
+  })
+
+  it('restoreSnapshot returns the state without writing the doc', async () => {
+    const db = await openDb()
+    const state = createSeed(NOW)
+    await takeSnapshot(db, 'pre-import', state, [])
+    const [meta] = await listSnapshots(db)
+    expect(await restoreSnapshot(db, meta!.id)).toEqual(state)
+    expect(await db.get('doc', 'state')).toBeUndefined()
+    await expect(restoreSnapshot(db, 'missing')).rejects.toThrow()
+  })
+
+  it('gcPhotos keeps blobs referenced by a snapshot', async () => {
+    const db = await openDb()
+    const live = createSeed(NOW)
+    live.identities[0]!.photoId = 'p0'
+    await db.put('photos', new Blob(['0']), 'p0')
+    await db.put('photos', new Blob(['1']), 'p1')
+    await db.put('photos', new Blob(['2']), 'p2')
+    await takeSnapshot(db, 'pre-import', {}, ['p1'])
+
+    expect(await gcPhotos(db, live)).toBe(1)
+
+    expect((await db.getAllKeys('photos')).sort()).toEqual(['p0', 'p1'])
+  })
+})
