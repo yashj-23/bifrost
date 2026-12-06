@@ -7,3 +7,5 @@
 - NEXT: build step 2, implementation plan (superpowers:writing-plans)
 - 2026-12-06 | BUILD step 2 implementation plan | superpowers:writing-plans (whole) | docs/plans/00–05 (6 plans, 58 tasks, tests named) | self-review: 3 gaps fixed (edit area sheet, Your-day settings, save-failed banner); Routine.createdAt added to TECH-DESIGN
 - NEXT: build step 3, plan 00 scaffold + walking skeleton (asks before repo/key/push)
+- 2026-12-07 | BUILD step 3 scaffold + walking skeleton | superpowers:executing-plans + TDD (inline); final review = 4-lens workflow + refuters | repo yashj-23/bifrost (private), CI green, APK v0.1.1 | app renamed Becoming → Bifrost (id com.yashj.bifrost); all 5 phone checks pass; 46 tests; 3 review fixes. Rulings: Node 24 + Capacitor 9; TS 6.0 (typescript-eslint); tar override; debug label via src/debug strings (AGP 9); key alias not a secret; skeleton DB 'bifrost-skeleton'; reminders inexact, no SCHEDULE_EXACT_ALARM. Open for Slice A: reinstall-then-write backup check (scoped storage). Open for Slice E: openSettings needs a native intent.
+- NEXT: build step 4, Slice A (docs/plans/01-slice-a.md): shell + data safety
