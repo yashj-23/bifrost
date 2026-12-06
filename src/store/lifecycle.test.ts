@@ -108,9 +108,10 @@ describe('boot', () => {
     expect(useApp.getState().today).toBe('2026-12-07')
     expect(dailySnapshotIfNeeded).toHaveBeenCalledTimes(1)
     expect(vi.mocked(dailySnapshotIfNeeded).mock.calls[0]?.[2]).toBe('2026-12-07')
+    // The daily backup runs after boot resolves (§4.6: after Home has drawn).
+    await vi.waitFor(() => expect(useApp.getState().data.settings.lastBackupAt).toBe(now.toISOString()))
     expect(runDailyBackup).toHaveBeenCalledTimes(1)
     expect(vi.mocked(runDailyBackup).mock.calls[0]?.[3]).toBe('2026-12-07')
-    expect(useApp.getState().data.settings.lastBackupAt).toBe(now.toISOString())
 
     const days: string[] = []
     const unsub = useApp.subscribe((s, prev) => s.today !== prev.today && days.push(s.today))
@@ -136,13 +137,32 @@ describe('boot', () => {
     unsub()
   })
 
+  it('resolves after the daily snapshot without waiting for the daily backup', async () => {
+    const fake = createFakePlatform()
+    let release: () => void = () => {}
+    const gate = new Promise<void>((r) => (release = r))
+    fake.files.writeDocument = () => gate
+
+    const result = await Promise.race([
+      boot(fake, () => new Date('2026-12-08T09:00:00')),
+      new Promise((r) => setTimeout(r, 1000)).then(() => 'timed out' as const),
+    ])
+    expect(result).not.toBe('timed out')
+    expect(dailySnapshotIfNeeded).toHaveBeenCalledTimes(1)
+    expect(useApp.getState().data.settings.lastBackupAt).toBeNull()
+    release()
+    await vi.waitFor(() => expect(useApp.getState().data.settings.lastBackupAt).not.toBeNull())
+  })
+
   it('a failed daily backup shows the toast', async () => {
     const fake = createFakePlatform()
     fake.files.writeDocument = async () => {
       throw new Error('no permission')
     }
     await boot(fake, () => new Date('2026-12-08T09:00:00'))
-    expect(useApp.getState().ui.toasts.map((t) => t.text)).toEqual(["Daily backup couldn't be saved"])
+    await vi.waitFor(() =>
+      expect(useApp.getState().ui.toasts.map((t) => t.text)).toEqual(["Daily backup couldn't be saved"]),
+    )
     expect(useApp.getState().data.settings.lastBackupAt).toBeNull()
   })
 })

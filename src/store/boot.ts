@@ -1,4 +1,5 @@
-// Boot (TECH-DESIGN §4): open db → load → put in store → daily snapshot + daily backup → start lifecycle.
+// Boot (TECH-DESIGN §4): open db → load → put in store → daily snapshot → start lifecycle → resolve;
+// the daily backup then runs in the background, after Home has drawn (§4.6).
 import { dayKey } from '../domain/dates'
 import type { DayKey } from '../domain/types'
 import type { Platform } from '../platform/types'
@@ -16,11 +17,20 @@ let stop: (() => void) | null = null
 
 /** The once-a-day work: a daily snapshot, then the daily backup file. Each guards itself against repeats. */
 export async function runDayTasks(p: Platform, db: Db, day: DayKey, at: Date): Promise<void> {
+  await snapshotDay(db, day)
+  await backupDay(p, db, day, at)
+}
+
+async function snapshotDay(db: Db, day: DayKey): Promise<void> {
   try {
     await dailySnapshotIfNeeded(db, useApp.getState().data, day)
   } catch {
     // A missed snapshot is retried on the next open; the document itself is safe.
   }
+}
+
+/** The daily backup file; never throws ('failed' toasts). */
+async function backupDay(p: Platform, db: Db, day: DayKey, at: Date): Promise<void> {
   const { data } = useApp.getState()
   let result: 'written' | 'skipped' | 'failed'
   try {
@@ -49,12 +59,15 @@ export async function boot(p: Platform, now: () => Date): Promise<LoadResult> {
   const saver = createSaver({ db, getState: () => useApp.getState().data, onError: handleSaveError })
   setSaver(saver)
 
-  await runDayTasks(p, db, today, at)
+  // The snapshot is cheap and must exist before any edit; the backup (photo blobs, ~1 MB JSON, a native
+  // write that can stall) must not hold up first paint or the repair notice, so it is not awaited.
+  await snapshotDay(db, today)
   const stopLifecycle = startLifecycle(p, saver, now, (day, when) => void runDayTasks(p, db, day, when))
   stop = () => {
     stopLifecycle()
     setSaver(null)
   }
+  void backupDay(p, db, today, at)
   return result
 }
 
