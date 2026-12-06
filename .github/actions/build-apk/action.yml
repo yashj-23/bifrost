@@ -1,0 +1,36 @@
+name: Build signed APK
+description: Builds the web app, syncs Capacitor, builds a release APK signed with the pinned key, and checks the fingerprint.
+inputs:
+  keystore-b64: { required: true, description: Base64 PKCS12 keystore }
+  keystore-password: { required: true, description: Keystore and key password }
+  key-alias: { required: true, description: Key alias }
+  cert-sha256: { required: true, description: Pinned signing certificate SHA-256 }
+outputs:
+  apk: { description: Path to the signed APK, value: "${{ steps.out.outputs.apk }}" }
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v4
+      with: { distribution: temurin, java-version: '21', cache: gradle }
+    - uses: android-actions/setup-android@v3
+    - shell: bash
+      run: npm run build && npx cap sync android
+    - shell: bash
+      env: { KEYSTORE_B64: "${{ inputs.keystore-b64 }}" }
+      run: scripts/decode-keystore.sh "$RUNNER_TEMP/release.p12"
+    - shell: bash
+      working-directory: android
+      env:
+        BECOMING_KEYSTORE: ${{ runner.temp }}/release.p12
+        BECOMING_KEYSTORE_PASSWORD: ${{ inputs.keystore-password }}
+        BECOMING_KEY_ALIAS: ${{ inputs.key-alias }}
+      run: ./gradlew --no-daemon assembleRelease
+    - id: out
+      shell: bash
+      env: { BECOMING_CERT_SHA256: "${{ inputs.cert-sha256 }}" }
+      run: |
+        apk=android/app/build/outputs/apk/release/app-release.apk
+        apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+        "$apksigner" verify --print-certs "$apk" | scripts/check-fingerprint.sh
+        rm -f "$RUNNER_TEMP/release.p12"
+        echo "apk=$apk" >> "$GITHUB_OUTPUT"

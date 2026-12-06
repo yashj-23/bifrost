@@ -1,0 +1,31 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: npm }
+      - name: Tag must match package.json version
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          if [ "$GITHUB_REF_NAME" != "v$VERSION" ]; then echo "Tag $GITHUB_REF_NAME does not match v$VERSION" >&2; exit 1; fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - run: npm ci
+      - run: npm run lint && npm run typecheck && npm test
+      - id: apk
+        uses: ./.github/actions/build-apk
+        with:
+          keystore-b64: ${{ secrets.KEYSTORE_B64 }}
+          keystore-password: ${{ secrets.KEYSTORE_PASSWORD }}
+          key-alias: ${{ secrets.KEY_ALIAS }}
+          cert-sha256: ${{ secrets.BECOMING_CERT_SHA256 }}
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp "${{ steps.apk.outputs.apk }}" "becoming-$VERSION.apk"
+          gh release create "$GITHUB_REF_NAME" "becoming-$VERSION.apk" --generate-notes
