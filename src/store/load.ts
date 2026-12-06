@@ -48,14 +48,16 @@ export async function load(db: Db, now: Date, opts: LoadOptions = {}): Promise<L
   let doc: unknown
   let from: number
   try {
-    ;({ doc, from } = (opts.migrate ?? migrateDoc)(raw))
+    // Migrations get a copy, so `raw` stays the exact stored document for the snapshot and the pin,
+    // even if a step changes its input in place.
+    ;({ doc, from } = (opts.migrate ?? migrateDoc)(structuredClone(raw)))
   } catch (e) {
     if (e instanceof NewerSchemaError) return { kind: 'newer', version: e.version }
     await pinRaw(db, raw)
     return { kind: 'unreadable', snapshots: await listSnapshots(db) }
   }
   const migrated = from < CURRENT_SCHEMA
-  // The migration is pure, so snapshotting the untouched raw document now is the same as before it.
+  // `raw` was never handed to the migration, so this is the document as it was before migrating.
   if (migrated) await takeSnapshot(db, 'pre-migration', raw, rawPhotoIds(raw))
 
   const parsed = AppStateSchema.safeParse(doc)

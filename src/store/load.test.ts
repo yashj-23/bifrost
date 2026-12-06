@@ -45,6 +45,47 @@ describe('load', () => {
     expect((await db.get('snapshots', snaps[0]!.id))?.state).toEqual(v0)
   })
 
+  it('pre-migration snapshot keeps the original even when a migration changes its input in place', async () => {
+    const db = await openDb()
+    const { dump: _dump, ...rest } = createSeed(NOW)
+    void _dump
+    const v0 = { ...rest, schemaVersion: 0 }
+    await db.put('doc', v0, 'state')
+    const original = structuredClone(v0)
+    // An impure v0 -> v1 step that edits the document it is given.
+    const migrate = (d: unknown) => {
+      const m = d as { schemaVersion: number; dump: unknown[] }
+      m.schemaVersion = 1
+      m.dump = []
+      return { doc: d, from: 0 }
+    }
+
+    const result = await load(db, NOW, { migrate })
+
+    expect(result.kind).toBe('ok')
+    const snaps = await listSnapshots(db)
+    expect(snaps.map((s) => s.reason)).toEqual(['pre-migration'])
+    expect((await db.get('snapshots', snaps[0]!.id))?.state).toEqual(original)
+  })
+
+  it('migrated-then-broken doc pins the original document, not the migrated one', async () => {
+    const db = await openDb()
+    const v0 = { schemaVersion: 0, areas: 'broken' }
+    await db.put('doc', v0, 'state')
+    const original = structuredClone(v0)
+    const migrate = (d: unknown) => {
+      ;(d as { schemaVersion: number }).schemaVersion = 1
+      return { doc: d, from: 0 }
+    }
+
+    await load(db, NOW, { migrate })
+
+    const snaps = await listSnapshots(db)
+    const pinned = snaps.find((s) => s.reason === 'raw-failure')
+    expect(pinned).toBeDefined()
+    expect((await db.get('snapshots', pinned!.id))?.state).toEqual(original)
+  })
+
   it('newer doc is untouched', async () => {
     const db = await openDb()
     await db.put('doc', { schemaVersion: 99 }, 'state')
