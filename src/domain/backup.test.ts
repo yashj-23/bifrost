@@ -67,7 +67,8 @@ describe('buildBackup / readBackup', () => {
     const seed = createSeed(NOW)
     seed.identities[0]!.photoId = 'big'
     seed.identities[1]!.photoId = 'junk'
-    const big = 'data:image/jpeg;base64,' + Buffer.alloc(2 * 1024 * 1024 + 3, 0xff).toString('base64')
+    // valid JPEG magic, 2 MB + 1 byte: only the size rule can reject it
+    const big = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(2 * 1024 * 1024 - 2, 0)]).toString('base64')
     const r = await readBackup(buildBackup(seed, { big, junk: 'data:image/png;base64,%%%not base64%%%' }, NOW, '0.1.1'))
     expect(r.ok).toBe(true)
     if (!r.ok) return
@@ -75,6 +76,19 @@ describe('buildBackup / readBackup', () => {
     expect(r.photos).toEqual({})
     expect(r.state.identities[0]?.photoId).toBeNull()
     expect(r.state.identities[1]?.photoId).toBeNull()
+  })
+
+  it('keeps a JPEG of exactly 2 MB', async () => {
+    const seed = createSeed(NOW)
+    seed.identities[0]!.photoId = 'edge'
+    const edge = 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), Buffer.alloc(2 * 1024 * 1024 - 3, 0)]).toString('base64')
+    const r = await readBackup(buildBackup(seed, { edge }, NOW, '0.1.1'))
+    expect(r.ok).toBe(true)
+    if (!r.ok) return
+    expect(r.notes.some((n) => n.startsWith('Dropped'))).toBe(false)
+    expect(r.photos.edge?.size).toBe(2 * 1024 * 1024)
+    expect(r.photos.edge?.type).toBe('image/jpeg')
+    expect(r.state.identities[0]?.photoId).toBe('edge')
   })
 
   it('strips unknown keys and cuts long text with notes', async () => {
