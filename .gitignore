@@ -1,0 +1,16 @@
+node_modules/
+design/node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+.DS_Store
+.superpowers/
+*.p12
+*.jks
+*.keystore
+*.pem
+android/app/release/
+.env*
+*.tsbuildinfo
+*.log
