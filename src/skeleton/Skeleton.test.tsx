@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 import { createFakePlatform, setPlatformForTests } from '../platform'
 import type { ScheduledNotification } from '../platform'
+import pkg from '../../package.json'
 import { Skeleton } from './Skeleton'
 
 function setup() {
@@ -52,15 +53,19 @@ test('Copy writes the skeleton text', async () => {
 
 test('Tick raises the visible count by 1', async () => {
   const { user } = setup()
-  const count = await screen.findByTestId('count')
-  const start = Number(count.textContent)
+  // Wait for the DB read: the count shows '…' until then.
+  const start = await vi.waitFor(() => {
+    const n = Number(screen.getByTestId('count').textContent)
+    expect(n).not.toBeNaN()
+    return n
+  })
   await user.click(screen.getByRole('button', { name: 'Tick' }))
   await vi.waitFor(() => expect(Number(screen.getByTestId('count').textContent)).toBe(start + 1))
 })
 
 test('shows version', () => {
   setup()
-  expect(screen.getByText('v0.1.0')).toBeInTheDocument()
+  expect(screen.getByText(`v${pkg.version}`)).toBeInTheDocument()
 })
 
 test('has no axe violations', async () => {
