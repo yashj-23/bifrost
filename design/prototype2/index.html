@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Becoming prototype 2</title>
+<title>Bifrost prototype 2</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Doto:wght@900&display=swap" rel="stylesheet">
 <style>
@@ -248,7 +248,7 @@ button.rule{width:100%;text-align:left;transition:transform .25s var(--E)}button
     <div class="toast glass" id="toast"></div>
   </div>
   <aside class="side">
-    <h1>Becoming, prototype 2</h1>
+    <h1>Bifrost, prototype 2</h1>
     <p>Your picks: the zoom stack from video 13 as Home, glass folders inside each section, the photo-ring identity page with the flower month, the colourful streak grids, and the improved to-do page.</p>
     <h2>3 levels, never more</h2>
     <ul class="try">
@@ -421,7 +421,7 @@ const lvlOf = n => n;
 // ---------- HOME: the stack (video 13) ----------
 function renderHome() {
   const e = IDS.engineer;
-  home.innerHTML = `<div class="top"><div class="t"><small>Sunday, 6 December</small><h2>Becoming</h2></div><button class="ib" aria-label="Menu">${ic(IC.menu)}</button></div>
+  home.innerHTML = `<div class="top"><div class="t"><small>Sunday, 6 December</small><h2>Bifrost</h2></div><button class="ib" aria-label="Menu">${ic(IC.menu)}</button></div>
   <div class="stack">
     <button class="pgc glow ovc" data-go="overview" style="--a:#CBD5E1"><span class="ovt">Overview</span></button>
     <button class="pgc glow" data-go="identity" style="--a:#7C5CFF"><span class="idrow">${Object.keys(IDS).slice(0, 4).map(k => `<span class="mini-ring">${arcs(today[k], IDS[k].c, 7)}${photo(k)}</span>`).join('')}</span><span class="dayb">Day <b class="num">12</b></span></button>

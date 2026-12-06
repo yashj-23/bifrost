@@ -1,4 +1,4 @@
-# Becoming: how the app works
+# Bifrost: how the app works
 
 A plain walkthrough of the whole app: what you see when you open it, what each section is for, what you can do there, and what happens when you tap, hold or pinch.
 
@@ -15,7 +15,7 @@ Last updated: 2026-12-06 (added Overview, Brain dump, Too big?).
 
 ## 1. The app in one minute
 
-Becoming is a personal Android app for one person with ADHD. It answers three questions, **never all on the same screen**:
+Bifrost is a personal Android app for one person with ADHD. It answers three questions, **never all on the same screen**:
 
 | Question | Where the answer lives |
 |---|---|
@@ -100,7 +100,7 @@ Use these words when you discuss changes.
 
 **What's on it, top to bottom:**
 
-1. **Date and title** ("Sunday, 6 December · Becoming") and a menu button **[Planned: settings, backup, sound]**.
+1. **Date and title** ("Sunday, 6 December · Bifrost") and a menu button **[Planned: settings, backup, sound]**.
 2. **Overview card** (soft silver glow): just the word **Overview** in big, silver-white letters. Nothing else, so it stays calm. Tap it to see your priorities, notes and your own folders (section 4b).
 3. **Identity card** (violet glow): no text, only pictures. It shows your **4 identity photo rings** side by side. Each ring lights up its 4 tick bars as you tick them today, in that identity's own colour. Under them is one small line: **Day 12**.
 4. **To-do card** (blue glow):

@@ -1,7 +1,7 @@
 // Browser stand-in for dev and Playwright. Documents live in localStorage (dev only).
 import { splitPath, type Platform } from './types'
 
-const DOC_PREFIX = 'becoming-doc:'
+const DOC_PREFIX = 'bifrost-doc:'
 
 export function createWebPlatform(): Platform {
   const onVisibility = (state: DocumentVisibilityState, cb: () => void) =>

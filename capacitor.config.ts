@@ -2,8 +2,8 @@
 import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
-  appId: 'com.yashj.becoming',
-  appName: 'Becoming',
+  appId: 'com.yashj.bifrost',
+  appName: 'Bifrost',
   webDir: 'dist',
   server: { hostname: 'localhost', androidScheme: 'https' },
 }

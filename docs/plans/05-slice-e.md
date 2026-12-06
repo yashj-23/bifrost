@@ -15,10 +15,10 @@
 ## Global Constraints
 
 - **Notification ids:** morning = `1000 + dayOffset`, where `dayOffset` runs 1–7 (day 0 is today); it is scheduled only if today's time hasn't passed, using id `1000`. Night = `2000`, repeating daily.
-- **Morning:** title "Becoming", body = the main line of the first card in `dailyPlan` for that day. If there's no planned card or no plan yet, the body is "Who are you being today?". `extra: { open: 'ritual' }`.
-- **Night:** title "Becoming", body "4 ticks tonight?", `extra: { open: 'identity' }`.
+- **Morning:** title "Bifrost", body = the main line of the first card in `dailyPlan` for that day. If there's no planned card or no plan yet, the body is "Who are you being today?". `extra: { open: 'ritual' }`.
+- **Night:** title "Bifrost", body "4 ticks tonight?", `extra: { open: 'identity' }`.
 - **Rescheduling** happens on boot, on resume, after any change to Playbook cards or the daily plan, and after a reminder setting changes. Each time: cancel `1000..1007`, then schedule again. The night notification is cancelled and scheduled again only when its time changes.
-- **Permission** is asked only when a reminder is switched on. If it is denied, the switch is set back to off, and Settings shows "Notifications are blocked for Becoming" with **Open Android settings**.
+- **Permission** is asked only when a reminder is switched on. If it is denied, the switch is set back to off, and Settings shows "Notifications are blocked for Bifrost" with **Open Android settings**.
 - **AI parse headings** (case-insensitive, with or without a colon, `**` stripped, code fences ignored): IDENTITY, AREA, I AM, THOUGHT CUES, CHOICES, BEHAVIORS / BEHAVIOURS, OLD EMOTIONS TO DROP. List markers `-`, `*`, `•` and `1.` are stripped.
 - **AI mapping:**
   - THOUGHT CUES → `thought`; CHOICES → `choice`; BEHAVIORS → `behavior`.

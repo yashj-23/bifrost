@@ -24,8 +24,8 @@ jobs:
           keystore-b64: ${{ secrets.KEYSTORE_B64 }}
           keystore-password: ${{ secrets.KEYSTORE_PASSWORD }}
           key-alias: ${{ secrets.KEY_ALIAS }}
-          cert-sha256: ${{ secrets.BECOMING_CERT_SHA256 }}
+          cert-sha256: ${{ secrets.BIFROST_CERT_SHA256 }}
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          cp "${{ steps.apk.outputs.apk }}" "becoming-$VERSION.apk"
-          gh release create "$GITHUB_REF_NAME" "becoming-$VERSION.apk" --generate-notes
+          cp "${{ steps.apk.outputs.apk }}" "bifrost-$VERSION.apk"
+          gh release create "$GITHUB_REF_NAME" "bifrost-$VERSION.apk" --generate-notes

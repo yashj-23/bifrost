@@ -5,6 +5,6 @@ test('app boots with no console errors', async ({ page }) => {
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()) })
   page.on('pageerror', (e) => errors.push(e.message))
   await page.goto('/')
-  await expect(page.getByText('Becoming', { exact: true })).toBeVisible()
+  await expect(page.getByText('Bifrost', { exact: true })).toBeVisible()
   expect(errors).toEqual([])
 })

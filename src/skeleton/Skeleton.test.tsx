@@ -32,10 +32,10 @@ test('Notify in 10 s asks then schedules one item about 10 s ahead', async () =>
   expect(delta).toBeLessThanOrEqual(11_000)
 })
 
-test('Write backup file writes Becoming/skeleton-test.json', async () => {
+test('Write backup file writes Bifrost/skeleton-test.json', async () => {
   const { p, user } = setup()
   await user.click(screen.getByRole('button', { name: 'Write backup file' }))
-  expect(p.files.has('Becoming/skeleton-test.json')).toBe(true)
+  expect(p.files.has('Bifrost/skeleton-test.json')).toBe(true)
 })
 
 test('Share calls files.shareText', async () => {
@@ -47,7 +47,7 @@ test('Share calls files.shareText', async () => {
 test('Copy writes the skeleton text', async () => {
   const { p, user } = setup()
   await user.click(screen.getByRole('button', { name: 'Copy' }))
-  expect(called(p, 'clipboard.write')[0]!.args).toEqual(['Becoming skeleton'])
+  expect(called(p, 'clipboard.write')[0]!.args).toEqual(['Bifrost skeleton'])
 })
 
 test('Tick raises the visible count by 1', async () => {

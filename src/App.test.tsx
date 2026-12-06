@@ -5,7 +5,7 @@ import App from './App'
 
 test('renders the app name', () => {
   render(<App />)
-  expect(screen.getByText('Becoming')).toBeInTheDocument()
+  expect(screen.getByText('Bifrost')).toBeInTheDocument()
 })
 
 test('has no axe violations', async () => {

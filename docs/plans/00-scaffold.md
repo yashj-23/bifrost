@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- App id `com.yashj.becoming`. App name "Becoming". `server.hostname` `localhost`. `server.androidScheme` `https`. These are pinned forever.
+- App id `com.yashj.bifrost`. App name "Bifrost". `server.hostname` `localhost`. `server.androidScheme` `https`. These are pinned forever.
 - The repo is **private**, on `yashj-23`. It is created and pushed with `gh` and `git` only (no connector). **Ask Yash before creating the repo, adding secrets, and every push.**
 - The keystore is PKCS12 made with openssl: `-days 10000`, key password = store password. It is never committed. Yash keeps a backup copy.
 - `versionCode = major*10000 + minor*100 + patch`. `versionName` = the package.json version. It starts at `0.1.0`.
@@ -25,7 +25,7 @@
 1. **A second CI build installed over the first:** it must update in place, with no "App not installed" error. Pinned by the Task 9 phone check, step 4.
 2. **A tick, then an immediate swipe-away from recents:** the tick must survive. Pinned by the skeleton counter in Task 6 and the Task 9 phone check, step 3.
 3. **The final CSP with the native bridge:** every plugin button must still work. Pinned by the Task 9 phone check, step 2.
-4. **Writing to `Documents/Becoming` with no permission prompt:** the file must exist after a reinstall. Pinned by the Task 9 phone check, step 5.
+4. **Writing to `Documents/Bifrost` with no permission prompt:** the file must exist after a reinstall. Pinned by the Task 9 phone check, step 5.
 5. **A wrong keystore in CI:** the build must fail, not ship. Pinned by the fingerprint check test in Task 7.
 
 ---
@@ -48,7 +48,7 @@
 - [ ] `.gitignore` adds `*.p12`, `*.jks`, `*.keystore`, `android/app/release/`, `.env*`, `coverage/`, `test-results/`, `playwright-report/`.
 
 **Tests** (`src/App.test.tsx`):
-- `renders the app name`: `render(<App/>)` → `getByText('Becoming')` is in the document.
+- `renders the app name`: `render(<App/>)` → `getByText('Bifrost')` is in the document.
 - `has no axe violations`: axe on the container.
 - `eslint blocks capacitor in domain`: run `npx eslint --stdin --stdin-filename src/domain/x.ts` with `import '@capacitor/core'` (through `execa` or `child_process`) → exit code ≠ 0. This protects the boundary rule (TECH-DESIGN §2).
 
@@ -70,7 +70,7 @@
 - [ ] Install the browser with `npx playwright install chromium`. The Mac's cached headless shell is fine locally; CI installs its own.
 
 **Tests** (`tests/e2e/smoke.spec.ts`):
-- `app boots with no console errors`: open `/` → the text `Becoming` is visible; collected `console` errors equal `[]`.
+- `app boots with no console errors`: open `/` → the text `Bifrost` is visible; collected `console` errors equal `[]`.
 
 **Run:** `npm run test:e2e` → 1 passed.
 
@@ -89,18 +89,18 @@
 - Produces: `versionCode(semver: string): number` and `versionName(): string` in `scripts/version.mjs`. Gradle reads both through `ext` from `package.json` (Groovy `JsonSlurper`), so there is one source.
 
 **Tests:**
-- `capacitor config is pinned`: import the config → `appId === 'com.yashj.becoming'`, `appName === 'Becoming'`, `server.hostname === 'localhost'`, `server.androidScheme === 'https'`, `webDir === 'dist'`.
+- `capacitor config is pinned`: import the config → `appId === 'com.yashj.bifrost'`, `appName === 'Bifrost'`, `server.hostname === 'localhost'`, `server.androidScheme === 'https'`, `webDir === 'dist'`.
 - `versionCode`: `'0.1.0'` → `100`, `'1.2.3'` → `10203`, `'2.0.10'` → `20010`. `'1.100.0'` throws `RangeError`, because minor and patch must be < 100.
-- `gradle keeps the app id`: read `android/app/build.gradle` as text → it contains `applicationId "com.yashj.becoming"` and `applicationIdSuffix ".debug"` inside `debug {`.
+- `gradle keeps the app id`: read `android/app/build.gradle` as text → it contains `applicationId "com.yashj.bifrost"` and `applicationIdSuffix ".debug"` inside `debug {`.
 - `manifest permissions`: the manifest contains `android.permission.POST_NOTIFICATIONS` and `android.permission.VIBRATE`, and keeps `android:allowBackup="true"`.
 
 **Build:**
-- [ ] Install `@capacitor/core`, `@capacitor/cli`, `@capacitor/android` and the 6 plugins. Run `npx cap init Becoming com.yashj.becoming --web-dir dist`, then `npx cap add android`.
+- [ ] Install `@capacitor/core`, `@capacitor/cli`, `@capacitor/android` and the 6 plugins. Run `npx cap init Bifrost com.yashj.bifrost --web-dir dist`, then `npx cap add android`.
 - [ ] Put this comment on top of `capacitor.config.ts`: `// PINNED FOREVER: changing appId, hostname or androidScheme hides all saved data (TECH-DESIGN §4.1).`
 - [ ] `build.gradle`:
-  - `signingConfigs.release` reads the env vars `BECOMING_KEYSTORE` (file path), `BECOMING_KEYSTORE_PASSWORD` and `BECOMING_KEY_ALIAS`, with `storeType "pkcs12"`.
-  - `buildTypes.release.signingConfig` uses it **only when** `BECOMING_KEYSTORE` is set (local builds can't run anyway).
-  - `debug { applicationIdSuffix ".debug"; resValue "string", "app_name", "Becoming Dev" }`.
+  - `signingConfigs.release` reads the env vars `BIFROST_KEYSTORE` (file path), `BIFROST_KEYSTORE_PASSWORD` and `BIFROST_KEY_ALIAS`, with `storeType "pkcs12"`.
+  - `buildTypes.release.signingConfig` uses it **only when** `BIFROST_KEYSTORE` is set (local builds can't run anyway).
+  - `debug { applicationIdSuffix ".debug"; resValue "string", "app_name", "Bifrost Dev" }`.
 - [ ] Run `npm run build && npx cap sync android`, which must exit 0. Gradle itself runs only in CI.
 
 **Commit:** `feat: capacitor android shell with pinned id and signing config`
@@ -162,7 +162,7 @@ export function createFakePlatform(): Platform & { calls: { name: string; args: 
 ```
 
 **Tests:**
-- `fake records calls and stores files`: `writeDocument('Becoming/a.json','x')` → `files.get('Becoming/a.json') === 'x'`; `listDocuments('Becoming')` returns `['a.json']`; `calls` includes `{ name: 'files.writeDocument' }`.
+- `fake records calls and stores files`: `writeDocument('Bifrost/a.json','x')` → `files.get('Bifrost/a.json') === 'x'`; `listDocuments('Bifrost')` returns `['a.json']`; `calls` includes `{ name: 'files.writeDocument' }`.
 - `fake fires lifecycle`: register `onPause`, then `fire('pause')` → the callback ran once.
 - `setPlatformForTests overrides getPlatform`.
 - `web haptics pattern uses navigator.vibrate`: stub `navigator.vibrate` → `pattern([10,40,14])` calls it with `[10,40,14]`; cancel calls `vibrate(0)`.
@@ -201,9 +201,9 @@ export function createFakePlatform(): Platform & { calls: { name: string; args: 
   |---|---|
   | "Vibrate" | `haptics.pattern` was called |
   | "Notify in 10 s" | `notify.request`, then `notify.schedule` with one item whose `at` is about 10 s from now |
-  | "Write backup file" | the fake files hold `Becoming/skeleton-test.json` |
+  | "Write backup file" | the fake files hold `Bifrost/skeleton-test.json` |
   | "Share" | `files.shareText` was called |
-  | "Copy" | `clipboard.write('Becoming skeleton')` |
+  | "Copy" | `clipboard.write('Bifrost skeleton')` |
   | "Tick" | the visible count goes up by 1 |
 
 - `shows version`: the text `v0.1.0` (from `import.meta.env` via `define` in the vite config) is visible.
@@ -223,7 +223,7 @@ export function createFakePlatform(): Platform & { calls: { name: string; args: 
 - Test: `scripts/check-fingerprint.test.mjs` (run by vitest, calls the script with sample `apksigner` output)
 
 **Tests:**
-- `fingerprint check passes on match`: feed a fixture text containing `Signer #1 certificate SHA-256 digest: ab12...` and the env `BECOMING_CERT_SHA256=ab12...` → exit 0.
+- `fingerprint check passes on match`: feed a fixture text containing `Signer #1 certificate SHA-256 digest: ab12...` and the env `BIFROST_CERT_SHA256=ab12...` → exit 0.
 - `fingerprint check fails on mismatch or missing`: a different digest → exit 1, with the message `Signing certificate does not match the pinned fingerprint`; empty input → exit 1.
 
 **Build:**
@@ -233,10 +233,10 @@ export function createFakePlatform(): Platform & { calls: { name: string; args: 
     1. setup-java temurin 21, then android-actions/setup-android
     2. `npm ci && npm run build && npx cap sync android`
     3. `scripts/decode-keystore.sh` writes `$RUNNER_TEMP/release.p12` from `secrets.KEYSTORE_B64`
-    4. `cd android && ./gradlew assembleRelease` with the env `BECOMING_KEYSTORE`, `BECOMING_KEYSTORE_PASSWORD` and `BECOMING_KEY_ALIAS`
+    4. `cd android && ./gradlew assembleRelease` with the env `BIFROST_KEYSTORE`, `BIFROST_KEYSTORE_PASSWORD` and `BIFROST_KEY_ALIAS`
     5. `apksigner verify --print-certs app-release.apk | scripts/check-fingerprint.sh`
-    6. upload the artifact `becoming-<sha>.apk` (retention 14 days)
-- [ ] `release.yml` on tags `v*`: the same steps as `android`, plus a check that the tag equals `v` + the package.json version, plus `gh release create $TAG becoming-$VERSION.apk --generate-notes`.
+    6. upload the artifact `bifrost-<sha>.apk` (retention 14 days)
+- [ ] `release.yml` on tags `v*`: the same steps as `android`, plus a check that the tag equals `v` + the package.json version, plus `gh release create $TAG bifrost-$VERSION.apk --generate-notes`.
 - [ ] Pin the third-party actions to a major version (`@v4`, and so on).
 
 **Commit:** `ci: web checks, signed android build, release workflow`
@@ -246,23 +246,23 @@ export function createFakePlatform(): Platform & { calls: { name: string; args: 
 ### Task 8: Signing key, private repo, first push (**asks Yash first**)
 
 **Files:**
-- Create (outside the repo): `~/Becoming-signing/becoming-release.p12`, `~/Becoming-signing/README.txt` (the password hint location, not the password)
+- Create (outside the repo): `~/Bifrost-signing/bifrost-release.p12`, `~/Bifrost-signing/README.txt` (the password hint location, not the password)
 
 **Steps:**
-- [ ] **Ask Yash:** "Ready to make the signing key and the private repo `becoming` on yashj-23, then push?" Wait for a yes.
-- [ ] Generate the key in `~/Becoming-signing/`:
-  1. `openssl req -x509 -newkey rsa:4096 -sha256 -days 10000 -nodes -keyout key.pem -out cert.pem -subj "/CN=Becoming/O=Yash"`
-  2. `openssl pkcs12 -export -inkey key.pem -in cert.pem -name becoming -out becoming-release.p12 -passout pass:$PW`, where `$PW` is a random 24-character password generated with `openssl rand -base64 18`
+- [ ] **Ask Yash:** "Ready to make the signing key and the private repo `bifrost` on yashj-23, then push?" Wait for a yes.
+- [ ] Generate the key in `~/Bifrost-signing/`:
+  1. `openssl req -x509 -newkey rsa:4096 -sha256 -days 10000 -nodes -keyout key.pem -out cert.pem -subj "/CN=Bifrost/O=Yash"`
+  2. `openssl pkcs12 -export -inkey key.pem -in cert.pem -name bifrost -out bifrost-release.p12 -passout pass:$PW`, where `$PW` is a random 24-character password generated with `openssl rand -base64 18`
   3. delete `key.pem`
-  4. `chmod 600 becoming-release.p12`
+  4. `chmod 600 bifrost-release.p12`
 - [ ] Record the SHA-256 with `openssl x509 -in cert.pem -noout -fingerprint -sha256`, lowercase with no colons.
-- [ ] Run `gh repo create yashj-23/becoming --private --source . --remote origin`.
-- [ ] Add the secrets with `gh secret set KEYSTORE_B64 < <(base64 -i becoming-release.p12)`, then `KEYSTORE_PASSWORD`, `KEY_ALIAS=becoming` and `BECOMING_CERT_SHA256`. Pass the password by stdin, never as an argument.
-- [ ] Tell Yash to save `becoming-release.p12` and the password in his password manager or Drive **now**. Wait for his "done".
+- [ ] Run `gh repo create yashj-23/bifrost --private --source . --remote origin`.
+- [ ] Add the secrets with `gh secret set KEYSTORE_B64 < <(base64 -i bifrost-release.p12)`, then `KEYSTORE_PASSWORD`, `KEY_ALIAS=bifrost` and `BIFROST_CERT_SHA256`. Pass the password by stdin, never as an argument.
+- [ ] Tell Yash to save `bifrost-release.p12` and the password in his password manager or Drive **now**. Wait for his "done".
 - [ ] Commit any changes left over, then run `git push -u origin main` (it asked first, above).
 - [ ] `gh run watch` → both jobs pass. If `android` fails, read `gh run view --log-failed` and use superpowers:systematic-debugging (root cause first; each run is about 8 min).
 
-**Done when:** the CI run is green and `gh run download` gives `becoming-<sha>.apk`.
+**Done when:** the CI run is green and `gh run download` gives `bifrost-<sha>.apk`.
 
 ---
 
@@ -273,12 +273,12 @@ export function createFakePlatform(): Platform & { calls: { name: string; args: 
 - [ ] 2. Tap each button:
   - Vibrate buzzes.
   - Notify in 10 s shows a notification after you allow it.
-  - Write backup file creates `Documents/Becoming/skeleton-test.json` (check it in the Files app).
+  - Write backup file creates `Documents/Bifrost/skeleton-test.json` (check it in the Files app).
   - Share opens the share sheet.
-  - Copy puts "Becoming skeleton" in the clipboard.
+  - Copy puts "Bifrost skeleton" in the clipboard.
 - [ ] 3. Tap Tick 3 times, then **at once** swipe the app away from recents. Reopen → the count is 3.
 - [ ] 4. Bump the version to `0.1.1` and push (ask first). Install the new CI APK **over** the old one → no uninstall prompt, and the count is still 3.
-- [ ] 5. Uninstall the app → `Documents/Becoming/skeleton-test.json` is still in the Files app.
+- [ ] 5. Uninstall the app → `Documents/Bifrost/skeleton-test.json` is still in the Files app.
 - [ ] Write the results into `.skill-plan/log.md`. A failed item is fixed (systematic-debugging) before Slice A starts. If item 5 fails, switch the daily backup to the weekly Share fallback (TECH-DESIGN §4.6) and tell Yash.
 
 **Done when:** all 5 items pass on Yash's phone.

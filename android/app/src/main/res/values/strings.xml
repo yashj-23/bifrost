@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="title_activity_main">Becoming</string>
-    <string name="package_name">com.yashj.becoming</string>
-    <string name="custom_url_scheme">com.yashj.becoming</string>
+    <string name="title_activity_main">Bifrost</string>
+    <string name="package_name">com.yashj.bifrost</string>
+    <string name="custom_url_scheme">com.yashj.bifrost</string>
 </resources>

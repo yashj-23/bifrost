@@ -1,4 +1,4 @@
-# Becoming: implementation plans
+# Bifrost: implementation plans
 
 These plans build [TECH-DESIGN.md](../TECH-DESIGN.md) v2, one plan per stage. Each stage ends with working, tested software. Do them in order, because each one uses the interfaces of the ones before it.
 
@@ -29,4 +29,4 @@ How the work is run: the backbone is superpowers:executing-plans, done inline in
 - Screens use `getByRole` first and `userEvent`, and each screen test file ends with an `axe` check (`expect(await axe(container)).toHaveNoViolations()`).
 - Text lengths are counted in characters as the user sees them: `[...s].length`, so an emoji counts as 1.
 - Copy (button labels, toasts, hints) comes word for word from `design/prototype2/index.html` unless a plan gives new copy.
-- Never touch these values: `appId` `com.yashj.becoming`, `server.hostname` `localhost`, `server.androidScheme` `https`, DB name `becoming`.
+- Never touch these values: `appId` `com.yashj.bifrost`, `server.hostname` `localhost`, `server.androidScheme` `https`, DB name `bifrost`.

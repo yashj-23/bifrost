@@ -3,10 +3,10 @@ import { spawnSync } from 'node:child_process'
 
 const SHA = 'ab12cd34'.repeat(8)
 const run = (input, pinned) =>
-  spawnSync('bash', ['scripts/check-fingerprint.sh'], { input, encoding: 'utf8', env: { ...process.env, BECOMING_CERT_SHA256: pinned } })
+  spawnSync('bash', ['scripts/check-fingerprint.sh'], { input, encoding: 'utf8', env: { ...process.env, BIFROST_CERT_SHA256: pinned } })
 
 test('fingerprint check passes on match', () => {
-  const r = run(`Verifies\nSigner #1 certificate DN: CN=Becoming\nSigner #1 certificate SHA-256 digest: ${SHA}\n`, SHA)
+  const r = run(`Verifies\nSigner #1 certificate DN: CN=Bifrost\nSigner #1 certificate SHA-256 digest: ${SHA}\n`, SHA)
   expect(r.status).toBe(0)
 })
 

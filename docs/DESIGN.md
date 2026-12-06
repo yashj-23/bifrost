@@ -1,4 +1,4 @@
-# Design plan: ADHD Identity + Next-Step App (working name: "Becoming")
+# Design plan: ADHD Identity + Next-Step App (working name: "Bifrost")
 
 Version 2 · 2026-12-06 · status: waiting for your OK
 

@@ -11,7 +11,7 @@ def appVersionCode = { String v ->
     if (minor >= 100 || patch >= 100) throw new GradleException("minor and patch must be < 100: " + v)
     return major * 10000 + minor * 100 + patch
 }
-def keystorePath = System.getenv('BECOMING_KEYSTORE')
+def keystorePath = System.getenv('BIFROST_KEYSTORE')
 
 def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
 def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
@@ -21,14 +21,14 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "com.yashj.becoming"
+    namespace = "com.yashj.bifrost"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.yashj.becoming"
+        applicationId "com.yashj.bifrost"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode appVersionCode(appVersion)
         versionName appVersion
-        resValue "string", "app_name", "Becoming"
+        resValue "string", "app_name", "Bifrost"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -41,16 +41,16 @@ android {
             if (keystorePath) {
                 storeFile file(keystorePath)
                 storeType "pkcs12"
-                storePassword System.getenv('BECOMING_KEYSTORE_PASSWORD')
-                keyAlias System.getenv('BECOMING_KEY_ALIAS')
-                keyPassword System.getenv('BECOMING_KEYSTORE_PASSWORD')
+                storePassword System.getenv('BIFROST_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('BIFROST_KEY_ALIAS')
+                keyPassword System.getenv('BIFROST_KEYSTORE_PASSWORD')
             }
         }
     }
     buildTypes {
         debug {
             applicationIdSuffix ".debug"
-            resValue "string", "app_name", "Becoming Dev"
+            resValue "string", "app_name", "Bifrost Dev"
         }
         release {
             if (keystorePath) {

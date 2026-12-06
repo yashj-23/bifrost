@@ -39,7 +39,7 @@ jobs:
           keystore-b64: ${{ secrets.KEYSTORE_B64 }}
           keystore-password: ${{ secrets.KEYSTORE_PASSWORD }}
           key-alias: ${{ secrets.KEY_ALIAS }}
-          cert-sha256: ${{ secrets.BECOMING_CERT_SHA256 }}
-      - run: cp "${{ steps.apk.outputs.apk }}" "becoming-${GITHUB_SHA::7}.apk"
+          cert-sha256: ${{ secrets.BIFROST_CERT_SHA256 }}
+      - run: cp "${{ steps.apk.outputs.apk }}" "bifrost-${GITHUB_SHA::7}.apk"
       - uses: actions/upload-artifact@v4
-        with: { name: "becoming-${{ github.sha }}", path: "becoming-*.apk", retention-days: 14 }
+        with: { name: "bifrost-${{ github.sha }}", path: "bifrost-*.apk", retention-days: 14 }

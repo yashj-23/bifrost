@@ -1,4 +1,4 @@
-# Becoming Style Bible
+# Bifrost Style Bible
 Status: Round 1 (8 skins) rejected as template-y + same layout. Round 1b sent 2026-12-06 (deliverables/Becoming-theme-round1b.pdf): 5 structures, E Jharokha Mirror suggested. Core feeling: "Becoming someone". Likes Tiimo/Structured + Apple-clean.
 Starting guess from owner profile (Trippyyy): light, pastel interface, rounded, pill buttons, Baloo 2, ☰ menu instead of bottom bar, no dark, no glass.
 

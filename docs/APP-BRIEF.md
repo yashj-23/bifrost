@@ -1,4 +1,4 @@
-# Becoming: the app brief (read this before every design or build step)
+# Bifrost: the app brief (read this before every design or build step)
 
 This is the north star for the app. It is written from Yash's own messages,
 not from my guesses. If a screen, feature or design goes against this file,

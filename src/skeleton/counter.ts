@@ -1,11 +1,11 @@
 // Throwaway walking-skeleton store. Its own DB name, so it never collides with the real
-// `becoming` DB that Slice A creates. The strict-durability write is the pattern Slice A reuses.
+// `bifrost` DB that Slice A creates. The strict-durability write is the pattern Slice A reuses.
 import { openDB, type IDBPDatabase } from 'idb'
 
 const STORE = 'kv'
 
 export function openCounterDb(): Promise<IDBPDatabase> {
-  return openDB('becoming-skeleton', 1, {
+  return openDB('bifrost-skeleton', 1, {
     upgrade(db) { db.createObjectStore(STORE) },
   })
 }

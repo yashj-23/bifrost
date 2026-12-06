@@ -1,4 +1,4 @@
-SKILL MAP: Build the Becoming Android app        backbone: superpowers (inline) — a disciplined, test-first build for any stack; the cheap inline mode, not subagent-per-task
+SKILL MAP: Build the Bifrost Android app        backbone: superpowers (inline) — a disciplined, test-first build for any stack; the cheap inline mode, not subagent-per-task
 
 | # | Step | Skill(s) | Which part | Why this one | Rough tokens |
 |---|------|----------|-----------|--------------|--------------|

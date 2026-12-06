@@ -1,4 +1,4 @@
-# Becoming: tech design
+# Bifrost: tech design
 
 Version 2 · 2026-12-06 · status: reviewed (plan-eng-review + an independent reviewer); fixes applied
 
@@ -207,7 +207,7 @@ There is **no fake history**: streaks start at 0. The 4 Home rings default to th
 ## 4. Storage and safety
 
 ### 4.1 Where data lives
-IndexedDB database `becoming`, DB version 1, with object stores:
+IndexedDB database `bifrost`, DB version 1, with object stores:
 - `doc`: key `'state'` holds the AppState JSON; key `'meta'` holds `{ schemaVersion, savedAt }`.
 - `photos`: key = photoId, value = JPEG `Blob`.
 - `snapshots`: recovery copies `{ id, at, reason, pinned, state, photoIds }`.
@@ -217,7 +217,7 @@ IndexedDB database `becoming`, DB version 1, with object stores:
 
 On Android this lives in the app's private WebView storage. It survives app updates and is removed only by "Clear data" or uninstalling. The app calls `navigator.storage.persist()` on first start and does **not** assume WebView storage can't be evicted. That is why the daily backup file (4.6) exists.
 
-**Pinned forever** (written in `capacitor.config.ts` with a warning comment): `appId`, `server.androidScheme = 'https'`, `server.hostname = 'localhost'`, and the DB name `becoming`. Changing any of these makes old data invisible.
+**Pinned forever** (written in `capacitor.config.ts` with a warning comment): `appId`, `server.androidScheme = 'https'`, `server.hostname = 'localhost'`, and the DB name `bifrost`. Changing any of these makes old data invisible.
 
 **Photos:** they are stored as **resized JPEG blobs in IndexedDB** (max side 512 px, quality 0.85, about 40–60 KB each), not as files. That gives one storage system and one backup path, and the same code on web, Android and in tests. A blob is deleted only when **no** live state and **no** snapshot refers to it, so going back to any snapshot brings its photos back too.
 
@@ -267,10 +267,10 @@ open DB → read doc/state
 
 ### 4.6 Backup and restore (built in Slice A, not at the end)
 
-**File format:** `{ app: 'becoming', schemaVersion, exportedAt, appVersion, state, photos: { [id]: dataUrl } }`.
+**File format:** `{ app: 'bifrost', schemaVersion, exportedAt, appVersion, state, photos: { [id]: dataUrl } }`.
 
 **Daily automatic backup** (default on, switch in Settings):
-- On the first open of each day, after Home has drawn, it writes `Documents/Becoming/becoming-YYYY-MM-DD.json` through `Filesystem` (Directory.Documents) and keeps the newest 7.
+- On the first open of each day, after Home has drawn, it writes `Documents/Bifrost/bifrost-YYYY-MM-DD.json` through `Filesystem` (Directory.Documents) and keeps the newest 7.
 - The file lives outside the app's private storage, so it **survives an uninstall or a "Clear data"**.
 - It is silent. Only a failure shows a toast ("Daily backup couldn't be saved"), and Settings shows the last good one.
 - `[⚠ verify on phone, step 3 skeleton]`: writing to `Documents/` under scoped storage on Yash's Android version, with no extra permission, and that the file is still readable after a reinstall. Fallback if it isn't: the Share sheet once a week.
@@ -279,7 +279,7 @@ open DB → read doc/state
 
 **Import** (security-review "Input Validation" applies here):
 1. Read the file through `<input type="file">` with **no `accept` filter**, because some Android pickers grey out `.json`. The content is what gets checked. Reject anything over 30 MB before parsing.
-2. `JSON.parse` inside try/catch, then check that `app === 'becoming'`.
+2. `JSON.parse` inside try/catch, then check that `app === 'bifrost'`.
 3. If `schemaVersion` > current → reject ("made by a newer version").
 4. Migrate, then validate with Zod's default (`.strip()`, which **drops** unknown keys), plus the text limits from 3.4 (cut with a count, never rejected).
 5. Each photo must be a `data:image/jpeg` or `data:image/png` URL under 2 MB. It is decoded, and broken photos are dropped with a count.
@@ -436,7 +436,7 @@ type Stack = [] | [L2] | [L2, L3];                       // Home is the empty st
 ### 8.5 Reminders (`platform/notify.ts`)
 - **Permissions:**
   - Asked the first time a reminder is switched on (Android 13's `POST_NOTIFICATIONS`).
-  - **If you refuse:** the switch stays off, and a line says "Notifications are blocked for Becoming" with an **Open Android settings** button.
+  - **If you refuse:** the switch stays off, and a line says "Notifications are blocked for Bifrost" with an **Open Android settings** button.
   - Inexact `allowWhileIdle` timing is used, so no exact-alarm permission is needed.
 - **Morning reminder** (default 08:00):
   - It shows the main line of that day's first planned card, read from `dailyPlan`.
@@ -487,17 +487,17 @@ Settings has:
 - **`release.yml`** (tag `v*`):
   1. the same checks and the same signed build
   2. `apksigner verify --print-certs`, checking that the certificate's SHA-256 matches the pinned fingerprint (it catches a wrong key before anything ships)
-  3. upload `becoming-<version>.apk` to a GitHub Release
-- **Debug builds** (only if one is ever needed) use `applicationIdSuffix ".debug"` and the label "Becoming Dev", so they install **next to** the real app and can never replace it.
+  3. upload `bifrost-<version>.apk` to a GitHub Release
+- **Debug builds** (only if one is ever needed) use `applicationIdSuffix ".debug"` and the label "Bifrost Dev", so they install **next to** the real app and can never replace it.
 - **Versions:** `versionName` = the package.json semver; `versionCode` = `major*10000 + minor*100 + patch`, so it always goes up.
 - **Signing key** (step 3):
   - It is made **once** on the Mac with `openssl` as PKCS12, with `-days 10000` and the **key password the same as the store password** (PKCS12 needs that).
   - Before it is stored, `apksigner` in the CI skeleton run proves it can read it.
   - The secrets are `KEYSTORE_B64`, `KEYSTORE_PASSWORD` and `KEY_ALIAS`.
   - **Yash keeps a copy** in his password manager or Drive. If the key is lost, an update can't install over the app, and data can only come back through a backup file.
-- **App id:** `com.yashj.becoming`. It is final once the first APK is installed.
+- **App id:** `com.yashj.bifrost`. It is final once the first APK is installed.
 - **Walking skeleton** (end of step 3): an almost empty app with the final CSP and config.
-  - **It calls:** haptics, one test notification, a write to `Documents/Becoming`, share, clipboard, and an IndexedDB write + reload.
+  - **It calls:** haptics, one test notification, a write to `Documents/Bifrost`, share, clipboard, and an IndexedDB write + reload.
   - **On the phone, Yash checks:** it installs, each call works, a tick survives a swipe-away, and the next CI build installs over it.
   - This finds every native problem in week 1 instead of at the end.
 - **Debugging CI-only failures:** read the logs with `gh run view --log-failed`. Use systematic-debugging (root cause first), because each Android CI run costs about 6–10 minutes.
@@ -573,7 +573,7 @@ Nothing in APP-GUIDE is left without a home. The **parked** items from DESIGN v2
 | The signing key is lost | updates can't install | Yash backs it up at creation; the daily backup file means data still survives a reinstall |
 | The WebView origin or app id changes | data looks "gone" | pinned in config with a warning comment; the cert fingerprint is checked in CI |
 | A bad migration or a damaged document | data damaged | pinned raw copy, field-by-field repair, daily snapshots, fixtures for every version |
-| Data deleted by an uninstall or "Clear data" | everything gone | the daily backup file in `Documents/Becoming` |
+| Data deleted by an uninstall or "Clear data" | everything gone | the daily backup file in `Documents/Bifrost` |
 | The zoom stutters on a mid-range phone | feels cheap | transform/opacity only, no blur while moving, the frame budget measured each slice |
 | Native-only failures found late | lost days | the walking-skeleton APK on the phone in step 3; the android CI job on every main push |
 | Notifications don't fire after a reboot or in Doze | missed reminders | re-scheduled on every open; inexact `allowWhileIdle`; checked on the phone `[⚠ verify]` |

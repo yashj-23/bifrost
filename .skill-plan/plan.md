@@ -1,4 +1,4 @@
-# Build plan: Becoming (real Android app)
+# Build plan: Bifrost (real Android app)
 
 ## Goal
 Turn the signed-off prototype (design/prototype2/index.html) into a real Android app that Yash installs from his GitHub Releases. The spec is docs/APP-BRIEF.md and docs/APP-GUIDE.md. Built like a software engineer would build it: a written design, a task plan, tests first, reviews and QA. No vibe coding.

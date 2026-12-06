@@ -1,6 +1,6 @@
 # Checker brief
 
-Goal: build the real Becoming Android app (React + TS + Vite + Capacitor, local storage, APK via GitHub Actions) from a signed-off HTML prototype, with a spec in docs/APP-BRIEF.md and docs/APP-GUIDE.md. The user wants it built properly with installed skills (TDD, review, QA), not vibe-coded. There is no Android SDK on the Mac; CI builds the APK.
+Goal: build the real Bifrost Android app (React + TS + Vite + Capacitor, local storage, APK via GitHub Actions) from a signed-off HTML prototype, with a spec in docs/APP-BRIEF.md and docs/APP-GUIDE.md. The user wants it built properly with installed skills (TDD, review, QA), not vibe-coded. There is no Android SDK on the Mac; CI builds the APK.
 
 Done check: the APK installs; every Built feature works; data survives updates; tests and CI pass; final audit clean.
 

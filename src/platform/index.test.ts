@@ -19,8 +19,8 @@ test('web haptics pattern uses navigator.vibrate', () => {
 
 test('web documents round-trip through localStorage', async () => {
   const web = createWebPlatform()
-  await web.files.writeDocument('Becoming/b.json', '{}')
-  expect(await web.files.listDocuments('Becoming')).toContain('b.json')
-  await web.files.deleteDocument('Becoming/b.json')
-  expect(await web.files.listDocuments('Becoming')).not.toContain('b.json')
+  await web.files.writeDocument('Bifrost/b.json', '{}')
+  expect(await web.files.listDocuments('Bifrost')).toContain('b.json')
+  await web.files.deleteDocument('Bifrost/b.json')
+  expect(await web.files.listDocuments('Bifrost')).not.toContain('b.json')
 })
