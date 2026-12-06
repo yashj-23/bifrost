@@ -53,14 +53,15 @@ export async function writeDoc(
   state: unknown,
   now: Date,
 ): Promise<void> {
-  const tx = db.transaction("doc", "readwrite", { durability: "strict" });
+  const tx = db.transaction(["doc"], "readwrite", { durability: "strict" });
   const meta: DocMeta = {
     schemaVersion: CURRENT_SCHEMA,
     savedAt: now.toISOString(),
   };
+  const store = tx.objectStore("doc");
   await Promise.all([
-    tx.store.put(state, "state"),
-    tx.store.put(meta, "meta"),
+    store.put(state, "state"),
+    store.put(meta, "meta"),
     tx.done,
   ]);
 }
