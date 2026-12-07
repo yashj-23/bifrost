@@ -1,0 +1,3 @@
+/* Identity screens (prototype 2 .idtop, .pr, .month, .ticks, .cue). */
+form .chips{flex-wrap:wrap;justify-content:flex-start;margin-bottom:6px}
+textarea.in{resize:none;line-height:1.35}

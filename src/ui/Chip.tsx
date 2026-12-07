@@ -1,26 +1,22 @@
 // The prototype's .chip: a pill toggle, optionally led by a small identity photo.
 import type { ReactNode } from 'react'
-import { cssVars } from './cssVars'
+import type { Id } from '../domain/types'
+import { Photo } from './PhotoRing'
 import './Chip.css'
 
 export interface ChipProps {
   pressed: boolean
   onClick: () => void
   children: ReactNode
-  /** Colour of the small photo (--a); with `photo` the chip leads with it. */
+  /** With a colour the chip leads with the identity's small photo (its gradient when it has none). */
   color?: string
-  photo?: string | null
+  photoId?: Id | null
 }
 
-export function Chip({ pressed, onClick, children, color, photo }: ChipProps) {
+export function Chip({ pressed, onClick, children, color, photoId }: ChipProps) {
   return (
     <button type="button" className="chip" aria-pressed={pressed} onClick={onClick}>
-      {color && (
-        <span
-          className="ph"
-          style={{ ...cssVars({ '--a': color }), ...(photo ? { backgroundImage: `url(${photo})` } : {}) }}
-        />
-      )}
+      {color && <Photo photoId={photoId ?? null} color={color} />}
       {children}
     </button>
   )

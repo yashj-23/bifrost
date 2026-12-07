@@ -39,7 +39,7 @@ test('GlassFolder is a button with an accessible name', async () => {
 test('GlassFolder with pics draws one photo per identity', async () => {
   const { container } = render(
     <GlassFolder color="#3B82F6" icon="book" count="2 identities" name="Study" line="Focused Student · Calm Learner" onOpen={() => {}}
-      pics={[{ color: '#3B82F6' }, { color: '#06B6D4', src: 'data:image/png;base64,AA==' }]} />,
+      pics={[{ color: '#3B82F6' }, { color: '#06B6D4', photoId: null }]} />,
   )
   expect(container.querySelectorAll('.pp.pic')).toHaveLength(2)
   expect(await axe(container)).toHaveNoViolations()
