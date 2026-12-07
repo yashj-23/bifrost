@@ -118,3 +118,20 @@ test('v0.2.1 live pinch: shrinks toward its card, rounds its corners, drives the
   expect(view).not.toHaveClass('pinching')
   expect(view.style.transformOrigin).toBe('')
 })
+
+test('review fix: a pinch the stack cannot take now (no origin, e.g. mid-zoom) is ignored, never left half-shrunk', () => {
+  const onClose = vi.fn()
+  function Busy() {
+    const ref = useRef<HTMLDivElement>(null)
+    usePinch(ref, onClose, { origin: () => null, onProgress: () => {}, onSpringBack: () => {} })
+    return <div ref={ref} data-testid="view" />
+  }
+  render(<Busy />)
+  const view = screen.getByTestId('view')
+  pinch(view, 70)
+  expect(view.style.transform).toBe('')
+  expect(view).not.toHaveClass('pinching')
+  expect(onClose).not.toHaveBeenCalled()
+  view.dispatchEvent(new WheelEvent('wheel', { deltaY: 20, ctrlKey: true, cancelable: true }))
+  expect(view.style.transform).toBe('')
+})

@@ -39,11 +39,15 @@ export function usePinch(ref: RefObject<HTMLElement | null>, onClose: () => void
     let wz = 1
     let wt: ReturnType<typeof setTimeout> | undefined
 
-    const begin = () => {
-      const o = hooks.current?.origin()
-      if (!o) return
+    /** False when the stack cannot take a pinch now (live hooks give no origin, e.g. mid-zoom): the gesture is
+     * then ignored, because a close would be dropped and the page left half-shrunk. */
+    const begin = (): boolean => {
+      if (!hooks.current) return true
+      const o = hooks.current.origin()
+      if (!o) return false
       el.style.transformOrigin = `${o.x}px ${o.y}px`
       el.classList.add('pinching')
+      return true
     }
     const follow = (s: number) => {
       el.style.transform = `scale(${s})`
@@ -62,9 +66,8 @@ export function usePinch(ref: RefObject<HTMLElement | null>, onClose: () => void
     }
     const start = (e: TouchEvent) => {
       if (e.touches.length === 2) {
-        p0 = dist(e.touches)
+        p0 = begin() ? dist(e.touches) : 0
         scale = 1
-        begin()
       }
     }
     const move = (e: TouchEvent) => {
@@ -86,7 +89,7 @@ export function usePinch(ref: RefObject<HTMLElement | null>, onClose: () => void
     const wheel = (e: WheelEvent) => {
       if (!e.ctrlKey) return
       e.preventDefault()
-      if (wz === 1) begin()
+      if (wz === 1 && !begin()) return
       wz = Math.min(1, wz - e.deltaY * 0.01)
       follow(Math.max(MIN, wz))
       clearTimeout(wt)

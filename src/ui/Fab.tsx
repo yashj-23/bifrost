@@ -1,9 +1,11 @@
 // The round + button (prototype #fab): a tap is Quick capture; holding it 650 ms opens Settings (v0.2.1: the
 // top-right menu button is gone). A ring fills while it is held.
-import { useRef } from 'react'
+import { useRef, type KeyboardEvent } from 'react'
 import { Icon } from './Icon'
 import { useHold } from './useHold'
 import './Fab.css'
+
+const isHoldKey = (e: KeyboardEvent) => e.key === ' ' || e.key === 'Enter'
 
 export function Fab({ onTap, onHold }: { onTap: () => void; onHold: () => void }) {
   // The click that follows the release of a finished hold is not a tap.
@@ -24,6 +26,23 @@ export function Fab({ onTap, onHold }: { onTap: () => void; onHold: () => void }
       onPointerUp={h.onPointerUp}
       onPointerLeave={h.onPointerLeave}
       onPointerCancel={h.onPointerCancel}
+      // Keyboard and switch users hold Space or Enter (as HoldButton): a short press is a tap, a long one is settings.
+      // The browser's own key click is prevented, so each press is counted once, here.
+      onKeyDown={(e) => {
+        if (!isHoldKey(e)) return
+        e.preventDefault()
+        if (e.repeat) return
+        held.current = false
+        h.onPointerDown()
+      }}
+      onKeyUp={(e) => {
+        if (!isHoldKey(e)) return
+        e.preventDefault()
+        h.onPointerUp()
+        if (held.current) held.current = false
+        else onTap()
+      }}
+      onBlur={h.onPointerCancel}
       onContextMenu={(e) => e.preventDefault()}
       onClick={() => {
         if (held.current) held.current = false

@@ -162,6 +162,25 @@ test('Fab: a tap is Quick capture, a 650 ms hold is settings and not also a tap'
   expect(await axe(container)).toHaveNoViolations()
 })
 
+test('review fix: + can be held from the keyboard (Space or Enter) to open settings; a short press is a tap', async () => {
+  const onTap = vi.fn()
+  const onHold = vi.fn()
+  render(<Fab onTap={onTap} onHold={onHold} />)
+  const plus = screen.getByRole('button', { name: 'Quick capture. Hold for settings' })
+  fireEvent.keyDown(plus, { key: 'Enter' })
+  expect(plus).toHaveClass('holding')
+  await act(() => new Promise((r) => setTimeout(r, 700)))
+  fireEvent.keyUp(plus, { key: 'Enter' })
+  expect(onHold).toHaveBeenCalledTimes(1)
+  expect(onTap).not.toHaveBeenCalled()
+
+  fireEvent.keyDown(plus, { key: ' ' })
+  fireEvent.keyUp(plus, { key: ' ' })
+  expect(onTap).toHaveBeenCalledTimes(1)
+  expect(onHold).toHaveBeenCalledTimes(1)
+  expect(plus).not.toHaveClass('holding')
+})
+
 test('Icon draws every prototype icon, hidden from screen readers', async () => {
   const { container } = render(<>{ICON_NAMES.map((n) => <Icon key={n} name={n} />)}</>)
   const svgs = container.querySelectorAll('svg.i')
