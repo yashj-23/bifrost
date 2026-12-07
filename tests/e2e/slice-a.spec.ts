@@ -93,7 +93,7 @@ test('zoom in and out', async ({ page }) => {
   for (let round = 0; round < 2; round++) {
     await page.getByRole('button', { name: 'To-do', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'To-do', exact: true })).toBeVisible()
-    await expect(page.getByText('Coming in the next build')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Areas' })).toBeVisible()
     await settled(page)
     await page.getByRole('button', { name: 'Back' }).click()
     await expect(page.getByRole('heading', { name: 'To-do', exact: true })).toHaveCount(0)

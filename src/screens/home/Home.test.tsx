@@ -68,7 +68,7 @@ test('tapping To-do opens the To-do section and back returns', async () => {
   render(<App />)
   await user.click(card('To-do'))
   expect(screen.getByRole('heading', { name: 'To-do' })).toBeInTheDocument()
-  expect(screen.getByText('Coming in the next build')).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Areas' })).toBeVisible()
   expect(useApp.getState().ui.stack).toEqual([{ s: 'todo' }])
   await waitFor(() => expect(useApp.getState().ui.moving).toBe(false))
 
