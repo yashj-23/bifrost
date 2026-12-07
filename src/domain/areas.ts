@@ -4,8 +4,9 @@
 //   Later = every other open step, inactive left notes included. Steps done on earlier days are kept but not shown.
 import { newId } from './ids'
 import { clampText, LIMITS } from './limits'
-import type { AppState, DayKey, Id, Step } from './types'
 import { addDays } from './dates'
+import { nextColor } from './palette'
+import type { AppState, Area, DayKey, Id, Step } from './types'
 
 const TODAY_MAX = 3
 
@@ -101,4 +102,69 @@ export function leaveNote(s: AppState, areaId: Id, text: string, today: DayKey):
 export function editStep(s: AppState, stepId: Id, text: string): AppState {
   const t = lineText(text)
   return t ? mapStep(s, stepId, (x) => ({ ...x, text: t })) : s
+}
+
+// ---- Areas: order and management ----
+
+const KEYWORDS_MAX = 10
+
+/** 1-based priority rank, or null when the area is not ranked. */
+export function rankOf(s: AppState, areaId: Id): number | null {
+  const i = s.priorities.findIndex((p) => p.areaId === areaId)
+  return i < 0 ? null : i + 1
+}
+
+/** Live areas: today's ritual areas first, then ranked by priority, then the rest in their saved order. */
+export function orderedAreas(s: AppState, today: DayKey): Area[] {
+  const ritual = s.ritual.day === today ? s.ritual.areaIds : []
+  const key = (a: Area) => {
+    const r = ritual.indexOf(a.id)
+    if (r >= 0) return r
+    const rank = rankOf(s, a.id)
+    return rank === null ? Infinity : 1000 + rank
+  }
+  const live = s.areas.filter((a) => !a.archived)
+  return live.map((a, i) => ({ a, i, k: key(a) })).sort((x, y) => x.k - y.k || x.i - y.i).map((x) => x.a)
+}
+
+/** The area the Home To-do card shows: the first ritual area, else priority #1, else the first area. */
+export function homeTodoArea(s: AppState, today: DayKey): Area | null {
+  return orderedAreas(s, today)[0] ?? null
+}
+
+function nameText(name: string): string | null {
+  const t = clampText(name.trim(), LIMITS.name).text
+  return t ? t : null
+}
+
+export function addArea(s: AppState, name: string, color: string | undefined, now: Date): AppState {
+  const n = nameText(name)
+  if (!n) return s
+  const area: Area = { id: newId(), name: n, color: color ?? nextColor(s), icon: 'star', keywords: [], archived: false, createdAt: now.toISOString() }
+  return { ...s, areas: [...s.areas, area] }
+}
+
+export function editArea(s: AppState, id: Id, patch: Partial<Pick<Area, 'name' | 'color' | 'icon' | 'keywords'>>): AppState {
+  const clean: Partial<Area> = {}
+  if (patch.name !== undefined) {
+    const n = nameText(patch.name)
+    if (n) clean.name = n
+  }
+  if (patch.color !== undefined) clean.color = patch.color
+  if (patch.icon !== undefined) clean.icon = patch.icon
+  if (patch.keywords !== undefined) {
+    const words = patch.keywords.map((k) => clampText(k.trim().toLowerCase(), LIMITS.name).text).filter(Boolean)
+    clean.keywords = [...new Set(words)].slice(0, KEYWORDS_MAX)
+  }
+  return { ...s, areas: s.areas.map((a) => (a.id === id ? { ...a, ...clean } : a)) }
+}
+
+/** Hides the area everywhere; its steps stay stored. Its priority goes, and cards stop being pinned to it. */
+export function archiveArea(s: AppState, id: Id): AppState {
+  return {
+    ...s,
+    areas: s.areas.map((a) => (a.id === id ? { ...a, archived: true } : a)),
+    priorities: s.priorities.filter((p) => p.areaId !== id),
+    cards: s.cards.map((c) => (c.pinAreaIds === 'all' || !c.pinAreaIds.includes(id) ? c : { ...c, pinAreaIds: c.pinAreaIds.filter((x) => x !== id) })),
+  }
 }
