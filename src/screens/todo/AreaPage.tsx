@@ -5,7 +5,7 @@ import { addStep, editStep, leaveNote, makeSmaller, markDone, toggleStep } from 
 import { LIMITS } from '../../domain/limits'
 import { removeWithUndo } from '../../domain/undo'
 import type { AppState, Id, Step } from '../../domain/types'
-import { pop } from '../../nav/Stack'
+import { pop, replace } from '../../nav/Stack'
 import { nextLine, useAreaView } from '../../store/selectors'
 import { useApp } from '../../store/store'
 import { burst } from '../../ui/Burst'
@@ -14,6 +14,7 @@ import { useFeedback } from '../../ui/feedbackContext'
 import { Field } from '../../ui/Field'
 import { HoldButton } from '../../ui/HoldButton'
 import { Icon } from '../../ui/Icon'
+import { Photo } from '../../ui/PhotoRing'
 import { EditAreaSheet } from './EditAreaSheet'
 import { StepMenuSheet } from './StepMenuSheet'
 import { StepRow } from './StepRow'
@@ -139,10 +140,10 @@ export function AreaPage({ id }: { id: Id }) {
         </div>
         <h3>{area.name}</h3>
         {v.identity && (
-          <div className="who">
-            <span className="ph" style={cssVars({ '--a': v.identity.color })} />
+          <button type="button" className="who" onClick={() => v.identity && replace({ p: 'identity', id: v.identity.id })}>
+            <Photo photoId={v.identity.photoId} color={v.identity.color} />
             <span>{v.identity.iam}</span>
-          </div>
+          </button>
         )}
       </div>
 

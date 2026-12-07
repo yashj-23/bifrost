@@ -6,7 +6,7 @@ import type { Feedback } from '../feedback/feedback'
 import { silentFeedback } from '../feedback/silent'
 import { useApp } from '../store/store'
 import { useFeedback } from '../ui/feedbackContext'
-import { isL2, navKey, type Route, type Stack as StackT } from './routes'
+import { isL2, navKey, type L3, type Route, type Stack as StackT } from './routes'
 import { usePinch, type PinchLive } from './usePinch'
 import { bounce, settled, underAt, zoomIn, zoomOut } from './zoom'
 import './Stack.css'
@@ -71,6 +71,17 @@ export function push(route: Route, from: Element): void {
   setUi({ stack: [...ui.stack, route] as StackT, moving: true })
   if (nav.prepared) setPrepared(null)
   nav.feedback.play('open')
+}
+
+/**
+ * Swaps the level-3 page for another without a zoom, so the depth stays 3 (identity chips, the area hero's
+ * identity line). Back still zooms into the card that opened the first page.
+ */
+export function replace(route: L3): void {
+  const { ui, setUi } = useApp.getState()
+  if (ui.moving || ui.stack.length !== 2) return
+  setUi({ stack: [ui.stack[0], route] as StackT })
+  nav.feedback.play('tap')
 }
 
 /** Closes the top layer back into its card. Ignored while moving or at Home. */

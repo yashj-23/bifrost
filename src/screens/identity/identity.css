@@ -1,3 +1,30 @@
 /* Identity screens (prototype 2 .idtop, .pr, .month, .ticks, .cue). */
 form .chips{flex-wrap:wrap;justify-content:flex-start;margin-bottom:6px}
 textarea.in{resize:none;line-height:1.35}
+.idp>.chips{margin:0 14px 6px;flex-wrap:wrap}
+.idtop{display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 20px 16px;text-align:center}
+.pr{position:relative;width:210px;height:210px}
+.pr .ph{position:absolute;inset:26px;border-radius:50%;overflow:hidden;box-shadow:0 20px 50px color-mix(in srgb,var(--a) 45%,transparent)}
+.pr label{position:absolute;right:30px;bottom:30px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;z-index:2}
+.pr label:focus-within{box-shadow:0 0 0 2px var(--ink)}
+.pr input{position:absolute;opacity:0;width:1px;height:1px}
+.pr .tl{position:absolute;font-size:12px;font-weight:600;transition:color .3s}
+.idtop p{margin:0;font-size:16px;color:#ffffffd0;max-width:300px;text-wrap:balance}
+.month{padding:16px 14px 14px;border-radius:28px}
+.mh{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 10px}
+.mh b{font-size:15px}.mh span{font-size:13px;color:var(--mut)}.mh span b{color:var(--ink);font-size:13px}
+.ticks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.tick{position:relative;overflow:hidden;display:flex;gap:10px;align-items:center;padding:14px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);text-align:left;min-height:64px}
+.tick::before{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--a) 30%,transparent);transform:scaleX(0);transform-origin:left}
+.tick.holding::before{transform:scaleX(1);transition:transform .65s linear}
+.tick>*{position:relative}.tick b{display:block;font-size:14.5px}.tick small{display:block;font-size:12px;color:var(--mut);line-height:1.25}
+.cue{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px;border-radius:22px;background:#ffffff08;width:100%;font-size:14.5px;min-height:56px;text-align:left;margin-top:8px}
+.cue b{display:block;font-weight:600}.cue small{color:var(--mut);font-size:12.5px}
+.pen{display:flex;gap:6px;align-items:center;padding:8px 12px;border-radius:16px;background:#ffffff12;font-size:13px;font-weight:600}.pen .i{width:16px;height:16px}
+.lines{border:0;margin:14px 0 0;padding:0}
+.lines legend{font-size:13px;font-weight:700;color:var(--mut);padding:0 0 6px}
+.lines .line{display:flex;gap:6px;align-items:center;margin-bottom:6px}.lines .line .in{flex:1;margin:0}
+.lines .x{flex:none;width:44px;height:44px;border-radius:50%;background:#ffffff10;font-size:20px;color:var(--mut)}
+.lines .add{min-height:44px;padding:0 6px;font-size:14px;font-weight:600;color:var(--a)}
+form .snd{display:flex;align-items:center;gap:10px;font-size:15px;min-height:48px;margin-top:10px}
+form .snd input{width:20px;height:20px;accent-color:var(--a)}
