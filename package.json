@@ -12,7 +12,7 @@
     "lint": "eslint .",
     "typecheck": "tsc -b --noEmit",
     "test:e2e": "playwright test",
-    "test:perf": "playwright test --grep @perf",
+    "test:perf": "BIFROST_PERF=1 playwright test --project=perf",
     "cap:sync": "npm run build && cap sync android"
   },
   "dependencies": {
