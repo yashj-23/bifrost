@@ -166,7 +166,7 @@ test('save banner shows on failure and hides after a good write', async () => {
   expect(screen.queryByText("Your changes couldn't be saved.")).not.toBeInTheDocument()
 })
 
-test('holding + opens the settings sheet; a tap does not; there is no menu button', async () => {
+test('holding + opens the settings sheet; a tap opens Dump it instead; there is no menu button', async () => {
   render(<App db={null} />)
   expect(screen.queryByRole('button', { name: 'Menu' })).toBeNull()
   const plus = screen.getByRole('button', { name: /Quick capture/ })
@@ -175,6 +175,8 @@ test('holding + opens the settings sheet; a tap does not; there is no menu butto
   fireEvent.pointerUp(plus)
   fireEvent.click(plus)
   expect(screen.queryByRole('dialog', { name: 'Settings' })).toBeNull()
+  expect(useApp.getState().ui.sheet).toEqual({ kind: 'dump' })
+  act(() => useApp.getState().setUi({ sheet: null }))
 
   fireEvent.pointerDown(plus)
   await act(() => new Promise((r) => setTimeout(r, 700)))
@@ -183,7 +185,7 @@ test('holding + opens the settings sheet; a tap does not; there is no menu butto
   expect(screen.getByRole('dialog', { name: 'Settings' })).toBeInTheDocument()
   expect(screen.getByRole('checkbox', { name: 'Daily backup' })).toBeInTheDocument()
   // the click that ends a hold is not also a tap
-  expect(useApp.getState().ui.toasts).toHaveLength(1)
+  expect(useApp.getState().ui.sheet).toEqual({ kind: 'settings' })
 })
 
 test('settings and the restore preview have no axe violations', async () => {

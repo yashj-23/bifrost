@@ -6,6 +6,7 @@ import { createFeedback, type Feedback } from './feedback/feedback'
 import { createSound } from './feedback/sound'
 import { Stack } from './nav/Stack'
 import { getPlatform } from './platform'
+import { DumpItSheet } from './screens/home/DumpItSheet'
 import { Home } from './screens/home/Home'
 import { Newer } from './screens/recovery/Newer'
 import { Recovery } from './screens/recovery/Recovery'
@@ -102,9 +103,10 @@ export default function App({ load, db = null, now = realNow }: AppProps) {
     <FeedbackProvider value={feedback}>
       <Stack home={<Home />} render={screenFor} />
       <div inert={!home}>
-        {/* Quick capture is wired in plan 02. Holding + opens Settings. */}
-        <Fab onTap={() => toast('Quick capture comes in the next build')} onHold={() => setUi({ sheet: { kind: 'settings' } })} />
+        {/* A tap is Dump it (quick capture into the brain dump); holding + opens Settings. */}
+        <Fab onTap={() => setUi({ sheet: { kind: 'dump' } })} onHold={() => setUi({ sheet: { kind: 'settings' } })} />
       </div>
+      <DumpItSheet open={sheet?.kind === 'dump'} onClose={closeSheet} />
       <Sheet open={sheet?.kind === 'settings'} onClose={closeSheet} title="Settings" accent="#3B82F6">
         <Settings db={db} platform={platform} now={now} />
       </Sheet>

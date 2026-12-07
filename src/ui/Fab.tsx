@@ -10,6 +10,8 @@ const isHoldKey = (e: KeyboardEvent) => e.key === ' ' || e.key === 'Enter'
 export function Fab({ onTap, onHold }: { onTap: () => void; onHold: () => void }) {
   // The click that follows the release of a finished hold is not a tap.
   const held = useRef(false)
+  // A key-up only counts when its key went down here: focus returning from a sheet closed with Enter must not reopen it.
+  const keyDown = useRef(false)
   const h = useHold(() => {
     held.current = true
     onHold()
@@ -32,17 +34,22 @@ export function Fab({ onTap, onHold }: { onTap: () => void; onHold: () => void }
         if (!isHoldKey(e)) return
         e.preventDefault()
         if (e.repeat) return
+        keyDown.current = true
         held.current = false
         h.onPointerDown()
       }}
       onKeyUp={(e) => {
-        if (!isHoldKey(e)) return
+        if (!isHoldKey(e) || !keyDown.current) return
+        keyDown.current = false
         e.preventDefault()
         h.onPointerUp()
         if (held.current) held.current = false
         else onTap()
       }}
-      onBlur={h.onPointerCancel}
+      onBlur={() => {
+        keyDown.current = false
+        h.onPointerCancel()
+      }}
       onContextMenu={(e) => e.preventDefault()}
       onClick={() => {
         if (held.current) held.current = false

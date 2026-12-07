@@ -247,3 +247,15 @@ test('.moving swaps the glass folder blur for a pre-mixed tint', () => {
   expect(rule![1]).toContain('backdrop-filter:none')
   expect(rule![1]).toMatch(/background:#[0-9a-f]{6}/i)
 })
+
+test('Fab: a key-up whose key went down elsewhere is not a tap (Enter that closed a sheet)', () => {
+  const onTap = vi.fn()
+  render(<Fab onTap={onTap} onHold={() => {}} />)
+  const fab = screen.getByRole('button', { name: /Quick capture/ })
+  fab.focus()
+  fireEvent.keyUp(fab, { key: 'Enter' })
+  expect(onTap).not.toHaveBeenCalled()
+  fireEvent.keyDown(fab, { key: 'Enter' })
+  fireEvent.keyUp(fab, { key: 'Enter' })
+  expect(onTap).toHaveBeenCalledTimes(1)
+})
