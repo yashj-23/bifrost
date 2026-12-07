@@ -90,7 +90,8 @@ test('Field never splits an emoji when a paste replaces a selection over the lim
   input.setSelectionRange(2, 4)
   await user.paste('😁😂')
   expect(input.value).toBe('ab😁')
-  expect(input.value.isWellFormed()).toBe(true)
+  // No lone surrogate halves left in the value.
+  expect(input.value).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/)
 })
 
 test('Field never splits a ZWJ emoji cluster', async () => {
