@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 import { PALETTE } from '../domain/palette'
 import { useApp } from '../store/store'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { burst } from './Burst'
 import { Chip } from './Chip'
 import { Fab } from './Fab'
@@ -252,10 +252,11 @@ test('.moving swaps the glass folder blur for a pre-mixed tint', () => {
 // With the webkit one last, Chrome on Android got no blur at all. The minifier adds
 // the prefix itself, so source CSS must never write it.
 test('source CSS never writes -webkit-backdrop-filter', () => {
-  const files = import.meta.glob('../**/*.css', { query: '?raw', import: 'default', eager: true })
-  const bad = Object.entries(files).filter(([, t]) => String(t).includes('-webkit-backdrop-filter'))
-  expect(Object.keys(files).length).toBeGreaterThan(3)
-  expect(bad.map(([f]) => f)).toEqual([])
+  const src = `${process.cwd()}/src/`
+  const files = (readdirSync(src, { recursive: true }) as string[]).filter((f) => f.endsWith('.css'))
+  const bad = files.filter((f) => readFileSync(src + f, 'utf8').includes('-webkit-backdrop-filter'))
+  expect(files.length).toBeGreaterThan(3)
+  expect(bad).toEqual([])
 })
 
 test('Fab: a key-up whose key went down elsewhere is not a tap (Enter that closed a sheet)', () => {
