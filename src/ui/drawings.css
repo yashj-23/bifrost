@@ -1,9 +1,12 @@
 /* Calendars and dot grids, copied from prototype 2 (.month, .wd, .cal, .bigcal, .hcal). */
 .wd,.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .wd{font-size:11px;color:var(--mut);text-align:center;margin-bottom:4px}
-.cal i{aspect-ratio:1;display:grid;place-items:center;border-radius:50%}
+.cal i{display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:10px;padding:2px 0 1px}
+.cal i span{display:block;width:min(100%,30px)}.cal i span svg{height:auto;aspect-ratio:1}
+.cal i em{font-style:normal;font-size:9.5px;line-height:1.1;color:var(--mut);font-variant-numeric:tabular-nums}
 .cal svg{width:100%;height:100%;display:block}
 .cal i.t{box-shadow:0 0 0 1.5px var(--ink)}
+.cal .off span,.hcal.fl i.off svg{opacity:.45}.cal .off em{opacity:.6}
 .cal i.x{visibility:hidden}
 .cal.bigcal{gap:4px 4px}.cal.bigcal i,.cal.bigcal button{aspect-ratio:auto;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:12px;padding:3px 0 2px}
 .bigcal span{display:block;width:34px;height:34px}.bigcal em{font-style:normal;font-size:10.5px;color:var(--mut);font-variant-numeric:tabular-nums}

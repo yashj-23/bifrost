@@ -1,5 +1,5 @@
 // The month of flowers (prototype .month .cal and the big .bigcal): one cell per day, Monday first, today ringed.
-// Days before the start and a routine's days off are blank. Every cell is named "Thu 26 Nov · 3 · bud".
+// Empty days are grey flowers; days before the start and a routine's days off are faint ones. Every cell is named "Thu 26 Nov · 3 · bud".
 import type { DayLevel, DayLevels } from '../domain/streaks'
 import { weekday } from '../domain/dates'
 import type { DayKey } from '../domain/types'
@@ -24,7 +24,8 @@ export function dayLabel(d: DayLevel): string {
   return `${shortDate(d.day)} · ${what}`
 }
 
-const blank = (d: DayLevel) => d.beforeStart || !d.active
+/** Before the start, or a routine's day off: drawn as a faint grey flower. */
+export const faint = (d: DayLevel) => d.beforeStart || !d.active
 
 export interface FlowerCalendarProps {
   days: DayLevels
@@ -49,16 +50,22 @@ export function FlowerCalendar({ days, color, today, big = false, onDay }: Flowe
         ))}
         {days.map((d) => {
           const label = dayLabel(d)
-          const t = d.day === today ? 't' : undefined
-          const glyph = blank(d) ? null : <Glyph level={d.level} color={color} />
-          return big ? (
-            <button key={d.day} type="button" className={t} aria-label={label} onClick={() => onDay?.(label)}>
-              <span>{glyph}</span>
+          const cls = [d.day === today ? 't' : '', faint(d) ? 'off' : ''].filter(Boolean).join(' ') || undefined
+          const inner = (
+            <>
+              <span>
+                <Glyph level={faint(d) ? 0 : d.level} color={color} />
+              </span>
               <em aria-hidden="true">{dateOf(d.day)[2]}</em>
+            </>
+          )
+          return big ? (
+            <button key={d.day} type="button" className={cls} aria-label={label} onClick={() => onDay?.(label)}>
+              {inner}
             </button>
           ) : (
-            <i key={d.day} className={t} role="img" aria-label={label}>
-              {glyph}
+            <i key={d.day} className={cls} role="img" aria-label={label}>
+              {inner}
             </i>
           )
         })}

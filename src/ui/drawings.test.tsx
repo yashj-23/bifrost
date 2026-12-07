@@ -40,19 +40,42 @@ test('calendar renders 31 cells with labels; today has the ring', () => {
   expect(cal.querySelectorAll('i.x')).toHaveLength(6)
 })
 
-test('beforeStart cells are blank', () => {
+test('days before the start show a faint grey flower, never a blank', () => {
   render(<FlowerCalendar days={days(Array(31).fill(0), 30)} color="#f0f" today={TODAY} />)
   const cells = within(screen.getByRole('group', { name: 'Last 31 days' })).getAllByRole('img')
-  expect(cells[0]!.querySelector('use')).toBeNull()
+  expect(cells[0]!.querySelector('use')).toHaveAttribute('href', '#g0')
+  expect(cells[0]).toHaveClass('off')
   expect(cells[0]).toHaveAccessibleName('Sun 8 Nov · not started')
-  expect(cells.at(-1)!.querySelector('use')).not.toBeNull()
+  expect(cells.at(-1)!.querySelector('use')).toHaveAttribute('href', '#g0')
+  expect(cells.at(-1)).not.toHaveClass('off')
 })
 
-test('a day off is blank and says so', () => {
+test('a day off shows a faint grey flower and says so', () => {
   const d = days([0, 4])
   d[0] = { ...d[0]!, active: false }
   render(<FlowerCalendar days={d} color="#f0f" today={TODAY} />)
-  expect(screen.getByRole('img', { name: 'Mon 7 Dec · day off' }).querySelector('use')).toBeNull()
+  const off = screen.getByRole('img', { name: 'Mon 7 Dec · day off' })
+  expect(off.querySelector('use')).toHaveAttribute('href', '#g0')
+  expect(off).toHaveClass('off')
+})
+
+test('the small calendar shows the date under every day', () => {
+  render(<FlowerCalendar days={days([1, 3])} color="#f0f" today={TODAY} />)
+  expect(screen.getByRole('img', { name: 'Mon 7 Dec · 1 · sprout' })).toHaveTextContent('7')
+  expect(screen.getByRole('img', { name: 'Tue 8 Dec · 3 · bud' })).toHaveTextContent('8')
+})
+
+test('the slipped glyph is a grey flower, not an empty ring', () => {
+  const { container } = render(<GlyphDefs />)
+  expect(container.querySelector('#g0 ellipse')).not.toBeNull()
+})
+
+test('flower grid: empty and before-start days get grey flowers too', () => {
+  const { container } = render(<DotGrid days={days([0, 0, 3], 1)} color="#f0f" flowers />)
+  const cells = [...container.querySelectorAll('i')]
+  expect(cells.map((c) => c.querySelector('use')?.getAttribute('href'))).toEqual(['#g0', '#g0', '#g3'])
+  expect(cells[0]).toHaveClass('off')
+  expect(cells[1]).not.toHaveClass('off')
 })
 
 test('big calendar: date numbers, and a tap reports the day', async () => {
