@@ -45,6 +45,43 @@ test('Field queues one cut toast while typing past the limit', async () => {
   expect(texts.filter((t) => t === 'Cut to 100 characters')).toHaveLength(1)
 })
 
+test('Field cut keeps the text after the caret', async () => {
+  const user = userEvent.setup()
+  render(<Harness initial={'a'.repeat(90)} />)
+  const input = screen.getByRole('textbox', { name: 'New card' }) as HTMLInputElement
+  await user.click(input)
+  input.setSelectionRange(10, 10)
+  await user.paste('b'.repeat(20))
+  expect(input.value).toBe('a'.repeat(10) + 'b'.repeat(10) + 'a'.repeat(80))
+  expect(input.value.endsWith('a'.repeat(80))).toBe(true)
+  expect(input.value.split('').filter((c) => c === 'b')).toHaveLength(10)
+  expect(input.selectionStart).toBe(20)
+  expect(screen.getByText('Cut to 100 characters')).toBeInTheDocument()
+})
+
+test('Field typing in the middle at the limit keeps the existing text', async () => {
+  const user = userEvent.setup()
+  const initial = 'x'.repeat(50) + 'y'.repeat(50)
+  render(<Harness initial={initial} />)
+  const input = screen.getByRole('textbox', { name: 'New card' }) as HTMLInputElement
+  await user.click(input)
+  input.setSelectionRange(50, 50)
+  await user.keyboard('zzz')
+  expect(input.value).toBe(initial)
+  expect(input.selectionStart).toBe(50)
+})
+
+test('Field cut replaces a selection with as much of the paste as fits', async () => {
+  const user = userEvent.setup()
+  render(<Harness initial={'a'.repeat(95) + 'c'.repeat(5)} />)
+  const input = screen.getByRole('textbox', { name: 'New card' }) as HTMLInputElement
+  await user.click(input)
+  input.setSelectionRange(90, 95)
+  await user.paste('b'.repeat(20))
+  expect(input.value).toBe('a'.repeat(90) + 'b'.repeat(5) + 'c'.repeat(5))
+  expect(input.selectionStart).toBe(95)
+})
+
 test('Field submits on Enter', async () => {
   const user = userEvent.setup()
   const onSubmit = vi.fn()

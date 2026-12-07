@@ -20,18 +20,50 @@ export interface FieldProps {
   submitLabel?: string
 }
 
+/**
+ * Over the limit, cut only what was just inserted: the text before and after it is the user's own and stays whole.
+ * prev = before + replaced + after, next = before + inserted + after, with the caret at the end of `inserted`.
+ */
+function cutInserted(prev: string, next: string, caretEnd: number | null, max: number) {
+  if (graphemeCount(next) <= max) return { text: next, cut: false, caret: caretEnd ?? next.length }
+  const end = caretEnd ?? next.length
+  const after = next.slice(end)
+  if (!prev.endsWith(after)) {
+    // Not a plain insert at the caret (unexpected): fall back to cutting the end.
+    const { text } = clampText(next, max)
+    return { text, cut: true, caret: text.length }
+  }
+  let start = 0
+  const startLimit = Math.min(end, prev.length - after.length)
+  while (start < startLimit && prev[start] === next[start]) start++
+  const before = next.slice(0, start)
+  const room = Math.max(0, max - graphemeCount(before + after))
+  const inserted = clampText(next.slice(start, end), room).text
+  const text = before + inserted + after
+  if (graphemeCount(text) > max) {
+    // The existing text was already over the limit (it is never cut on load): keep it as it was.
+    return { text: prev, cut: true, caret: Math.min(start, prev.length) }
+  }
+  return { text, cut: true, caret: start + inserted.length }
+}
+
 export function Field({ value, onChange, max, placeholder, ariaLabel, onSubmit, submitLabel = 'Add' }: FieldProps) {
   const counterId = useId()
   const count = graphemeCount(value)
   const showCounter = count > max - COUNTER_FROM
 
   function change(e: ChangeEvent<HTMLInputElement>) {
-    const { text, cut } = clampText(e.target.value, max)
+    const input = e.target
+    const { text, cut, caret } = cutInserted(value, input.value, input.selectionEnd, max)
     if (cut) {
+      // Write the cut text and caret straight to the input: React then finds the DOM already matching and leaves
+      // the caret where the insert ended, even when the cut leaves the value unchanged (no re-render).
+      input.value = text
+      input.setSelectionRange(caret, caret)
       // One cut toast at a time: a toast per extra keystroke would pile up and hold back later toasts (Undo).
       const { toast, ui } = useApp.getState()
-      const text = `Cut to ${max} characters`
-      if (!ui.toasts.some((t) => t.text === text)) toast(text)
+      const msg = `Cut to ${max} characters`
+      if (!ui.toasts.some((t) => t.text === msg)) toast(msg)
     }
     onChange(text)
   }
