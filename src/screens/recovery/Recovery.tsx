@@ -12,6 +12,11 @@ import './Recovery.css'
 
 export interface RecoveryProps {
   snapshots: SnapshotMeta[]
+  /**
+   * false when boot failed before the stored document was pinned: Use this copy and Start fresh would overwrite
+   * the only copy, so they stay off (Export raw data still works). Default true.
+   */
+  pinned?: boolean
   /** null when the database itself could not be opened. */
   db: Db | null
   platform: Platform
@@ -36,7 +41,8 @@ export function when(iso: string): string {
   return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}, ${two(d.getHours())}:${two(d.getMinutes())}`
 }
 
-export function Recovery({ snapshots, db, platform, now, onUse }: RecoveryProps) {
+export function Recovery({ snapshots, pinned = true, db, platform, now, onUse }: RecoveryProps) {
+  const canAdopt = db !== null && pinned
   const [asking, setAsking] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -53,8 +59,8 @@ export function Recovery({ snapshots, db, platform, now, onUse }: RecoveryProps)
     setBusy(false)
   }
 
-  const use = (id: string) => (db ? adopt(() => restoreSnapshot(db, id), "This copy couldn't be read either. Try another one.") : undefined)
-  const fresh = () => adopt(() => createSeed(now()), "The app couldn't start fresh. Try again.")
+  const use = (id: string) => (db && canAdopt ? adopt(() => restoreSnapshot(db, id), "This copy couldn't be read either. Try another one.") : undefined)
+  const fresh = () => canAdopt && adopt(() => createSeed(now()), "The app couldn't start fresh. Try again.")
 
   async function exportRaw() {
     if (!db) return
@@ -94,7 +100,7 @@ export function Recovery({ snapshots, db, platform, now, onUse }: RecoveryProps)
                   </span>
                 </span>
               ) : (
-                <button type="button" className="ghost" onClick={() => setAsking(s.id)} disabled={!db}>
+                <button type="button" className="ghost" onClick={() => setAsking(s.id)} disabled={!canAdopt}>
                   Use this copy
                 </button>
               )}
@@ -104,6 +110,7 @@ export function Recovery({ snapshots, db, platform, now, onUse }: RecoveryProps)
       ) : (
         <p className="intro">There are no saved copies.</p>
       )}
+      {!canAdopt && <p className="intro">Close and reopen the app to try again.</p>}
       {error && (
         <p className="err" role="alert">
           {error}
@@ -128,7 +135,7 @@ export function Recovery({ snapshots, db, platform, now, onUse }: RecoveryProps)
             </span>
           </span>
         ) : (
-          <button type="button" className="ghost" onClick={() => setAsking('fresh')} disabled={!db}>
+          <button type="button" className="ghost" onClick={() => setAsking('fresh')} disabled={!canAdopt}>
             Start fresh
           </button>
         )}

@@ -81,7 +81,7 @@ export default function App({ load, db = null, now = realNow }: AppProps) {
   }
 
   if (load?.kind === 'unreadable' && !recovered) {
-    return <Recovery snapshots={load.snapshots} db={db} platform={platform} now={now} onUse={useCopy} />
+    return <Recovery snapshots={load.snapshots} pinned={load.pinned !== false} db={db} platform={platform} now={now} onUse={useCopy} />
   }
   if (load?.kind === 'newer') return <Newer version={load.version} db={db} platform={platform} now={now} />
 

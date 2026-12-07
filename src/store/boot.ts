@@ -8,7 +8,7 @@ import { openDb, writeDoc, type Db } from './db'
 import { startLifecycle } from './lifecycle'
 import { load, type LoadResult } from './load'
 import { createSaver } from './saver'
-import { dailySnapshotIfNeeded } from './snapshots'
+import { dailySnapshotIfNeeded, listSnapshots } from './snapshots'
 import { handleSaveError, setSaver, useApp } from './store'
 
 export const BACKUP_FAILED_TOAST = "Daily backup couldn't be saved"
@@ -55,6 +55,26 @@ export async function boot(p: Platform, now: () => Date, db?: Db): Promise<LoadR
   if (result.kind !== 'ok') return result
   await start(p, db, result.state, now, at)
   return result
+}
+
+/**
+ * main.tsx's start: opens the db and boots. A throw counts as 'unreadable' so placeholder data is never shown
+ * as the user's, and as not pinned: the stored document may be fine (a transient error) or its raw copy was
+ * never saved, so Recovery must not overwrite it. The saved copies are still listed when they can be read.
+ */
+export async function bootOrRecover(
+  p: Platform,
+  now: () => Date,
+  open: () => Promise<Db> = openDb,
+): Promise<{ load: LoadResult; db: Db | null }> {
+  let db: Db | null = null
+  try {
+    db = await open()
+    return { load: await boot(p, now, db), db }
+  } catch {
+    const snapshots = db ? await listSnapshots(db).catch(() => []) : []
+    return { load: { kind: 'unreadable', snapshots, pinned: false }, db }
+  }
 }
 
 /**

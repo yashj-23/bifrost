@@ -4,9 +4,7 @@ import App from './App.tsx'
 import { runBack } from './nav/back'
 import { getPlatform } from './platform'
 import { Skeleton } from './skeleton/Skeleton'
-import { boot } from './store/boot'
-import { openDb, type Db } from './store/db'
-import type { LoadResult } from './store/load'
+import { bootOrRecover } from './store/boot'
 import './styles/tokens.css'
 import './styles/base.css'
 
@@ -14,15 +12,7 @@ const root = createRoot(document.getElementById('root')!)
 
 async function start(): Promise<void> {
   const p = getPlatform()
-  let load: LoadResult
-  let db: Db | null = null
-  try {
-    db = await openDb()
-    load = await boot(p, () => new Date(), db)
-  } catch {
-    // The database could not even be opened: nothing is shown as if it were the user's data.
-    load = { kind: 'unreadable', snapshots: [] }
-  }
+  const { load, db } = await bootOrRecover(p, () => new Date())
   p.lifecycle.onBack(() => runBack(() => p.lifecycle.minimize()))
   root.render(
     <StrictMode>

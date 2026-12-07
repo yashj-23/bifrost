@@ -7,7 +7,7 @@ import { dayKey } from '../../domain/dates'
 import { createSeed } from '../../domain/seed'
 import { createFakePlatform, setPlatformForTests } from '../../platform'
 import type { FakePlatform } from '../../platform/fake'
-import { shutdown } from '../../store/boot'
+import { bootOrRecover, shutdown } from '../../store/boot'
 import { openDb, type Db } from '../../store/db'
 import { listSnapshots, takeSnapshot } from '../../store/snapshots'
 import { setSaver, useApp } from '../../store/store'
@@ -140,6 +140,36 @@ test('using a copy from the app opens Home and saves it', async () => {
   expect(await screen.findByRole('heading', { name: 'Bifrost' })).toBeInTheDocument()
   expect(useApp.getState().data.areas).toHaveLength(2)
   await waitFor(async () => expect((await db.get('doc', 'state')) as { areas: unknown[] }).toMatchObject({ areas: { length: 2 } }))
+})
+
+test('a boot that fails after the db opened never offers to overwrite the unpinned document', async () => {
+  const user = userEvent.setup()
+  const db = await openDb()
+  const stored = createSeed(NOW)
+  await db.put('doc', stored, 'state')
+  await takeSnapshot(db, 'daily', createSeed(NOW), [])
+  // A transient read error: the stored document is fine but was never read, so it was never pinned.
+  const realGet = db.get.bind(db)
+  const get = vi.spyOn(db, 'get').mockImplementationOnce(() => Promise.reject(new Error('io')))
+  const { load, db: opened } = await bootOrRecover(p, () => NOW, async () => db)
+  get.mockImplementation(realGet as never)
+  expect(opened).toBe(db)
+  expect(load).toMatchObject({ kind: 'unreadable', pinned: false })
+  expect(load.kind === 'unreadable' && load.snapshots).toHaveLength(1)
+
+  render(<App db={opened} load={load} now={() => NOW} />)
+  expect(screen.getByRole('button', { name: 'Start fresh' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Use this copy' })).toBeDisabled()
+  expect(screen.getByRole('button', { name: 'Export raw data' })).toBeEnabled()
+  await user.click(screen.getByRole('button', { name: 'Start fresh' }))
+  expect(screen.queryByRole('button', { name: 'Yes, start fresh' })).not.toBeInTheDocument()
+  expect(await db.get('doc', 'state')).toEqual(stored)
+})
+
+test('a db that cannot be opened boots to recovery with no db', async () => {
+  const { load, db } = await bootOrRecover(p, () => NOW, () => Promise.reject(new Error('no idb')))
+  expect(db).toBeNull()
+  expect(load).toMatchObject({ kind: 'unreadable', snapshots: [], pinned: false })
 })
 
 test('newer screen never writes', async () => {

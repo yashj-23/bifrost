@@ -11,7 +11,12 @@ import { listSnapshots, takeSnapshot, type SnapshotMeta } from './snapshots'
 export type LoadResult =
   | { kind: 'ok'; state: AppState; fixes: string[] }
   | { kind: 'newer'; version: number }
-  | { kind: 'unreadable'; snapshots: SnapshotMeta[] }
+  | {
+      kind: 'unreadable'
+      snapshots: SnapshotMeta[]
+      /** false when boot failed before the stored document was pinned: adopting a copy would overwrite it. */
+      pinned?: false
+    }
 
 export interface LoadOptions {
   /** Tests inject a fake migration chain here. */
