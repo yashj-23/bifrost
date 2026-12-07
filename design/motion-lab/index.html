@@ -135,18 +135,27 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .rm{margin-top:3px;font-size:14.5px;line-height:1.35;font-weight:500;max-width:260px;text-wrap:balance;color:#d9dae0}
 .ovd{display:flex!important;gap:6px;margin-top:11px}
 .ovd i{width:5px;height:5px;border-radius:50%;background:var(--c);opacity:.85;box-shadow:0 0 6px color-mix(in srgb,var(--c) 70%,transparent)}
-/* B1 blended ground: the ground carries a faint aurora and every card's light spills onto it, so the cards and the background read as one surface. */
-.b1 #home{background:
- radial-gradient(90% 28% at 50% 0%,#7C5CFF1a,transparent 70%),
- radial-gradient(70% 30% at 0% 38%,#3B82F610,transparent 70%),
- radial-gradient(70% 30% at 100% 62%,#F59E0B0c,transparent 70%),
- radial-gradient(90% 30% at 50% 100%,#14B8A612,transparent 70%),var(--bg);background-attachment:local}
-.b1.g2 .pgc.glow{background:
+
+/* v3 ground. Each card sits in .cw, whose ::before is a blurred light: rasterised once, never animated. */
+.cw{position:relative;isolation:isolate}
+.cw::before{content:"";position:absolute;z-index:-1;pointer-events:none;opacity:0}
+.b1 .cw::before,.b2 .cw::before{opacity:1}
+/* B1 pool: the card's light pools on the ground under its lower edge, like a lamp on a table. */
+.b1 .cw::before{left:6%;right:6%;bottom:-26px;height:62%;border-radius:50%;background:linear-gradient(90deg,var(--a),var(--b));filter:blur(30px);opacity:.6}
+/* B2 halo: a soft blurred aura all round the card, strongest at the bottom. */
+.b2 .cw::before{inset:-16px -6px -24px;border-radius:40px;background:radial-gradient(80% 70% at 50% 100%,var(--a),color-mix(in srgb,var(--b) 60%,transparent) 55%,transparent 80%),radial-gradient(60% 50% at 50% 0%,color-mix(in srgb,var(--a) 35%,transparent),transparent 80%);filter:blur(24px);opacity:.62}
+/* Both: a faint aurora on the ground, top and bottom, so the space between cards is never flat black. */
+.b1 #home,.b2 #home{background:
+ radial-gradient(100% 26% at 50% 0%,#7C5CFF1f,transparent 72%),
+ radial-gradient(80% 22% at 15% 45%,#3B82F60f,transparent 70%),
+ radial-gradient(80% 22% at 85% 70%,#F59E0B0b,transparent 70%),
+ radial-gradient(100% 26% at 50% 100%,#14B8A614,transparent 72%),var(--bg);background-attachment:local}
+.b1.g2 .pgc.glow,.b2.g2 .pgc.glow{background:
  radial-gradient(90% 55% at 50% 105%,color-mix(in srgb,var(--a) 26%,transparent),transparent 75%) padding-box,
  linear-gradient(180deg,color-mix(in srgb,var(--a) 7%,#111116),#0e0e13) padding-box,
  linear-gradient(0deg,var(--a),color-mix(in srgb,var(--b) 45%,transparent) 30%,#ffffff12 62%,#ffffff1c) border-box;
- box-shadow:0 16px 44px -24px var(--a),0 40px 110px -40px color-mix(in srgb,var(--a) 55%,transparent)}
-.b1 .stack{gap:14px}
+ box-shadow:0 16px 44px -26px var(--a)}
+.b1 .stack,.b2 .stack{gap:16px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -199,20 +208,20 @@ const arcs = (c, on) => `<svg viewBox="0 0 100 100" aria-hidden="true">${[0,1,2,
 const CARDS = [
   { s: 'Overview', a: '#CBD5E1', b: '#8B9CFF', cls: 'ovc', body: `<span class="ovt">Overview</span><span class="ovd" aria-hidden="true">${IDS.map((c) => `<i style="--c:${c}"></i>`).join('')}</span>` },
   { s: 'Identity', a: '#7C5CFF', b: '#E05CFF', body: `<span class="ct">Identity</span><span class="idrow">${IDS.map((c, i) => `<span class="ring">${arcs(c, i === 0 ? 1 : 0)}<span class="ph" style="--a:${c}"></span></span>`).join('')}</span><span class="dayb">Day <b class="num">0</b></span>` },
-  { s: 'To-do', a: '#3B82F6', b: '#22D3EE', h: 214, body: `<span class="ct">To-do</span><span class="cm">Today</span><span class="lab" style="margin-top:14px">Study · next</span><b class="nx">Make 5 flash cards</b><span class="areas">${AREAS.map((a) => `<span><b>${a}</b>0/3<i></i></span>`).join('')}</span>` },
+  { s: 'To-do', a: '#3B82F6', b: '#22D3EE', h: 214, body: `<span class="ct">To-do</span><span class="lab" style="margin-top:14px">Study · next</span><b class="nx">Make 5 flash cards</b><span class="areas">${AREAS.map((a) => `<span><b>${a}</b>0/3<i></i></span>`).join('')}</span>` },
   { s: 'Streaks', a: '#F59E0B', b: '#F43F5E', h: 176, body: `<span class="ct">Streaks</span><span class="mgr">${AREAS.map(() => `<span class="mg">${'<i></i>'.repeat(28)}</span>`).join('')}</span><span class="cm" style="margin-top:12px">0 of last 35 days</span>` },
-  { s: 'Playbook', a: '#14B8A6', b: '#84CC16', h: 150, body: `<span class="ct">Playbook</span><span class="cm">1 reminder today</span><span class="rl">Today's reminder</span><b class="rm">Small steps count. Do the next one.</b>` },
+  { s: 'Playbook', a: '#14B8A6', b: '#84CC16', h: 150, body: `<span class="ct">Playbook</span><span class="rl">Today's reminder</span><b class="rm">Small steps count. Do the next one.</b>` },
 ]
-$('#stack').innerHTML = CARDS.map((c, i) => `<button class="pgc glow ${c.cls || ''}" data-i="${i}" aria-label="${c.s}" style="--a:${c.a};--b:${c.b}${c.h ? `;min-height:${c.h}px` : ''}">${c.body}</button>`).join('')
+$('#stack').innerHTML = CARDS.map((c, i) => `<div class="cw" style="--a:${c.a};--b:${c.b}"><button class="pgc glow ${c.cls || ''}" data-i="${i}" aria-label="${c.s}" style="--a:${c.a};--b:${c.b}${c.h ? `;min-height:${c.h}px` : ''}">${c.body}</button></div>`).join('')
 
 /* ---------- lab options ---------- */
 const GROUPS = [
-  { k: 'b', label: 'Background', opts: ['b1', 'b0'] },
+  { k: 'b', label: 'Background', opts: ['b1', 'b2', 'b0'] },
   { k: 'slow', label: 'Speed', opts: ['1x', '3x slow'] },
 ]
 const pick = { b: 'b1', slow: '1x' }
 function drawBar() {
-  $('#labbar').innerHTML = GROUPS.map((g) => `<div class="grp" role="group" aria-label="${g.label}"><span>${g.label}</span>${g.opts.map((o) => `<button data-k="${g.k}" data-v="${o}" aria-pressed="${pick[g.k] === o}">${o === 'b1' ? 'B1 blended★' : o === 'b0' ? 'B0 plain' : o.toUpperCase()}</button>`).join('')}</div>`).join('')
+  $('#labbar').innerHTML = GROUPS.map((g) => `<div class="grp" role="group" aria-label="${g.label}"><span>${g.label}</span>${g.opts.map((o) => `<button data-k="${g.k}" data-v="${o}" aria-pressed="${pick[g.k] === o}">${o === 'b1' ? 'B1 pool★' : o === 'b2' ? 'B2 halo' : o === 'b0' ? 'B0 plain' : o.toUpperCase()}</button>`).join('')}</div>`).join('')
 }
 $('#labbar').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return
