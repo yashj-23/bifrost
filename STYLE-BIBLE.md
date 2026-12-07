@@ -21,3 +21,7 @@ Lab: design/motion-lab/index.html → https://claude.ai/artifact/NkoZ3rcdNCwKB5u
 - Card glow: G1★ aurora wash (two hues, soft stops) · G2 rim light · G3 light orb
 - Overview: O1★ big centred title · O2 centred title + identity dots
 - Decided (not a choice): no Sound/Vibration settings (sound full, vibration on); no top-right menu; hold + (650 ms ring) opens Settings: Daily backup, Back up now, Restore.
+
+### Yash's picks (2026-12-07): M2 light bloom · T1 aurora title · G2 rim light · O1 big Overview + O2's 4 dots, small (5 px), below it
+- Every card's text centred: titles centred; Identity gets a centred title, "Day N" centred under the rings; To-do title + "Today" under it; Streaks title on top, "N of last 35 days" centred under the grids; Playbook title + "N reminders today", "Today's reminder" small, reminder text 14.5 px centred.
+- G2 + blended ground (lab B1): faint aurora on the Home ground, each card's light spills onto it, card fill tinted 7 % with its colour, so cards and background read as one surface. Waiting on Yash's OK in lab v2.
