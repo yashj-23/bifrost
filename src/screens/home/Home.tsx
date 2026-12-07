@@ -2,9 +2,10 @@
 // the + button (rendered by App beside the stack, so it does not scroll with Home). The cards only preview; tapping one zooms into its section. Streak numbers stay 0 until plan 03
 // wires the streak maths (no fake history, TECH-DESIGN §3.2).
 import { useLayoutEffect, useRef } from 'react'
-import type { AppState, Area, DayKey, Identity, Step, Ticks } from '../../domain/types'
+import type { AppState, DayKey, Identity, Ticks } from '../../domain/types'
 import { prepare, push } from '../../nav/Stack'
 import { navKey, type L2 } from '../../nav/routes'
+import { useHomeTodo } from '../../store/selectors'
 import { useApp } from '../../store/store'
 import { cssVars } from '../../ui/cssVars'
 import { PageCard } from '../../ui/PageCard'
@@ -20,41 +21,6 @@ const NO_TICKS: Ticks = [false, false, false, false]
 export function dateLine(day: DayKey): string {
   const [y, m, d] = day.split('-').map(Number) as [number, number, number]
   return `${WEEKDAYS[new Date(y, m - 1, d).getDay()]}, ${d} ${MONTHS[m - 1]}`
-}
-
-const isActive = (s: Step, today: DayKey) => !s.activeFrom || s.activeFrom <= today
-
-/** Areas in priority order (unranked last), archived ones left out (TECH-DESIGN §8.1). */
-function sortedAreas(data: AppState): Area[] {
-  const rank = (id: string) => {
-    const i = data.priorities.findIndex((p) => p.areaId === id)
-    return i < 0 ? Infinity : i
-  }
-  return data.areas.filter((a) => !a.archived).sort((a, b) => rank(a.id) - rank(b.id))
-}
-
-/** NEXT = the open, active step with the lowest order; the prototype's nextOf() wording otherwise. */
-function nextLine(area: Area, steps: Step[], today: DayKey): string {
-  const mine = steps.filter((s) => s.areaId === area.id)
-  const open = mine.filter((s) => s.doneOn === null && isActive(s, today)).sort((a, b) => a.order - b.order)
-  if (open[0]) return open[0].text
-  const shown = mine.some((s) => s.doneOn === today || s.doneOn === null)
-  return shown ? 'All done for today' : 'Write your first step below'
-}
-
-/** Today's progress for an area box: steps done today out of today's list (open active steps up to 3 + done today). */
-function progress(area: Area, steps: Step[], today: DayKey): { done: number; total: number } {
-  const mine = steps.filter((s) => s.areaId === area.id)
-  const done = mine.filter((s) => s.doneOn === today).length
-  const open = mine.filter((s) => s.doneOn === null && isActive(s, today)).length
-  return { done, total: done + Math.min(3, open) }
-}
-
-/** The To-do card's area: the first one picked in today's ritual, else priority #1, else the first area. */
-function focusArea(data: AppState, areas: Area[], today: DayKey): Area | undefined {
-  const byId = (id: string | undefined) => areas.find((a) => a.id === id)
-  const picked = data.ritual.day === today ? byId(data.ritual.areaIds[0]) : undefined
-  return picked ?? byId(data.priorities[0]?.areaId) ?? areas[0]
 }
 
 function homeIdentities(data: AppState): Identity[] {
@@ -120,8 +86,8 @@ export function Home() {
     return () => anims.forEach((a) => a.cancel())
   }, [])
 
-  const areas = sortedAreas(data)
-  const focus = focusArea(data, areas, today)
+  const todo = useHomeTodo()
+  const areas = todo.boxes.map((b) => b.area)
   const ids = homeIdentities(data)
   const firstCard = playbookCards(data)[0]
 
@@ -158,25 +124,22 @@ export function Home() {
         </PageCard>
         <PageCard {...opens({ s: 'todo' })} glow="#3B82F6" glow2="#22D3EE" title="To-do" style={{ minHeight: 200 }}>
           <span className="ct">To-do</span>
-          {focus && (
+          {todo.area && (
             <span className="lab" style={{ marginTop: 12 }}>
-              {focus.name} · next
+              {todo.area.name} · next
             </span>
           )}
-          <b className="nx" style={focus ? undefined : { marginTop: 12 }}>
-            {focus ? nextLine(focus, data.steps, today) : 'Write your first step'}
+          <b className="nx" style={todo.area ? undefined : { marginTop: 12 }}>
+            {todo.line}
           </b>
           <span className="areas">
-            {areas.slice(0, 4).map((a) => {
-              const { done, total } = progress(a, data.steps, today)
-              return (
-                <span key={a.id} style={cssVars({ '--c': a.color, '--p': `${total ? Math.round((done / total) * 100) : 0}%` })}>
-                  <b>{a.name}</b>
-                  {done}/{total}
-                  <i />
-                </span>
-              )
-            })}
+            {todo.boxes.map(({ area: a, done, total }) => (
+              <span key={a.id} style={cssVars({ '--c': a.color, '--p': `${total ? Math.round((done / total) * 100) : 0}%` })}>
+                <b>{a.name}</b>
+                {done}/{total}
+                <i />
+              </span>
+            ))}
           </span>
         </PageCard>
         <PageCard {...opens({ s: 'streaks' })} glow="#F59E0B" glow2="#F43F5E" title="Streaks" style={{ minHeight: 176 }}>

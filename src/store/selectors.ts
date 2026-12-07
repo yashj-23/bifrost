@@ -22,6 +22,8 @@ export interface AreaView {
 export interface HomeTodo {
   area: Area | null
   next: Step | null
+  /** What the card shows big: NEXT, or what to do when there is none. */
+  line: string
   boxes: { area: Area; done: number; total: number }[]
 }
 
@@ -95,9 +97,11 @@ export const selectHomeTodo = memo(
   (s: AppState, today: DayKey) => [s.steps, ...areaDeps(s, today)],
   (s: AppState, today: DayKey): HomeTodo => {
     const area = homeTodoArea(s, today)
+    const next = area ? nextStep(s, area.id, today) : null
     return {
       area,
-      next: area ? nextStep(s, area.id, today) : null,
+      next,
+      line: area ? nextLine(next, progress(s, area.id, today).total) : 'Write your first step',
       boxes: orderedAreas(s, today).slice(0, 4).map((a) => ({ area: a, ...progress(s, a.id, today) })),
     }
   },
