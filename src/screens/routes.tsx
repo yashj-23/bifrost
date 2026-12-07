@@ -1,0 +1,11 @@
+// What each route of the zoom stack shows. Sections that have not landed yet show the Placeholder.
+import { isL2, type Route } from '../nav/routes'
+import { Placeholder } from './sections/Placeholder'
+import { AreaPage } from './todo/AreaPage'
+import { TodoSection } from './todo/TodoSection'
+
+export function screenFor(route: Route) {
+  if (isL2(route)) return route.s === 'todo' ? <TodoSection /> : <Placeholder route={route} />
+  if (route.p === 'area') return <AreaPage id={route.id} />
+  return <Placeholder route={route} />
+}

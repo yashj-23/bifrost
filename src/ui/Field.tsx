@@ -1,6 +1,6 @@
 // The prototype's .field input row. Limits count characters as the user sees them (TECH-DESIGN §3.4):
 // a counter shows in the last 20, and typed or pasted text over the limit is cut, with a toast.
-import { useId, type ChangeEvent, type FormEvent } from 'react'
+import { useId, type ChangeEvent, type FormEvent, type Ref } from 'react'
 import { clampText, graphemeCount, graphemeStartAtOrBefore } from '../domain/limits'
 import { useApp } from '../store/store'
 import { Icon } from './Icon'
@@ -18,6 +18,9 @@ export interface FieldProps {
   onSubmit?: () => void
   /** The submit button's name (prototype: "Add card", "Add note", "Save"…). */
   submitLabel?: string
+  /** The submit button's icon (default plus; the leave-a-note field uses arrow). */
+  submitIcon?: 'plus' | 'arrow'
+  inputRef?: Ref<HTMLInputElement>
 }
 
 /**
@@ -49,7 +52,7 @@ function cutInserted(prev: string, next: string, caretEnd: number | null, max: n
   return { text, cut: true, caret: start + inserted.length }
 }
 
-export function Field({ value, onChange, max, placeholder, ariaLabel, onSubmit, submitLabel = 'Add' }: FieldProps) {
+export function Field({ value, onChange, max, placeholder, ariaLabel, onSubmit, submitLabel = 'Add', submitIcon = 'plus', inputRef }: FieldProps) {
   const counterId = useId()
   const count = graphemeCount(value)
   const showCounter = count > max - COUNTER_FROM
@@ -84,6 +87,7 @@ export function Field({ value, onChange, max, placeholder, ariaLabel, onSubmit, 
         aria-label={ariaLabel}
         aria-describedby={showCounter ? counterId : undefined}
         enterKeyHint={onSubmit ? 'done' : undefined}
+        ref={inputRef}
       />
       {showCounter && (
         <span className="cnt" id={counterId}>
@@ -92,7 +96,7 @@ export function Field({ value, onChange, max, placeholder, ariaLabel, onSubmit, 
       )}
       {onSubmit && (
         <button type="submit" aria-label={submitLabel}>
-          <Icon name="plus" />
+          <Icon name={submitIcon} />
         </button>
       )}
     </form>

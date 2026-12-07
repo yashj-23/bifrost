@@ -30,6 +30,11 @@ const IC = {
 export type IconName = keyof typeof IC
 export const ICON_NAMES = Object.keys(IC) as IconName[]
 
+/** A saved icon name, or the star when it is not one this build knows. */
+export function iconOf(name: string): IconName {
+  return (ICON_NAMES as string[]).includes(name) ? (name as IconName) : 'star'
+}
+
 export function Icon({ name }: { name: IconName }) {
   return (
     <svg className="i" viewBox="0 0 24 24" aria-hidden="true">

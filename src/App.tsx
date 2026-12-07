@@ -9,7 +9,7 @@ import { getPlatform } from './platform'
 import { Home } from './screens/home/Home'
 import { Newer } from './screens/recovery/Newer'
 import { Recovery } from './screens/recovery/Recovery'
-import { Placeholder } from './screens/sections/Placeholder'
+import { screenFor } from './screens/routes'
 import { Settings } from './screens/settings/Settings'
 import type { AppState } from './domain/types'
 import { adopt } from './store/boot'
@@ -100,7 +100,7 @@ export default function App({ load, db = null, now = realNow }: AppProps) {
 
   return (
     <FeedbackProvider value={feedback}>
-      <Stack home={<Home />} render={(route) => <Placeholder route={route} />} />
+      <Stack home={<Home />} render={screenFor} />
       <div inert={!home}>
         {/* Quick capture is wired in plan 02. Holding + opens Settings. */}
         <Fab onTap={() => toast('Quick capture comes in the next build')} onHold={() => setUi({ sheet: { kind: 'settings' } })} />

@@ -19,11 +19,15 @@ export interface GlassFolderProps {
   onOpen: (from: HTMLElement) => void
   /** Identity photos shown as round papers instead of the three sheets. */
   pics?: FolderPic[]
+  /** data-nav: the navKey of the route it opens, so pop() can zoom back into it after a re-render. */
+  nav?: string
+  /** On pointerdown: pre-render the page it opens. */
+  onPrepare?: () => void
 }
 
-export function GlassFolder({ color, icon, count, name, line, onOpen, pics }: GlassFolderProps) {
+export function GlassFolder({ color, icon, count, name, line, onOpen, pics, nav, onPrepare }: GlassFolderProps) {
   return (
-    <button type="button" className="fd" style={cssVars({ '--a': color })} onClick={(e) => onOpen(e.currentTarget)}>
+    <button type="button" className="fd" style={cssVars({ '--a': color })} data-nav={nav} onPointerDown={onPrepare} onClick={(e) => onOpen(e.currentTarget)}>
       <span className="body">
         <span className="pp a" />
         {!pics && <span className="pp c" />}

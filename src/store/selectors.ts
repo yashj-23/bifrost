@@ -1,7 +1,7 @@
 // Memoised views of the document for the To-do screens (plan 02 Task 5). Each select* returns the same object while
 // the slices it reads are unchanged, so useApp's Object.is check skips re-renders (a tick in the check-ins does not
 // re-render an area page).
-import { laterSteps, nextStep, orderedAreas, homeTodoArea, progress, todaySteps } from '../domain/areas'
+import { homeTodoArea, laterSteps, nextStep, orderedAreas, progress, rankOf, todaySteps } from '../domain/areas'
 import { isTicked, routineProgress, routinesForToday } from '../domain/routines'
 import type { AppState, Area, Card, DayKey, DumpItem, Id, Identity, Routine, Step } from '../domain/types'
 import { useApp } from './store'
@@ -23,6 +23,20 @@ export interface HomeTodo {
   area: Area | null
   next: Step | null
   boxes: { area: Area; done: number; total: number }[]
+}
+
+export interface AreaFolder {
+  area: Area
+  rank: number | null
+  progress: Progress
+  /** NEXT's text, or what to do when there is none. */
+  line: string
+}
+
+/** The line under an area: its NEXT, else a word on what to do. */
+export function nextLine(next: Step | null, total: number): string {
+  if (next) return next.text
+  return total > 0 ? 'All done for today' : 'Write your first step below'
 }
 
 export interface RoutinesToday {
@@ -89,6 +103,16 @@ export const selectHomeTodo = memo(
   },
 )
 
+export const selectAreaFolders = memo(
+  (s: AppState, today: DayKey) => [s.steps, ...areaDeps(s, today)],
+  (s: AppState, today: DayKey): AreaFolder[] =>
+    orderedAreas(s, today).map((area) => {
+      const p = progress(s, area.id, today)
+      return { area, rank: rankOf(s, area.id), progress: p, line: nextLine(nextStep(s, area.id, today), p.total) }
+    }),
+)
+
+export const useAreaFolders = (): AreaFolder[] => useApp((st) => selectAreaFolders(st.data, st.today))
 export const useOrderedAreas = (): Area[] => useApp((st) => selectOrderedAreas(st.data, st.today))
 export const useAreaView = (areaId: Id): AreaView => useApp((st) => selectAreaView(st.data, st.today, areaId))
 export const useRoutinesToday = (): RoutinesToday => useApp((st) => selectRoutinesToday(st.data, st.today))
