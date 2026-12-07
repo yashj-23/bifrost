@@ -8,8 +8,8 @@ import { pop } from '../../nav/Stack'
 import { useApp } from '../../store/store'
 import { Sheet } from '../../ui/Sheet'
 
-type ListKey = keyof Identity['lists']
-const LISTS: [ListKey, string][] = [
+export type ListKey = keyof Identity['lists']
+export const LISTS: [ListKey, string][] = [
   ['thought', 'Thought cues'],
   ['choice', 'Choices'],
   ['behavior', 'Behaviors'],

@@ -137,6 +137,60 @@ test('hero line from area page opens identity at depth 3', async () => {
   expect(useApp.getState().ui.stack[1]).toEqual({ p: 'identity', id: byName('Independent Engineer').id })
 })
 
+function tap(btn: HTMLElement) {
+  fireEvent.pointerDown(btn)
+  fireEvent.pointerUp(btn)
+  fireEvent.click(btn, { detail: 1 })
+}
+const sheet = () => document.querySelector<HTMLElement>('.sheet.on')
+
+test('double-tap a tile shows every line of that list; one tap does nothing', async () => {
+  useApp.setState((s) => ({
+    data: { ...s.data, identities: s.data.identities.map((i) => (i.name === 'Independent Engineer' ? { ...i, lists: { ...i.lists, thought: ['One', 'Two', 'Three'] } } : i)) },
+  }))
+  await openIdentity('Coding')
+  expect(tile('Thought')).toHaveTextContent('+2')
+  expect(tile('Choice')).toHaveTextContent('+1')
+  expect(tile('Feeling')).not.toHaveTextContent(/\+\d/)
+  tap(tile('Thought'))
+  expect(sheet()).toBeNull()
+  tap(tile('Thought'))
+  await waitFor(() => expect(sheet()).not.toBeNull())
+  const s = within(sheet()!)
+  expect(s.getByRole('heading', { name: 'Thought cues' })).toBeInTheDocument()
+  expect(s.getAllByRole('listitem').map((li) => li.textContent)).toEqual(['One', 'Two', 'Three'])
+  expect(ticksOf(data(), byName('Independent Engineer').id, TODAY)).toEqual([false, false, false, false])
+})
+
+test('a long press then one tap is not a double-tap', async () => {
+  await openIdentity('Coding')
+  const t = tile('Thought')
+  let now = 1_000_000
+  const spy = vi.spyOn(Date, 'now').mockImplementation(() => now)
+  fireEvent.pointerDown(t)
+  now += 700
+  fireEvent.pointerUp(t)
+  fireEvent.click(t, { detail: 1 })
+  now += 100
+  tap(t)
+  spy.mockRestore()
+  expect(sheet()).toBeNull()
+})
+
+test('the list view opens Edit', async () => {
+  const user = await openIdentity('Coding')
+  tap(tile('Feeling'))
+  tap(tile('Feeling'))
+  await waitFor(() => expect(sheet()).not.toBeNull())
+  await user.click(within(sheet()!).getByRole('button', { name: 'Edit' }))
+  await waitFor(() => expect(within(sheet()!).getByRole('heading', { name: 'Edit identity' })).toBeInTheDocument())
+})
+
+test('the slab says how to read all lines', async () => {
+  await openIdentity('Coding')
+  expect(page()).toHaveTextContent('hold to tick · double-tap to read all')
+})
+
 test('no axe violations', async () => {
   await openIdentity('Study')
   expect(await axe(container)).toHaveNoViolations()

@@ -1,6 +1,6 @@
 // An identity, level 3 (APP-GUIDE §6b), top to bottom: the header, chips for the other identities of the area,
 // the photo ring with today's 4 ticks and the camera, the "I am" sentence, the month of flowers with Day N, tonight's
-// 4 hold tiles, and the lists behind them (Edit).
+// 4 hold tiles (hold ticks, a double-tap reads the whole list), and the lists behind them (Edit).
 import { useRef, useState, type ChangeEvent, type CSSProperties } from 'react'
 import { setPhoto, ticksOf, tileLines, toggleTick } from '../../domain/identities'
 import { allIdentityDays, identityDays, streakStats } from '../../domain/streaks'
@@ -17,7 +17,8 @@ import { Icon } from '../../ui/Icon'
 import { PhotoRing } from '../../ui/PhotoRing'
 import { TopBar } from '../../ui/TopBar'
 import { useHold } from '../../ui/useHold'
-import { EditIdentitySheet } from './EditIdentitySheet'
+import { EditIdentitySheet, LISTS } from './EditIdentitySheet'
+import { Sheet } from '../../ui/Sheet'
 import { PHOTO_ERROR_TOAST, PhotoError, resizePhoto } from './photo'
 import './identity.css'
 
@@ -32,6 +33,9 @@ const TL_AT: CSSProperties[] = [
   { top: 4, left: -14 },
 ]
 const E = 'cubic-bezier(.22,1,.36,1)'
+/** Two taps closer than this are a double-tap; a press longer than TAP_MS is a hold, not a tap. */
+const DOUBLE_MS = 350
+const TAP_MS = 300
 
 export function IdentityPage({ id }: { id: Id }) {
   const data = useApp((s) => s.data)
@@ -41,6 +45,8 @@ export function IdentityPage({ id }: { id: Id }) {
   const feedback = useFeedback()
   const root = useRef<HTMLDivElement>(null)
   const [editing, setEditing] = useState(false)
+  /** The tile whose list is open (0–3); kept after close so the sheet keeps its title while it slides away. */
+  const [reading, setReading] = useState<{ k: number; open: boolean }>({ k: 0, open: false })
 
   const identity = data.identities.find((i) => i.id === id)
   if (!identity) return null
@@ -119,10 +125,21 @@ export function IdentityPage({ id }: { id: Id }) {
           </div>
           <FlowerCalendar days={identityDays(data, id, today)} color={color} today={today} />
         </div>
-        <span className="slab">Tonight&apos;s check-in · hold to confirm</span>
+        <span className="slab">Tonight&apos;s check-in · hold to tick · double-tap to read all</span>
         <div className="ticks">
           {TICK_NAMES.map((n, k) => (
-            <TickTile key={n} name={n} line={lines[k]!} on={ticks[k]!} onHold={() => tick(k as 0 | 1 | 2 | 3)} />
+            <TickTile
+              key={n}
+              name={n}
+              line={lines[k]!}
+              more={Math.max(0, identity.lists[LISTS[k]![0]].filter((l) => l.trim()).length - 1)}
+              on={ticks[k]!}
+              onHold={() => tick(k as 0 | 1 | 2 | 3)}
+              onDoubleTap={() => {
+                feedback.play('open')
+                setReading({ k, open: true })
+              }}
+            />
           ))}
         </div>
         <button type="button" className="cue" onClick={() => setEditing(true)}>
@@ -137,21 +154,71 @@ export function IdentityPage({ id }: { id: Id }) {
         </button>
         <div style={{ height: 30 }} />
       </div>
+      <Sheet open={reading.open} onClose={() => setReading((r) => ({ ...r, open: false }))} title={LISTS[reading.k]![1]} accent={color}>
+        {identity.lists[LISTS[reading.k]![0]].some((l) => l.trim()) ? (
+          <ul className="all">
+            {identity.lists[LISTS[reading.k]![0]]
+              .filter((l) => l.trim())
+              .map((l, n) => (
+                <li key={n}>{l}</li>
+              ))}
+          </ul>
+        ) : (
+          <p>Nothing here yet.</p>
+        )}
+        <div className="row2">
+          <button
+            type="button"
+            className="solid"
+            onClick={() => {
+              setReading((r) => ({ ...r, open: false }))
+              setEditing(true)
+            }}
+          >
+            Edit
+          </button>
+        </div>
+      </Sheet>
       <EditIdentitySheet identity={identity} open={editing} onClose={() => setEditing(false)} />
     </div>
   )
 }
 
-function TickTile({ name, line, on, onHold }: { name: string; line: string; on: boolean; onHold: () => void }) {
+interface TickTileProps {
+  name: string
+  line: string
+  /** How many more lines the list has after the one shown. */
+  more: number
+  on: boolean
+  onHold: () => void
+  onDoubleTap: () => void
+}
+
+function TickTile({ name, line, more, on, onHold, onDoubleTap }: TickTileProps) {
   const h = useHold(onHold)
+  const downAt = useRef(0)
+  const lastTap = useRef(0)
+  // A click after a short press is a tap (a hold's release is not); two taps close together open the list.
+  function click() {
+    const now = Date.now()
+    if (now - downAt.current > TAP_MS) return
+    if (now - lastTap.current < DOUBLE_MS) {
+      lastTap.current = 0
+      onDoubleTap()
+    } else lastTap.current = now
+  }
   return (
     <button
       type="button"
       className={`tick${on ? ' on' : ''}${h.holding ? ' holding' : ''}`}
       aria-pressed={on}
       aria-label={`${name}: ${line}. Hold to ${on ? 'untick' : 'tick'}`}
-      onPointerDown={h.onPointerDown}
+      onPointerDown={() => {
+        downAt.current = Date.now()
+        h.onPointerDown()
+      }}
       onPointerUp={h.onPointerUp}
+      onClick={click}
       onPointerLeave={h.onPointerLeave}
       onPointerCancel={h.onPointerCancel}
       onKeyDown={(e) => {
@@ -171,7 +238,10 @@ function TickTile({ name, line, on, onHold }: { name: string; line: string; on: 
       </span>
       <span>
         <b>{name}</b>
-        <small>{line}</small>
+        <small>
+          {line}
+          {more > 0 && <i className="more"> +{more}</i>}
+        </small>
       </span>
     </button>
   )

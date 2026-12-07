@@ -28,3 +28,5 @@ textarea.in{resize:none;line-height:1.35}
 .lines .add{min-height:44px;padding:0 6px;font-size:14px;font-weight:600;color:var(--a)}
 form .snd{display:flex;align-items:center;gap:10px;font-size:15px;min-height:48px;margin-top:10px}
 form .snd input{width:20px;height:20px;accent-color:var(--a)}
+.tick .more{font-style:normal;font-weight:700;color:var(--a);white-space:nowrap}
+.sheet ul.all{list-style:none;padding:0;gap:8px;margin-bottom:8px}.sheet ul.all li{padding:12px 14px;border-radius:16px;background:#ffffff0d;line-height:1.35}
