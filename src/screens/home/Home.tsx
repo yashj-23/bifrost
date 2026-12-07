@@ -7,7 +7,6 @@ import { prepare, push } from '../../nav/Stack'
 import { navKey, type L2 } from '../../nav/routes'
 import { useApp } from '../../store/store'
 import { cssVars } from '../../ui/cssVars'
-import { Icon } from '../../ui/Icon'
 import { PageCard } from '../../ui/PageCard'
 
 const E = 'cubic-bezier(.22,1,.36,1)'
@@ -107,7 +106,6 @@ function opens(route: L2) {
 export function Home() {
   const data = useApp((s) => s.data)
   const today = useApp((s) => s.today)
-  const setUi = useApp((s) => s.setUi)
   const root = useRef<HTMLDivElement>(null)
 
   // The entrance: the screen settles from slightly too big, the cards rise one after another.
@@ -142,9 +140,6 @@ export function Home() {
           <small>{dateLine(today)}</small>
           <h2>Bifrost</h2>
         </div>
-        <button type="button" className="ib" aria-label="Menu" onClick={() => setUi({ sheet: { kind: 'settings' } })}>
-          <Icon name="menu" />
-        </button>
       </div>
       <div className="stack">
         <PageCard {...opens({ s: 'overview' })} glow="#CBD5E1" title="Overview" className="ovc">

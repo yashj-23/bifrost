@@ -79,25 +79,6 @@ export function Settings({ db, platform, now }: SettingsProps) {
 
   return (
     <div className="settings">
-      <label className="snd">
-        <input type="checkbox" checked={settings.sound} onChange={(e) => set('sound', e.currentTarget.checked)} /> Sound
-      </label>
-      <label className="vol">
-        Volume
-        <input
-          type="range"
-          min={0}
-          max={1}
-          step={0.05}
-          value={settings.volume}
-          onChange={(e) => set('volume', Number(e.currentTarget.value))}
-        />
-      </label>
-      <label className="snd">
-        <input type="checkbox" checked={settings.vibration} onChange={(e) => set('vibration', e.currentTarget.checked)} />{' '}
-        Vibration
-      </label>
-
       <h4>Backup</h4>
       <label className="snd">
         <input type="checkbox" checked={settings.autoBackup} onChange={(e) => set('autoBackup', e.currentTarget.checked)} />{' '}

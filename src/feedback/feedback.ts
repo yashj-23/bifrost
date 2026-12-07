@@ -1,7 +1,7 @@
-// One call per moment: sound + haptic pattern, respecting settings.sound / vibration / volume
-// (TECH-DESIGN §7, APP-GUIDE §10). The only feedback API screens use.
+// One call per moment: sound + haptic pattern (TECH-DESIGN §7, APP-GUIDE §10). The only feedback API screens use.
+// Since v0.2.1 there are no Sound or Vibration settings (Yash, 2026-12-07): sound always plays at full volume and
+// vibration is always on. Old documents still carry settings.sound / volume / vibration; nothing reads them.
 
-import type { Settings } from '../domain/types'
 import type { Platform } from '../platform/types'
 import type { Sound, SoundName } from './sound'
 
@@ -18,26 +18,24 @@ export const HAPTICS: Record<Moment, number[]> = {
   holdStart: [4, 140, 4, 140, 4, 140, 4],
 }
 
+const FULL = 1
+
 export interface Feedback {
   play(m: Moment): void
   /** Starts the hold swell and hold ticks; the returned cancel stops both. */
   hold(): () => void
 }
 
-export function createFeedback(sound: Sound, haptics: Platform['haptics'], getSettings: () => Settings): Feedback {
-  function prepare(): Settings {
-    const s = getSettings()
-    if (s.sound) {
-      sound.resume()
-      sound.setVolume(s.volume)
-    }
-    return s
+export function createFeedback(sound: Sound, haptics: Platform['haptics']): Feedback {
+  function prepare(): void {
+    sound.resume()
+    sound.setVolume(FULL)
   }
 
   function hold(): () => void {
-    const s = prepare()
-    const stopSwell = s.sound ? sound.swell() : () => {}
-    const stopBuzz = s.vibration ? haptics.pattern(HAPTICS.holdStart) : () => {}
+    prepare()
+    const stopSwell = sound.swell()
+    const stopBuzz = haptics.pattern(HAPTICS.holdStart)
     let done = false
     return () => {
       if (done) return
@@ -49,10 +47,10 @@ export function createFeedback(sound: Sound, haptics: Platform['haptics'], getSe
 
   return {
     play(m) {
-      const s = prepare()
+      prepare()
       // holdStart has no one-shot sound: the swell needs a stop, so it lives in hold().
-      if (s.sound && m !== 'holdStart') sound.S[m as SoundName]()
-      if (s.vibration) haptics.pattern(HAPTICS[m])
+      if (m !== 'holdStart') sound.S[m as SoundName]()
+      haptics.pattern(HAPTICS[m])
     },
     hold,
   }

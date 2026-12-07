@@ -1,1 +1,6 @@
-.fab{position:absolute;right:18px;bottom:24px;z-index:5;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);box-shadow:0 10px 30px #000a}
+.fab{position:absolute;right:18px;bottom:24px;z-index:5;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);box-shadow:0 10px 30px #000a;transition:transform .2s var(--E)}
+.fab.holding{transform:scale(.92)}
+/* The hold ring: fills over --hold while held, vanishes at once on release. */
+.fab .ring{position:absolute;inset:-6px;width:72px;height:72px;transform:rotate(-90deg);pointer-events:none}
+.fab .ring circle{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-dasharray:207.4;stroke-dashoffset:207.4;opacity:0}
+.fab.holding .ring circle{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset var(--hold) linear}

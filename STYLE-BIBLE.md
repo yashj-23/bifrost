@@ -13,3 +13,11 @@ Starting guess from owner profile (Trippyyy): light, pastel interface, rounded, 
 ## Direction (Round 1)   | Element | Decision | Reference | Keywords |
 ## NO list               | # | Never use | Why / note |
 ## Round 2 decisions     | Element | Decision | Reference | Keywords |
+
+## Polish round v0.2.1 (2026-12-07), from Yash's v0.2.0 phone feedback (docs/feedback/2026-12-07-v0.2.0.md)
+Lab: design/motion-lab/index.html → https://claude.ai/artifact/NkoZ3rcdNCwKB5unyMW5jM (pick by code; ★ = suggested)
+- Motion: M1★ Depth blur (Home sinks and goes soft-blurred behind the growing card; blur is a pre-blurred copy whose opacity animates, never an animated filter) · M2 Light bloom (colour flash from the card) · M3 Clean spring (no blur, cheapest). Pinch-back is live in all: the page shrinks toward its own card, corners round, Home sharpens as you pinch, then it lands in the card.
+- Title: T1★ aurora wordmark, centred · T2 white with halo + rainbow line · T3 rainbow bridge arc
+- Card glow: G1★ aurora wash (two hues, soft stops) · G2 rim light · G3 light orb
+- Overview: O1★ big centred title · O2 centred title + identity dots
+- Decided (not a choice): no Sound/Vibration settings (sound full, vibration on); no top-right menu; hold + (650 ms ring) opens Settings: Daily backup, Back up now, Restore.

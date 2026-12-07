@@ -1,44 +1,32 @@
-import { describe, expect, it } from 'vitest'
-import { DEFAULT_SETTINGS } from '../domain/schema'
+import { describe, expect, it, vi } from 'vitest'
 import type { Settings } from '../domain/types'
 import { createFakePlatform } from '../platform/fake'
 import { createFakeAudio } from '../test/fakeAudio'
 import { createFeedback, type Moment } from './feedback'
 import { createSound } from './sound'
 
-function setup(over: Partial<Settings> = {}) {
+// Old documents still carry sound / volume / vibration; feedback ignores them.
+// The argument is the old saved settings the feedback must ignore; it is not passed anywhere on purpose.
+function setup(old: Partial<Settings> = {}) {
+  void old
   const fake = createFakeAudio()
   const sound = createSound(fake.asContext)
   const platform = createFakePlatform()
-  const settings: Settings = { ...DEFAULT_SETTINGS, ...over }
-  const fb = createFeedback(sound, platform.haptics, () => settings)
+  const fb = createFeedback(sound, platform.haptics)
   const patterns = () => platform.calls.filter((c) => c.name === 'haptics.pattern').map((c) => c.args[0])
-  return { fake, platform, fb, patterns, settings }
+  return { fake, platform, fb, patterns, sound }
 }
 
 describe('createFeedback', () => {
-  it('sound off → no notes, no haptics', () => {
-    // The prototype's one "Sounds and vibration" switch turned off = both settings off.
-    const { fake, platform, fb } = setup({ sound: false, vibration: false })
-    for (const m of ['tap', 'open', 'close', 'on', 'off', 'done', 'holdStart'] as Moment[]) fb.play(m)
-    fb.hold()()
-    expect(fake.counts.createOscillator).toBe(0)
-    expect(platform.calls.filter((c) => c.name.startsWith('haptics'))).toEqual([])
-  })
-
-  it('sound off, vibration on → haptics only', () => {
-    const { fake, fb, patterns } = setup({ sound: false, vibration: true })
+  it('always plays sound at full volume and vibrates, whatever old saved settings say', () => {
+    // v0.2.1: Yash removed the Sound and Vibration settings: sound is always on at full, vibration always on.
+    const { fake, fb, patterns, sound } = setup({ sound: false, vibration: false, volume: 0.2 })
+    const vol = vi.spyOn(sound, 'setVolume')
     fb.play('on')
-    expect(fake.counts.createOscillator).toBe(0)
-    expect(patterns()).toEqual([[10, 40, 14]])
-  })
-
-  it('vibration off → sound plays, no haptics', () => {
-    const { fake, platform, fb } = setup({ vibration: false })
-    fb.play('tap')
     fb.hold()()
-    expect(fake.counts.createOscillator).toBe(4) // tap note (3 partials) + swell
-    expect(platform.calls.filter((c) => c.name.startsWith('haptics'))).toEqual([])
+    expect(vol).toHaveBeenCalledWith(1)
+    expect(fake.counts.createOscillator).toBeGreaterThan(0)
+    expect(patterns()).toEqual([[10, 40, 14], [4, 140, 4, 140, 4, 140, 4]])
   })
 
   it('done plays 5 notes and the done pattern', () => {
@@ -76,21 +64,18 @@ describe('createFeedback', () => {
     expect(platform.calls.filter((c) => c.name === 'haptics.cancel').length).toBe(1)
   })
 
-  it('applies settings.volume to the master gain and reads settings on every play', () => {
-    const { fake, fb, settings } = setup({ volume: 0.3 })
+  it('sets the master gain to full on every play', () => {
+    const { fake, fb } = setup({ volume: 0.3 })
     fb.play('tap')
-    expect(fake.gains.map((g) => g.gain.value)).toContain(0.3)
-    settings.sound = false
-    const before = fake.counts.createOscillator
-    fb.play('tap')
-    expect(fake.counts.createOscillator).toBe(before)
+    expect(fake.gains.map((g) => g.gain.value)).toContain(1)
+    expect(fake.gains.map((g) => g.gain.value)).not.toContain(0.3)
   })
 
   it('resumes a suspended context on play', () => {
     const fake = createFakeAudio('suspended')
     const sound = createSound(fake.asContext)
     sound.warm()
-    createFeedback(sound, createFakePlatform().haptics, () => DEFAULT_SETTINGS).play('tap')
+    createFeedback(sound, createFakePlatform().haptics).play('tap')
     expect(fake.counts.resume).toBe(1)
   })
 })

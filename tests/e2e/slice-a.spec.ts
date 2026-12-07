@@ -30,7 +30,13 @@ function backupFiles(page: Page): Promise<string[]> {
 }
 
 async function openSettings(page: Page) {
-  await page.getByRole('button', { name: 'Menu' }).click()
+  // Settings opens by holding + for 650 ms (v0.2.1: no menu button).
+  const plus = page.getByRole('button', { name: 'Quick capture. Hold for settings' })
+  const box = (await plus.boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.waitForTimeout(800)
+  await page.mouse.up()
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible()
 }
 
@@ -43,16 +49,16 @@ test('reload keeps data', async ({ page }) => {
   await page.goto('/')
   await expect(home(page)).toBeVisible()
   await openSettings(page)
-  const sound = page.getByRole('checkbox', { name: 'Sound' })
-  await expect(sound).toBeChecked()
-  await sound.uncheck()
+  const daily = page.getByRole('checkbox', { name: 'Daily backup' })
+  await expect(daily).toBeChecked()
+  await daily.uncheck()
   // The saver writes after its 250 ms debounce; wait for the write, not a fixed time.
-  await expect.poll(async () => (await storedSettings(page))?.sound).toBe(false)
+  await expect.poll(async () => (await storedSettings(page))?.autoBackup).toBe(false)
 
   await page.reload()
   await expect(home(page)).toBeVisible()
   await openSettings(page)
-  await expect(page.getByRole('checkbox', { name: 'Sound' })).not.toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'Daily backup' })).not.toBeChecked()
 })
 
 test('export then import round trip', async ({ page }, info) => {
@@ -66,18 +72,18 @@ test('export then import round trip', async ({ page }, info) => {
   await (await download).saveAs(file)
   expect(file).toMatch(/bifrost-\d{4}-\d{2}-\d{2}\.json$/)
 
-  const vibration = page.getByRole('checkbox', { name: 'Vibration' })
-  await expect(vibration).toBeChecked()
-  await vibration.uncheck()
-  await expect.poll(async () => (await storedSettings(page))?.vibration).toBe(false)
+  const daily = page.getByRole('checkbox', { name: 'Daily backup' })
+  await expect(daily).toBeChecked()
+  await daily.uncheck()
+  await expect.poll(async () => (await storedSettings(page))?.autoBackup).toBe(false)
 
   await page.locator('input[type="file"]').setInputFiles(file)
   await expect(page.getByText('Replace everything?')).toBeVisible()
   await page.getByRole('button', { name: 'Replace', exact: true }).click()
   await expect(page.getByText('Restored')).toBeVisible()
 
-  await expect(page.getByRole('checkbox', { name: 'Vibration' })).toBeChecked()
-  await expect.poll(async () => (await storedSettings(page))?.vibration).toBe(true)
+  await expect(page.getByRole('checkbox', { name: 'Daily backup' })).toBeChecked()
+  await expect.poll(async () => (await storedSettings(page))?.autoBackup).toBe(true)
 })
 
 test('zoom in and out', async ({ page }) => {

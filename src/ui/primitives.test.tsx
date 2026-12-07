@@ -135,12 +135,29 @@ test('Swatches shows the 20 colours and picks one', async () => {
   expect(await axe(container)).toHaveNoViolations()
 })
 
-test('Fab is the Quick capture button', async () => {
-  const onClick = vi.fn()
+test('Fab: a tap is Quick capture, a 650 ms hold is settings and not also a tap', async () => {
+  const onTap = vi.fn()
+  const onHold = vi.fn()
   const user = userEvent.setup()
-  const { container } = render(<Fab onClick={onClick} />)
-  await user.click(screen.getByRole('button', { name: 'Quick capture' }))
-  expect(onClick).toHaveBeenCalledTimes(1)
+  const { container } = render(<Fab onTap={onTap} onHold={onHold} />)
+  const plus = screen.getByRole('button', { name: 'Quick capture. Hold for settings' })
+  await user.click(plus)
+  expect(onTap).toHaveBeenCalledTimes(1)
+  expect(onHold).not.toHaveBeenCalled()
+
+  fireEvent.pointerDown(plus)
+  expect(plus).toHaveClass('holding')
+  await act(() => new Promise((r) => setTimeout(r, 700)))
+  fireEvent.pointerUp(plus)
+  fireEvent.click(plus)
+  expect(onHold).toHaveBeenCalledTimes(1)
+  expect(onTap).toHaveBeenCalledTimes(1)
+  expect(plus).not.toHaveClass('holding')
+
+  fireEvent.pointerDown(plus) // a short press after a hold is a tap again
+  fireEvent.pointerUp(plus)
+  fireEvent.click(plus)
+  expect(onTap).toHaveBeenCalledTimes(2)
   expect(await axe(container)).toHaveNoViolations()
 })
 

@@ -43,23 +43,20 @@ function renderSettings(db: Db | null = null, platform: Platform = p) {
   return render(<Settings db={db} platform={platform} now={() => NOW} />)
 }
 
-test('toggles persist to settings', async () => {
+test('only the backup controls: no sound, volume or vibration', async () => {
   const user = userEvent.setup()
   const schedule = vi.fn()
   setSaver({ schedule, flush: async () => {}, pending: false })
   renderSettings()
 
-  await user.click(screen.getByRole('checkbox', { name: 'Sound' }))
-  expect(useApp.getState().data.settings.sound).toBe(true)
-  await user.click(screen.getByRole('checkbox', { name: 'Vibration' }))
-  expect(useApp.getState().data.settings.vibration).toBe(false)
+  expect(screen.queryByRole('checkbox', { name: 'Sound' })).toBeNull()
+  expect(screen.queryByRole('checkbox', { name: 'Vibration' })).toBeNull()
+  expect(screen.queryByRole('slider')).toBeNull()
+  expect(screen.getAllByRole('checkbox')).toHaveLength(1)
+
   await user.click(screen.getByRole('checkbox', { name: 'Daily backup' }))
   expect(useApp.getState().data.settings.autoBackup).toBe(false)
-  fireEvent.change(screen.getByRole('slider', { name: 'Volume' }), { target: { value: '0.5' } })
-  expect(useApp.getState().data.settings.volume).toBe(0.5)
-
-  expect(schedule).toHaveBeenCalledTimes(4)
-  expect(screen.getByRole('checkbox', { name: 'Sound' })).toBeChecked()
+  expect(schedule).toHaveBeenCalledTimes(1)
   expect(screen.getByRole('checkbox', { name: 'Daily backup' })).not.toBeChecked()
 })
 
@@ -169,12 +166,24 @@ test('save banner shows on failure and hides after a good write', async () => {
   expect(screen.queryByText("Your changes couldn't be saved.")).not.toBeInTheDocument()
 })
 
-test('the menu opens the settings sheet', async () => {
-  const user = userEvent.setup()
+test('holding + opens the settings sheet; a tap does not; there is no menu button', async () => {
   render(<App db={null} />)
-  await user.click(screen.getByRole('button', { name: 'Menu' }))
+  expect(screen.queryByRole('button', { name: 'Menu' })).toBeNull()
+  const plus = screen.getByRole('button', { name: /Quick capture/ })
+
+  fireEvent.pointerDown(plus)
+  fireEvent.pointerUp(plus)
+  fireEvent.click(plus)
+  expect(screen.queryByRole('dialog', { name: 'Settings' })).toBeNull()
+
+  fireEvent.pointerDown(plus)
+  await act(() => new Promise((r) => setTimeout(r, 700)))
+  fireEvent.pointerUp(plus)
+  fireEvent.click(plus)
   expect(screen.getByRole('dialog', { name: 'Settings' })).toBeInTheDocument()
-  expect(screen.getByRole('checkbox', { name: 'Sound' })).toBeInTheDocument()
+  expect(screen.getByRole('checkbox', { name: 'Daily backup' })).toBeInTheDocument()
+  // the click that ends a hold is not also a tap
+  expect(useApp.getState().ui.toasts).toHaveLength(1)
 })
 
 test('settings and the restore preview have no axe violations', async () => {

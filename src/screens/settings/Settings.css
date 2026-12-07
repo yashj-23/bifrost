@@ -1,7 +1,5 @@
 .settings .snd{display:flex;align-items:center;gap:10px;font-size:14px;min-height:44px}
 .settings .snd input{width:20px;height:20px;accent-color:#3B82F6}
-.settings .vol{display:grid;gap:4px;font-size:14px;min-height:44px;align-content:center}
-.settings .vol input{width:100%;accent-color:#3B82F6}
 .settings .last{margin:0 0 8px}
 .settings .acts{display:grid;gap:8px}
 .settings .acts>*{display:grid;place-items:center;min-height:50px;border-radius:25px;font-weight:700;cursor:pointer}

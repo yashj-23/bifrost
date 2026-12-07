@@ -25,11 +25,7 @@ import { Toast } from './ui/Toast'
 
 /** The one Feedback instance (TECH-DESIGN §7); the AudioContext is only made on the first sound. */
 function makeFeedback(): Feedback {
-  return createFeedback(
-    createSound(() => new AudioContext()),
-    getPlatform().haptics,
-    () => useApp.getState().data.settings,
-  )
+  return createFeedback(createSound(() => new AudioContext()), getPlatform().haptics)
 }
 
 export interface AppProps {
@@ -92,8 +88,8 @@ export default function App({ load, db = null, now = realNow }: AppProps) {
     <FeedbackProvider value={feedback}>
       <Stack home={<Home />} render={(route) => <Placeholder route={route} />} />
       <div inert={!home}>
-        {/* Quick capture is wired in plan 02. */}
-        <Fab onClick={() => toast('Coming in the next build')} />
+        {/* Quick capture is wired in plan 02. Holding + opens Settings. */}
+        <Fab onTap={() => toast('Quick capture comes in the next build')} onHold={() => setUi({ sheet: { kind: 'settings' } })} />
       </div>
       <Sheet open={sheet?.kind === 'settings'} onClose={closeSheet} title="Settings" accent="#3B82F6">
         <Settings db={db} platform={platform} now={now} />
