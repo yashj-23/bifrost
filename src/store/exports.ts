@@ -10,9 +10,11 @@ import type { Db } from './db'
 
 const appVersion = () => import.meta.env.APP_VERSION
 
-/** Back up now: the same file as the daily backup, named for today. Without a db it goes without photos. */
+/** Back up now: the same file as the daily backup, named for today. Without a db, or when the photos
+ *  can't be read (the save banner shows exactly when the db is failing), it goes without photos so the
+ *  in-memory state always gets out. */
 export async function shareBackup(p: Platform, db: Db | null, state: AppState, now: Date): Promise<void> {
-  const photos = db ? await readPhotoDataUrls(db) : {}
+  const photos = db ? await readPhotoDataUrls(db).catch(() => ({})) : {}
   const day = dayKey(now, state.settings.dayStartHour)
   await p.files.shareText(`bifrost-${day}.json`, buildBackup(state, photos, now, appVersion()))
 }
