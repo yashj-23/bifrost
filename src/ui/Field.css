@@ -1,0 +1,6 @@
+.field{display:flex;gap:8px;padding:6px 6px 6px 18px;border-radius:26px;background:var(--card2);align-items:center}
+.field input{flex:1;min-height:44px;border:0;background:none;color:var(--ink);font:16px Geist;outline:none}
+.field button{width:44px;height:44px;border-radius:50%;background:var(--a);color:#fff;display:grid;place-items:center}
+/* New: the limit counter (TECH-DESIGN §3.4), styled like the prototype's small muted labels. */
+.field .cnt{flex:none;font-size:12px;color:var(--mut);font-weight:600;font-variant-numeric:tabular-nums}
+.sheet form.field{display:flex;background:#ffffff10}

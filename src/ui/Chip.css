@@ -1,0 +1,4 @@
+.chips{display:flex;gap:8px;justify-content:center}
+.chip{display:flex;gap:7px;align-items:center;height:40px;padding:0 14px 0 5px;border-radius:20px;background:var(--card2);font-size:13.5px;font-weight:600;color:var(--mut);transition:background .3s,color .3s}
+.chip .ph{width:30px;height:30px;border-radius:50%}
+.chip[aria-pressed=true]{background:#fff;color:#0B0B0F}

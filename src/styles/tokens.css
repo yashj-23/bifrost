@@ -1,0 +1,8 @@
+/* Design tokens, copied from design/prototype2/index.html (:root and .phone), not reinvented.
+   The prototype's phone frame is the whole screen here, so its variables live on :root. */
+:root{color-scheme:dark;--pg:#050507;--ink2:#ECEDF1;
+--bg:#060608;--card:#121217;--card2:#191920;--ink:#F4F4F6;--mut:#9496A1;--line:#ffffff12;--off:#ffffff14;--E:cubic-bezier(.22,1,.36,1);
+/* Motion (plan Global Constraints): push 560 ms, pop 460 ms, hold 650 ms. */
+--push:560ms;--pop:460ms;--hold:650ms;
+/* Fonts: Geist for text, Doto for big numbers (no CDN: TECH-DESIGN §0 rule 2). */
+--font:Geist,system-ui,sans-serif;--font-num:Doto,Geist}

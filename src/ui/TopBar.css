@@ -1,0 +1,2 @@
+.top{display:flex;align-items:center;gap:12px;padding:54px 18px 12px}
+.top .t{flex:1}.top small{display:block;font-size:13px;color:var(--mut)}.top h2{margin:0;font-size:28px;line-height:1.05;letter-spacing:-.03em;text-wrap:balance}
