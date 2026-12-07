@@ -1,16 +1,26 @@
 // The app shell: the zoom stack with Home at the bottom and a section placeholder per level 2 route, the + button,
-// and the toast. main.tsx boots the store first and passes the load result; the skeleton stays at ?skeleton.
-import { useState } from 'react'
+// the sheets, the save-failed banner and the toast. main.tsx boots the store first and passes the load result;
+// an unreadable or newer document gets its own screen instead. The skeleton stays at ?skeleton.
+import { useEffect, useState } from 'react'
 import { createFeedback, type Feedback } from './feedback/feedback'
 import { createSound } from './feedback/sound'
 import { Stack } from './nav/Stack'
 import { getPlatform } from './platform'
 import { Home } from './screens/home/Home'
+import { Newer } from './screens/recovery/Newer'
+import { Recovery } from './screens/recovery/Recovery'
 import { Placeholder } from './screens/sections/Placeholder'
+import { Settings } from './screens/settings/Settings'
+import type { AppState } from './domain/types'
+import { adopt } from './store/boot'
+import type { Db } from './store/db'
+import { shareBackup } from './store/exports'
 import type { LoadResult } from './store/load'
 import { useApp } from './store/store'
 import { Fab } from './ui/Fab'
 import { FeedbackProvider } from './ui/feedbackContext'
+import { SaveBanner } from './ui/SaveBanner'
+import { Sheet } from './ui/Sheet'
 import { Toast } from './ui/Toast'
 
 /** The one Feedback instance (TECH-DESIGN §7); the AudioContext is only made on the first sound. */
@@ -25,16 +35,58 @@ function makeFeedback(): Feedback {
 export interface AppProps {
   /** boot()'s result; without one (tests) the store's document is shown as it is. */
   load?: LoadResult
+  /** The open database; null when it could not be opened (or in tests that need none). */
+  db?: Db | null
+  now?: () => Date
 }
 
-export default function App({ load }: AppProps) {
-  const [feedback] = useState(makeFeedback)
-  const home = useApp((s) => s.ui.stack.length === 0)
-  const toast = useApp((s) => s.toast)
+const realNow = () => new Date()
+const fixedLine = (n: number) => `We fixed ${n} small ${n === 1 ? 'problem' : 'problems'} in your data`
+/** Load results whose repair notice was already shown (StrictMode runs effects twice). */
+const noticed = new WeakSet<LoadResult>()
 
-  // Task 17 replaces these two lines with the Recovery and Newer screens.
-  if (load?.kind === 'unreadable') return <main><h1>Your data couldn&apos;t be read.</h1></main>
-  if (load?.kind === 'newer') return <main><h1>This data is from a newer version. Install the latest app.</h1></main>
+export default function App({ load, db = null, now = realNow }: AppProps) {
+  const [feedback] = useState(makeFeedback)
+  const [recovered, setRecovered] = useState(false)
+  const home = useApp((s) => s.ui.stack.length === 0)
+  const sheet = useApp((s) => s.ui.sheet)
+  const banner = useApp((s) => s.ui.banner)
+  const toast = useApp((s) => s.toast)
+  const setUi = useApp((s) => s.setUi)
+  const platform = getPlatform()
+
+  // The repair notice (§4.2): a toast with the fix count; its Show button opens the list.
+  useEffect(() => {
+    if (load?.kind !== 'ok' || load.fixes.length === 0 || noticed.has(load)) return
+    noticed.add(load)
+    const { fixes } = load
+    useApp.getState().toast(fixedLine(fixes.length), {
+      label: 'Show',
+      run: () => useApp.getState().setUi({ sheet: { kind: 'fixes', props: fixes } }),
+    })
+  }, [load])
+
+  async function useCopy(state: AppState) {
+    if (!db) return
+    await adopt(platform, db, state, now)
+    setRecovered(true)
+  }
+
+  async function exportBackup() {
+    try {
+      await shareBackup(platform, db, useApp.getState().data, now())
+    } catch {
+      toast("Couldn't make the backup")
+    }
+  }
+
+  if (load?.kind === 'unreadable' && !recovered) {
+    return <Recovery snapshots={load.snapshots} db={db} platform={platform} now={now} onUse={useCopy} />
+  }
+  if (load?.kind === 'newer') return <Newer version={load.version} db={db} platform={platform} now={now} />
+
+  const closeSheet = () => setUi({ sheet: null })
+  const fixes = sheet?.kind === 'fixes' ? (sheet.props as string[]) : []
 
   return (
     <FeedbackProvider value={feedback}>
@@ -43,6 +95,17 @@ export default function App({ load }: AppProps) {
         {/* Quick capture is wired in plan 02. */}
         <Fab onClick={() => toast('Coming in the next build')} />
       </div>
+      <Sheet open={sheet?.kind === 'settings'} onClose={closeSheet} title="Settings" accent="#3B82F6">
+        <Settings db={db} platform={platform} now={now} />
+      </Sheet>
+      <Sheet open={sheet?.kind === 'fixes'} onClose={closeSheet} title={fixedLine(fixes.length)} accent="#3B82F6">
+        <ul>
+          {fixes.map((f, i) => (
+            <li key={i}>{f}</li>
+          ))}
+        </ul>
+      </Sheet>
+      {banner === 'save-failed' && <SaveBanner onExport={() => void exportBackup()} />}
       <Toast />
     </FeedbackProvider>
   )

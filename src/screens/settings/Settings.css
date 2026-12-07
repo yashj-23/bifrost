@@ -1,0 +1,12 @@
+.settings .snd{display:flex;align-items:center;gap:10px;font-size:14px;min-height:44px}
+.settings .snd input{width:20px;height:20px;accent-color:#3B82F6}
+.settings .vol{display:grid;gap:4px;font-size:14px;min-height:44px;align-content:center}
+.settings .vol input{width:100%;accent-color:#3B82F6}
+.settings .last{margin:0 0 8px}
+.settings .acts{display:grid;gap:8px}
+.settings .acts>*{display:grid;place-items:center;min-height:50px;border-radius:25px;font-weight:700;cursor:pointer}
+.settings .pick:focus-within{box-shadow:0 0 0 1.5px var(--a)}
+.settings .err{margin:10px 0 0;color:#FDA4AF}
+.settings .ver{margin:16px 0 0;font-size:12.5px}
+.restore .pv{color:var(--ink);font-size:15px;font-weight:600}
+.restore .ask{margin-top:14px;color:var(--ink);font-weight:700;font-size:16px}

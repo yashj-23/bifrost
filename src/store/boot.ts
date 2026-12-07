@@ -1,10 +1,10 @@
 // Boot (TECH-DESIGN §4): open db → load → put in store → daily snapshot → start lifecycle → resolve;
 // the daily backup then runs in the background, after Home has drawn (§4.6).
 import { dayKey } from '../domain/dates'
-import type { DayKey } from '../domain/types'
+import type { AppState, DayKey } from '../domain/types'
 import type { Platform } from '../platform/types'
 import { readPhotoDataUrls, runDailyBackup } from './autoBackup'
-import { openDb, type Db } from './db'
+import { openDb, writeDoc, type Db } from './db'
 import { startLifecycle } from './lifecycle'
 import { load, type LoadResult } from './load'
 import { createSaver } from './saver'
@@ -46,16 +46,32 @@ async function backupDay(p: Platform, db: Db, day: DayKey, at: Date): Promise<vo
   }
 }
 
-export async function boot(p: Platform, now: () => Date): Promise<LoadResult> {
+export async function boot(p: Platform, now: () => Date, db?: Db): Promise<LoadResult> {
   shutdown()
-  const db = await openDb()
+  db ??= await openDb()
   const at = now()
   const result = await load(db, at)
   // A newer or unreadable document is never saved over: no saver, no lifecycle.
   if (result.kind !== 'ok') return result
+  await start(p, db, result.state, now, at)
+  return result
+}
 
-  const today = dayKey(at, result.state.settings.dayStartHour)
-  useApp.setState({ data: result.state, today })
+/**
+ * Recovery adopts a document (a snapshot or a fresh seed): it is saved, then the app runs as after a good load.
+ * The broken document is already pinned as a raw-failure snapshot, so nothing is lost.
+ */
+export async function adopt(p: Platform, db: Db, state: AppState, now: () => Date): Promise<void> {
+  shutdown()
+  const at = now()
+  await writeDoc(db, state, at)
+  await start(p, db, state, now, at)
+}
+
+/** Puts a loaded document in the store and starts saving, the day tasks and the lifecycle. */
+async function start(p: Platform, db: Db, state: AppState, now: () => Date, at: Date): Promise<void> {
+  const today = dayKey(at, state.settings.dayStartHour)
+  useApp.setState({ data: state, today })
   const saver = createSaver({ db, getState: () => useApp.getState().data, onError: handleSaveError })
   setSaver(saver)
 
@@ -68,7 +84,6 @@ export async function boot(p: Platform, now: () => Date): Promise<LoadResult> {
     setSaver(null)
   }
   void backupDay(p, db, today, at)
-  return result
 }
 
 /** Stops the lifecycle and detaches the saver (tests, hot reload). */

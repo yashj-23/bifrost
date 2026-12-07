@@ -1,0 +1,3 @@
+.savebanner{position:fixed;left:10px;right:10px;top:10px;z-index:45;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:24px;font-size:13.5px;font-weight:600;background:#3a1518e6}
+.savebanner span{flex:1}
+.savebanner button{min-height:44px;padding:0 16px;border-radius:22px;background:#F43F5E;color:#fff;font-weight:700}

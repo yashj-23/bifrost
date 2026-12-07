@@ -23,7 +23,7 @@ export type AppStore = {
   ui: UiState
   today: DayKey
   act(fn: (s: AppState, today: DayKey) => AppState, kind?: 'normal' | 'important'): void
-  toast(text: string): void
+  toast(text: string, action?: Toast['action']): void
   setUi(p: Partial<UiState>): void
   setToday(d: DayKey): void
 }
@@ -49,8 +49,9 @@ export const useApp = create<AppStore>()((set, get) => ({
     set((s) => ({ data: fn(s.data, s.today) }))
     saver?.schedule(kind)
   },
-  toast(text) {
-    set((s) => ({ ui: { ...s.ui, toasts: [...s.ui.toasts, { id: newId(), text }] } }))
+  toast(text, action) {
+    const t: Toast = action ? { id: newId(), text, action } : { id: newId(), text }
+    set((s) => ({ ui: { ...s.ui, toasts: [...s.ui.toasts, t] } }))
   },
   setUi(p) {
     set((s) => ({ ui: { ...s.ui, ...p } }))
