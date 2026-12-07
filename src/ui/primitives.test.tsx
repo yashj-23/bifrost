@@ -248,6 +248,16 @@ test('.moving swaps the glass folder blur for a pre-mixed tint', () => {
   expect(rule![1]).toMatch(/background:#[0-9a-f]{6}/i)
 })
 
+// The CSS minifier keeps only the LAST of backdrop-filter / -webkit-backdrop-filter.
+// With the webkit one last, Chrome on Android got no blur at all. The minifier adds
+// the prefix itself, so source CSS must never write it.
+test('source CSS never writes -webkit-backdrop-filter', () => {
+  const files = import.meta.glob('../**/*.css', { query: '?raw', import: 'default', eager: true })
+  const bad = Object.entries(files).filter(([, t]) => String(t).includes('-webkit-backdrop-filter'))
+  expect(Object.keys(files).length).toBeGreaterThan(3)
+  expect(bad.map(([f]) => f)).toEqual([])
+})
+
 test('Fab: a key-up whose key went down elsewhere is not a tap (Enter that closed a sheet)', () => {
   const onTap = vi.fn()
   render(<Fab onTap={onTap} onHold={() => {}} />)
