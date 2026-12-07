@@ -4,6 +4,7 @@ import {
   archiveIdentity,
   createIdentity,
   editIdentity,
+  fillTicks,
   identitiesByArea,
   setOnHome,
   setPhoto,
@@ -106,4 +107,13 @@ test('grouping puts archived-area identities in Other, drops archived identities
   expect(g2.at(-1)!.area).toBeNull()
   const hidden = identitiesByArea(archiveIdentity(s, first(s).id))
   expect(hidden.flatMap((g) => g.identities).some((i) => i.id === first(s).id)).toBe(false)
+})
+
+test('fillTicks sets all 4 for today only', () => {
+  const s0 = seed()
+  const id = first(s0).id
+  const s = toggleTick(s0, id, 0, '2026-12-07')
+  const f = fillTicks(s, id, TODAY)
+  expect(ticksOf(f, id, TODAY)).toEqual([true, true, true, true])
+  expect(ticksOf(f, id, '2026-12-07')).toEqual([true, false, false, false])
 })
