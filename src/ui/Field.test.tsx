@@ -37,6 +37,14 @@ test('Field cuts paste at limit by grapheme count', async () => {
   expect(screen.getByText('Cut to 100 characters')).toBeInTheDocument()
 })
 
+test('Field queues one cut toast while typing past the limit', async () => {
+  const user = userEvent.setup()
+  render(<Harness initial={'a'.repeat(100)} />)
+  await user.type(screen.getByRole('textbox', { name: 'New card' }), 'bcdef')
+  const texts = useApp.getState().ui.toasts.map((t) => t.text)
+  expect(texts.filter((t) => t === 'Cut to 100 characters')).toHaveLength(1)
+})
+
 test('Field submits on Enter', async () => {
   const user = userEvent.setup()
   const onSubmit = vi.fn()

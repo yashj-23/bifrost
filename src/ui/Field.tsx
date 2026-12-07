@@ -27,7 +27,12 @@ export function Field({ value, onChange, max, placeholder, ariaLabel, onSubmit, 
 
   function change(e: ChangeEvent<HTMLInputElement>) {
     const { text, cut } = clampText(e.target.value, max)
-    if (cut) useApp.getState().toast(`Cut to ${max} characters`)
+    if (cut) {
+      // One cut toast at a time: a toast per extra keystroke would pile up and hold back later toasts (Undo).
+      const { toast, ui } = useApp.getState()
+      const text = `Cut to ${max} characters`
+      if (!ui.toasts.some((t) => t.text === text)) toast(text)
+    }
     onChange(text)
   }
 
