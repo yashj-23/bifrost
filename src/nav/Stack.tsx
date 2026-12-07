@@ -84,7 +84,7 @@ export function pop(): void {
   nav.feedback.play('close')
   const card = src ? refind(src, under) : null
   if (card) card.style.visibility = 'hidden'
-  const anims = layer && under && card ? zoomOut(card.getBoundingClientRect(), layer, under) : []
+  const anims = layer && under && card ? zoomOut(card, layer, under) : []
   void settled(anims).then(() => {
     const now = useApp.getState()
     useApp.getState().setUi({ stack: now.ui.stack.slice(0, level - 1) as StackT, moving: false })

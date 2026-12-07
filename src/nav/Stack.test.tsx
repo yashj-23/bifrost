@@ -196,3 +196,49 @@ test('a page layer carries the card colour as --a, never :root', async () => {
   expect(layer.style.getPropertyValue('--a')).toBe('#22C55E')
   expect(document.documentElement.style.getPropertyValue('--a')).toBe('')
 })
+
+test('pop measures the card after the shrunk layer underneath is let go, so the ghost lands on the real card', async () => {
+  // Live (not cancelled) animations per element; Home's view is held at scale(.92) by zoomIn's fill-forwards.
+  const live = new Map<Element, Set<Animation>>()
+  Element.prototype.animate = function (this: Element, keyframes: Keyframe[] | PropertyIndexedKeyframes | null) {
+    const set = live.get(this) ?? new Set<Animation>()
+    live.set(this, set)
+    const anim = { finished: Promise.resolve(), cancel: () => set.delete(anim) } as unknown as Animation
+    set.add(anim)
+    calls.push({ el: this, keyframes: keyframes as Keyframe[], resolve: () => {} })
+    return anim
+  } as Element['animate']
+  Element.prototype.getAnimations = function (this: Element) {
+    return [...(live.get(this) ?? [])]
+  }
+  const rect = (left: number, top: number, width: number, height: number) =>
+    ({ left, top, width, height, right: left + width, bottom: top + height, x: left, y: top }) as DOMRect
+  const getRect = Element.prototype.getBoundingClientRect
+  Element.prototype.getBoundingClientRect = function (this: Element) {
+    if (this.classList.contains('layer')) return rect(0, 0, 400, 800)
+    if (this.getAttribute('data-nav') === navKey(TODO)) {
+      const home = this.closest('.zstack > .view')
+      const shrunk = home ? (live.get(home)?.size ?? 0) > 0 : false
+      // Under a scale(.92) with origin 50% 30%: smaller and moved toward the origin.
+      return shrunk ? rect(32 + 0.08 * 168, 400 - 0.08 * 160, 200 * 0.92, 100 * 0.92) : rect(40, 400, 200, 100)
+    }
+    return getRect.call(this)
+  }
+  try {
+    const user = userEvent.setup()
+    const { container } = render(<App />)
+    await user.click(screen.getByRole('button', { name: 'To-do card' }))
+    await waitFor(() => expect(useApp.getState().ui.moving).toBe(false))
+    const homeView = container.querySelector('.zstack > .view') as HTMLElement
+    expect(homeView.getAnimations()).toHaveLength(1)
+
+    calls = []
+    act(() => pop())
+    await waitFor(() => expect(stackLength()).toBe(0))
+    const ghost = calls.find((c) => c.el.classList.contains('ghost'))
+    expect(ghost?.keyframes.at(-1)).toEqual({ transform: 'translate(40px, 400px) scale(0.5, 0.125)' })
+  } finally {
+    Element.prototype.getBoundingClientRect = getRect
+    delete (Element.prototype as Partial<Element>).getAnimations
+  }
+})

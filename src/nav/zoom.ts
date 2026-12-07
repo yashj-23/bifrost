@@ -67,10 +67,13 @@ export function zoomIn(ghostFrom: DOMRect, layer: HTMLElement, under: HTMLElemen
   ]
 }
 
-/** The reverse, back into the card at `ghostTo`. The page keeps any pinch scale it had as its start. */
-export function zoomOut(ghostTo: DOMRect, layer: HTMLElement, under: HTMLElement): Animation[] {
+/** The reverse, back into `card`. The page keeps any pinch scale it had as its start. The card is measured only
+ * after the layer underneath is let go of its scale(.92), so the ghost lands on the card's real, unscaled box; the
+ * .92 → 1 keyframes below start in the same frame, so nothing flickers. */
+export function zoomOut(card: Element, layer: HTMLElement, under: HTMLElement): Animation[] {
   const view = viewOf(layer)
   under.getAnimations?.().forEach((a) => a.cancel())
+  const ghostTo = card.getBoundingClientRect()
   if (reducedMotion()) return run(view, [{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, easing: 'linear', fill: 'forwards' })
   return [
     ...ghost(layer, [{ transform: 'none' }, { transform: boxAt(ghostTo, layer) }], POP_MS),
