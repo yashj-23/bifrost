@@ -112,7 +112,21 @@ test('zoom frame budget @perf', async ({ page }, info) => {
     longTaskMs: longTasks.map((d) => Math.round(d)),
   }
   console.log(`[perf] ${info.project.name} zoom push+pop at ${rate}x CPU: ${JSON.stringify(result)}`)
+  // One level deeper: To-do → the Study area page and back (slice B).
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate })
+  await todoCard(page).click()
+  await settled(page)
+  const area = await record(page, async () => {
+    await page.locator('.layer').last().locator('.fd').first().click()
+    await expect(page.locator('.layer .next')).toBeVisible()
+    await settled(page)
+    await page.locator('.layer').last().getByRole('button', { name: 'Back' }).click()
+    await settled(page)
+  })
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+  console.log(`[perf] ${info.project.name} area page push+pop at ${rate}x CPU: ${JSON.stringify(area)}`)
   if (weak) return // the weak run reports; the fast run holds the budget
+  expect(area.worstMs).toBeLessThanOrEqual(50)
 
   expect(deltas.length).toBeGreaterThan(30)
   expect(result.medianMs).toBeLessThanOrEqual(BUDGET.median)
