@@ -11,10 +11,12 @@ export interface DotGridProps {
   color: string
   className?: string
   flowers?: boolean
+  /** The streak rule: a day counts with at least this many ticks (for the spoken count). */
+  min?: number
 }
 
-export function DotGrid({ days, color, className = 'hcal', flowers = false }: DotGridProps) {
-  const kept = days.filter((d) => !d.beforeStart && d.active && d.level > 0).length
+export function DotGrid({ days, color, className = 'hcal', flowers = false, min = 1 }: DotGridProps) {
+  const kept = days.filter((d) => !d.beforeStart && d.active && d.level >= min).length
   return (
     <span className={`${className}${flowers ? ' fl' : ''}`} style={cssVars({ '--a': color })} role="img" aria-label={`${kept} of ${days.length} days`}>
       {days.map((d, i) => {

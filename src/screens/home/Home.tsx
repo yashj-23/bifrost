@@ -121,7 +121,7 @@ export function Home() {
           <span className="ct">Streaks</span>
           <span className="mgr">
             {ids.map((i) => (
-              <DotGrid key={i.id} className="mg" days={identityDays(data, i.id, today, 28)} color={i.color} />
+              <DotGrid key={i.id} className="mg" days={identityDays(data, i.id, today, 28)} color={i.color} min={data.settings.streakMinTicks} />
             ))}
           </span>
           <span className="cm">{ids[0] ? streakStats(identityDays(data, ids[0].id, today, 35), data.settings.streakMinTicks, today).counted : 0} of last 35 days</span>

@@ -133,7 +133,7 @@ export function StreaksSection() {
                 <span>{row.name}</span>
                 <Icon name="chev" />
               </span>
-              <DotGrid days={row.days} color={row.color} flowers={mode === 'flowers'} />
+              <DotGrid days={row.days} color={row.color} flowers={mode === 'flowers'} min={data.settings.streakMinTicks} />
             </button>
             {row.off ? (
               <span className="ck off">Day off</span>

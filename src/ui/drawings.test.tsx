@@ -70,6 +70,11 @@ test('dots use 5 levels', () => {
   expect([...container.querySelectorAll('i')].map((i) => i.className)).toEqual(['l0', 'l1', 'l2', 'l3', 'l4 t'])
 })
 
+test('the dot grid names the days that meet the streak rule', () => {
+  render(<DotGrid days={days([1, 2, 3, 4, 0])} color="#f0f" min={3} />)
+  expect(screen.getByRole('img', { name: '2 of 5 days' })).toBeInTheDocument()
+})
+
 test('no axe violations', async () => {
   const { container } = render(
     <>

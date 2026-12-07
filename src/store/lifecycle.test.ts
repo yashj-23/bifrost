@@ -4,6 +4,7 @@ import { createSeed } from '../domain/seed'
 import { createFakePlatform } from '../platform/fake'
 import { runDailyBackup } from './autoBackup'
 import { boot, shutdown } from './boot'
+import { openDb } from './db'
 import { startLifecycle } from './lifecycle'
 import type { Saver } from './saver'
 import { dailySnapshotIfNeeded } from './snapshots'
@@ -164,5 +165,12 @@ describe('boot', () => {
       expect(useApp.getState().ui.toasts.map((t) => t.text)).toEqual(["Daily backup couldn't be saved"]),
     )
     expect(useApp.getState().data.settings.lastBackupAt).toBeNull()
+  })
+
+  it('deletes photos that nothing uses before the daily backup reads them', async () => {
+    const db = await openDb()
+    await db.put('photos', new Blob(['old']), 'replaced')
+    await boot(createFakePlatform(), () => new Date('2026-12-08T09:00:00'), db)
+    expect(await db.getAllKeys('photos')).toEqual([])
   })
 })

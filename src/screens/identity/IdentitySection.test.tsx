@@ -80,6 +80,15 @@ test('Create needs a name and an area', async () => {
   expect(data().identities.at(-1)!.areaId).toBe(data().areas[0]!.id)
 })
 
+test('with every area archived, New identity says to add an area first', async () => {
+  useApp.setState((s) => ({ data: s.data.areas.reduce((d, a) => archiveArea(d, a.id), s.data) }))
+  const user = await openIdentity()
+  await user.click(folder('New identity'))
+  const sheet = screen.getByRole('dialog', { name: 'New identity' })
+  expect(within(sheet).getByText('Add an area first, in To-do.')).toBeInTheDocument()
+  expect(within(sheet).getByRole('button', { name: 'Create' })).toBeDisabled()
+})
+
 test('no axe violations', async () => {
   await openIdentity()
   expect(await axe(container)).toHaveNoViolations()

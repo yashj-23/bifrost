@@ -9,7 +9,7 @@ import { setPhotoDb } from './photos'
 import { startLifecycle } from './lifecycle'
 import { load, type LoadResult } from './load'
 import { createSaver } from './saver'
-import { dailySnapshotIfNeeded, listSnapshots } from './snapshots'
+import { dailySnapshotIfNeeded, gcPhotos, listSnapshots } from './snapshots'
 import { handleSaveError, setSaver, useApp } from './store'
 
 export const BACKUP_FAILED_TOAST = "Daily backup couldn't be saved"
@@ -28,6 +28,8 @@ async function snapshotDay(db: Db, day: DayKey): Promise<void> {
   } catch {
     // A missed snapshot is retried on the next open; the document itself is safe.
   }
+  // Replaced photos stay until no state or snapshot uses them: collect them before the daily backup reads every blob.
+  await gcPhotos(db, useApp.getState().data).catch(() => {})
 }
 
 /** The daily backup file; never throws ('failed' toasts). */

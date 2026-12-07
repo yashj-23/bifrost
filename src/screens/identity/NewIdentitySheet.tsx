@@ -46,6 +46,7 @@ function NewIdentityForm({ onClose }: { onClose: () => void }) {
       </label>
       <textarea id="ni-iam" className="in" aria-label="I am…" maxLength={LIMITS.iam} rows={2} placeholder="I am someone who…" value={iam} onChange={(e) => setIam(e.target.value)} />
       <h4>Area</h4>
+      {areas.length === 0 && <p className="lab">Add an area first, in To-do.</p>}
       <div className="chips" role="group" aria-label="Area">
         {areas.map((a) => (
           <Chip key={a.id} pressed={a.id === areaId} onClick={() => setAreaId(a.id)}>
@@ -59,7 +60,9 @@ function NewIdentityForm({ onClose }: { onClose: () => void }) {
         <button type="button" className="ghost" onClick={onClose}>
           Cancel
         </button>
-        <button className="solid">Create</button>
+        <button className="solid" disabled={!areaId}>
+          Create
+        </button>
       </div>
     </form>
   )
