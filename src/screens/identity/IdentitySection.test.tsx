@@ -80,13 +80,48 @@ test('Create needs a name and an area', async () => {
   expect(data().identities.at(-1)!.areaId).toBe(data().areas[0]!.id)
 })
 
-test('with every area archived, New identity says to add an area first', async () => {
+test('New folder makes a new area with the identity in it, and says it shows in To-do', async () => {
+  const user = await openIdentity()
+  const areas = data().areas.length
+  await user.click(folder('New identity'))
+  const sheet = screen.getByRole('dialog', { name: 'New identity' })
+  await user.type(within(sheet).getByLabelText('Identity name'), 'Swimmer')
+  await user.click(within(sheet).getByRole('button', { name: '+ New folder' }))
+  expect(within(sheet).getByText('It also shows in To-do.')).toBeInTheDocument()
+  const create = within(sheet).getByRole('button', { name: 'Create' })
+  expect(create).toBeDisabled()
+  await user.type(within(sheet).getByLabelText('Folder name'), 'Swimming')
+  await user.click(create)
+  expect(data().areas).toHaveLength(areas + 1)
+  const swim = data().areas.at(-1)!
+  expect(swim).toMatchObject({ name: 'Swimming', archived: false })
+  expect(data().identities.at(-1)).toMatchObject({ name: 'Swimmer', areaId: swim.id })
+  expect(folders().map((f) => f.querySelector('b')!.textContent)).toContain('Swimming')
+})
+
+test('a new folder named like a live area reuses that area', async () => {
+  const user = await openIdentity()
+  const areas = data().areas.length
+  await user.click(folder('New identity'))
+  const sheet = screen.getByRole('dialog', { name: 'New identity' })
+  await user.type(within(sheet).getByLabelText('Identity name'), 'Night Owl')
+  await user.click(within(sheet).getByRole('button', { name: '+ New folder' }))
+  await user.type(within(sheet).getByLabelText('Folder name'), ' study ')
+  await user.click(within(sheet).getByRole('button', { name: 'Create' }))
+  expect(data().areas).toHaveLength(areas)
+  expect(data().identities.at(-1)!.areaId).toBe(data().areas.find((a) => a.name === 'Study')!.id)
+})
+
+test('with every area archived, New identity starts on New folder', async () => {
   useApp.setState((s) => ({ data: s.data.areas.reduce((d, a) => archiveArea(d, a.id), s.data) }))
   const user = await openIdentity()
   await user.click(folder('New identity'))
   const sheet = screen.getByRole('dialog', { name: 'New identity' })
-  expect(within(sheet).getByText('Add an area first, in To-do.')).toBeInTheDocument()
-  expect(within(sheet).getByRole('button', { name: 'Create' })).toBeDisabled()
+  expect(within(sheet).getByRole('button', { name: '+ New folder' })).toHaveAttribute('aria-pressed', 'true')
+  await user.type(within(sheet).getByLabelText('Identity name'), 'Swimmer')
+  await user.type(within(sheet).getByLabelText('Folder name'), 'Swimming')
+  await user.click(within(sheet).getByRole('button', { name: 'Create' }))
+  expect(data().identities.at(-1)!.areaId).toBe(data().areas.at(-1)!.id)
 })
 
 test('no axe violations', async () => {
