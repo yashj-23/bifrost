@@ -90,3 +90,31 @@ test('trackpad pinch (ctrl+wheel) closes below 0.9', () => {
     vi.useRealTimers()
   }
 })
+
+function Live(props: { onClose: () => void; onProgress: (q: number) => void; onSpringBack: () => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  usePinch(ref, props.onClose, { origin: () => ({ x: 120, y: 300 }), onProgress: props.onProgress, onSpringBack: props.onSpringBack })
+  return <div ref={ref} data-testid="view" />
+}
+
+test('v0.2.1 live pinch: shrinks toward its card, rounds its corners, drives the layer underneath', async () => {
+  const onProgress = vi.fn()
+  const onSpringBack = vi.fn()
+  render(<Live onClose={() => {}} onProgress={onProgress} onSpringBack={onSpringBack} />)
+  const view = screen.getByTestId('view')
+  touch(view, 'touchstart', [0, 100])
+  expect(view.style.transformOrigin).toBe('120px 300px')
+  expect(view).toHaveClass('pinching')
+  touch(view, 'touchmove', [0, 85])
+  expect(view.style.transform).toBe('scale(0.85)')
+  expect(onProgress).toHaveBeenLastCalledWith(expect.closeTo(0.5, 5))
+  touch(view, 'touchmove', [0, 40])
+  expect(onProgress).toHaveBeenLastCalledWith(1)
+  touch(view, 'touchmove', [0, 95])
+  touch(view, 'touchend', [])
+  expect(onSpringBack).toHaveBeenCalledTimes(1)
+  await Promise.resolve()
+  await Promise.resolve()
+  expect(view).not.toHaveClass('pinching')
+  expect(view.style.transformOrigin).toBe('')
+})

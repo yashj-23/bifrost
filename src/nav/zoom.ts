@@ -1,15 +1,20 @@
-// The zoom (TECH-DESIGN §6, motion-and-sound.md rules 1 and 3): a ghost of the card (its glow and rounded
-// rectangle) grows with translate()+scale() from the card's rect to full screen, the page fades and rises in over
-// the second half, the layer underneath goes to scale(.92) and opacity .3. Only transform and opacity animate.
+// The zoom (TECH-DESIGN §6, motion-and-sound.md rules 1 and 3), v0.2.1 = Yash's pick M2 "light bloom"
+// (design/motion-lab): a flash of the card's colour blooms out of it while a ghost of the card grows to full
+// screen; the page fades in at once and its first blocks rise one after another; Home sinks to scale(.95) and
+// dims. Going back, the page shrinks into its own card (from wherever a live pinch left it) and the ghost lands
+// on the card. Only transform and opacity animate.
 export const EASE = 'cubic-bezier(.22,1,.36,1)'
-export const PUSH_MS = 560
-export const POP_MS = 460
+export const PUSH_MS = 600
+export const POP_MS = 520
 const FADE_MS = 150
 const BOUNCE_MS = 380
-const UNDER_SCALE = 'scale(.92)'
-const UNDER_OPACITY = 0.3
-/** Where the page content starts from (and goes back to): a little lower and smaller. */
-const PAGE_FROM = 'translateY(24px) scale(.96)'
+const BLOOM_MS = 760
+const BLOOM_SIZE = 140
+const RISE_MS = 520
+const UNDER_SCALE = 0.95
+const UNDER_OPACITY = 0.25
+const UNDER_COVERED = { transform: 'scale(.95)', opacity: UNDER_OPACITY }
+const round = (n: number) => +n.toFixed(4)
 
 function reducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -45,51 +50,92 @@ function ghost(layer: HTMLElement, keyframes: Keyframe[], duration: number): Ani
   return anims
 }
 
+/** A soft disc of the card's colours, centred on the card, that swells and fades. Removed when done. */
+function bloom(layer: HTMLElement, r: DOMRect): Animation[] {
+  const l = layer.getBoundingClientRect()
+  const b = document.createElement('div')
+  b.className = 'bloom'
+  b.setAttribute('aria-hidden', 'true')
+  b.style.left = `${r.left - l.left + r.width / 2 - BLOOM_SIZE / 2}px`
+  b.style.top = `${r.top - l.top + r.height / 2 - BLOOM_SIZE / 2}px`
+  layer.prepend(b)
+  const anims = run(
+    b,
+    [
+      { transform: 'scale(.4)', opacity: 0 },
+      { transform: 'scale(4)', opacity: 0.95, offset: 0.35 },
+      { transform: 'scale(9)', opacity: 0 },
+    ],
+    { duration: BLOOM_MS, easing: 'cubic-bezier(.2,.8,.3,1)' },
+  )
+  const done = anims[0]?.finished
+  if (done) void done.then(() => b.remove(), () => b.remove())
+  else b.remove()
+  return anims
+}
+
+/** Opens a layer out of the card at `ghostFrom`. Returns the animations the stack waits for (the bloom and the
+ * rising blocks finish on their own, so taps are not held up by decoration). */
 export function zoomIn(ghostFrom: DOMRect, layer: HTMLElement, under: HTMLElement): Animation[] {
   const view = viewOf(layer)
   if (reducedMotion()) return run(view, [{ opacity: 0 }, { opacity: 1 }], { duration: FADE_MS, easing: 'linear' })
+  bloom(layer, ghostFrom)
+  const blocks = [...(view.firstElementChild?.children ?? [])].slice(0, 6)
+  blocks.forEach((el, i) =>
+    run(el, [{ transform: 'translateY(22px) scale(.98)', opacity: 0 }, { transform: 'none', opacity: 1 }], {
+      duration: RISE_MS,
+      delay: 200 + i * 45,
+      easing: EASE,
+      fill: 'backwards',
+    }),
+  )
   return [
     ...ghost(layer, [{ transform: boxAt(ghostFrom, layer) }, { transform: 'none' }], PUSH_MS),
-    ...run(
-      view,
-      [
-        { transform: PAGE_FROM, opacity: 0 },
-        { transform: PAGE_FROM, opacity: 0, offset: 0.5 },
-        { transform: 'none', opacity: 1 },
-      ],
-      { duration: PUSH_MS, easing: EASE },
-    ),
-    ...run(under, [{ transform: 'scale(1)', opacity: 1 }, { transform: UNDER_SCALE, opacity: UNDER_OPACITY }], {
-      duration: PUSH_MS,
-      easing: EASE,
-      fill: 'forwards',
-    }),
+    ...run(view, [{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], { duration: PUSH_MS, easing: 'ease-out' }),
+    ...run(under, [{ transform: 'scale(1)', opacity: 1 }, UNDER_COVERED], { duration: PUSH_MS, easing: EASE, fill: 'forwards' }),
   ]
 }
 
-/** The reverse, back into `card`. The page keeps any pinch scale it had as its start. The card is measured only
- * after the layer underneath is let go of its scale(.92), so the ghost lands on the card's real, unscaled box; the
- * .92 → 1 keyframes below start in the same frame, so nothing flickers. */
+/** The layer underneath during a live pinch: q = 0 is fully covered, q = 1 is back to normal. Inline styles, so
+ * the forwards-filling cover animation is cancelled first. zoomOut() picks these values up and clears them. */
+export function underAt(under: HTMLElement, q: number): void {
+  under.getAnimations?.().forEach((a) => a.cancel())
+  under.style.transform = `scale(${round(UNDER_SCALE + (1 - UNDER_SCALE) * q)})`
+  under.style.opacity = String(round(UNDER_OPACITY + (1 - UNDER_OPACITY) * q))
+}
+
+/** The page's current transform as one with origin 0 0: a live pinch leaves scale(s) about the card's centre. */
+function startOf(view: HTMLElement): string {
+  const s = /^scale\(([\d.]+)\)$/.exec(view.style.transform)?.[1]
+  const o = /^([-\d.]+)px ([-\d.]+)px$/.exec(view.style.transformOrigin)
+  if (!s) return view.style.transform || 'none'
+  const k = Number(s)
+  const [x, y] = o ? [Number(o[1]), Number(o[2])] : [0, 0]
+  return `translate(${round(x * (1 - k))}px, ${round(y * (1 - k))}px) scale(${k})`
+}
+
+/** The reverse, back into `card`, starting from where a live pinch left the page and the layer underneath. The card
+ * is measured only after the layer underneath is let go of its cover scale, so the ghost lands on the card's real,
+ * unscaled box; the under keyframes below start in the same frame, so nothing flickers. */
 export function zoomOut(card: Element, layer: HTMLElement, under: HTMLElement): Animation[] {
   const view = viewOf(layer)
+  const live = under.style.transform ? { transform: under.style.transform, opacity: Number(under.style.opacity || 1) } : null
   under.getAnimations?.().forEach((a) => a.cancel())
+  under.style.transform = ''
+  under.style.opacity = ''
+  const from = startOf(view)
+  view.style.transformOrigin = '0px 0px'
   const ghostTo = card.getBoundingClientRect()
   if (reducedMotion()) return run(view, [{ opacity: 1 }, { opacity: 0 }], { duration: FADE_MS, easing: 'linear', fill: 'forwards' })
+  const to = boxAt(ghostTo, layer)
   return [
-    ...ghost(layer, [{ transform: 'none' }, { transform: boxAt(ghostTo, layer) }], POP_MS),
-    ...run(
-      view,
-      [
-        { transform: view.style.transform || 'none', opacity: 1 },
-        { opacity: 0, offset: 0.6 },
-        { transform: PAGE_FROM, opacity: 0 },
-      ],
-      { duration: POP_MS, easing: EASE, fill: 'forwards' },
-    ),
-    ...run(under, [{ transform: UNDER_SCALE, opacity: UNDER_OPACITY }, { transform: 'scale(1)', opacity: 1 }], {
+    ...ghost(layer, [{ transform: from }, { transform: to }], POP_MS),
+    ...run(view, [{ transform: from, opacity: 1 }, { opacity: 0, offset: 0.55 }, { transform: to, opacity: 0 }], {
       duration: POP_MS,
       easing: EASE,
+      fill: 'forwards',
     }),
+    ...run(under, [live ?? UNDER_COVERED, { transform: 'scale(1)', opacity: 1 }], { duration: POP_MS, easing: EASE }),
   ]
 }
 

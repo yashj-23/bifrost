@@ -1,14 +1,14 @@
 // The layer stack (TECH-DESIGN §6): Home, then at most a section (L2), then one page (L3). push() zooms a page
 // out of the tapped card, pop() zooms it back into the same card (found again by data-nav) and bounces it.
 // While anything moves, taps on push/pop are ignored and the moving layers carry `.moving` (no blur).
-import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from 'react'
 import type { Feedback } from '../feedback/feedback'
 import { silentFeedback } from '../feedback/silent'
 import { useApp } from '../store/store'
 import { useFeedback } from '../ui/feedbackContext'
 import { isL2, navKey, type Route, type Stack as StackT } from './routes'
-import { usePinch } from './usePinch'
-import { bounce, settled, zoomIn, zoomOut } from './zoom'
+import { usePinch, type PinchLive } from './usePinch'
+import { bounce, settled, underAt, zoomIn, zoomOut } from './zoom'
 import './Stack.css'
 
 const DEFAULT_ACCENT = '#3B82F6'
@@ -20,7 +20,7 @@ type Source = { el: HTMLElement; key: string }
 const nav = {
   sources: [] as Source[],
   /** A push waiting for its layer to be in the DOM (the Stack's layout effect runs the zoom). */
-  pending: null as null | { from: HTMLElement; rect: DOMRect; accent: string },
+  pending: null as null | { from: HTMLElement; rect: DOMRect; accent: string; accent2: string },
   prepared: null as Route | null,
   /** views[0] = Home's view; layers[n] = the layer at level n. */
   views: [] as (HTMLElement | null)[],
@@ -66,7 +66,8 @@ export function push(route: Route, from: Element): void {
   }
   const el = from as HTMLElement
   nav.sources[ui.stack.length] = { el, key: navKey(route) }
-  nav.pending = { from: el, rect: el.getBoundingClientRect(), accent: getComputedStyle(el).getPropertyValue('--a').trim() }
+  const cs = getComputedStyle(el)
+  nav.pending = { from: el, rect: el.getBoundingClientRect(), accent: cs.getPropertyValue('--a').trim(), accent2: cs.getPropertyValue('--b').trim() }
   setUi({ stack: [...ui.stack, route] as StackT, moving: true })
   if (nav.prepared) setPrepared(null)
   nav.feedback.play('open')
@@ -141,7 +142,10 @@ export function Stack({ home, render }: StackProps) {
     const level = stack.length
     const layer = nav.layers[level]
     const under = nav.views[level - 1]
-    if (layer) layer.style.setProperty('--a', p.accent || DEFAULT_ACCENT)
+    if (layer) {
+      layer.style.setProperty('--a', p.accent || DEFAULT_ACCENT)
+      layer.style.setProperty('--b', p.accent2 || p.accent || DEFAULT_ACCENT)
+    }
     p.from.style.visibility = 'hidden'
     const anims = layer && under ? zoomIn(p.rect, layer, under) : []
     void settled(anims).then(() => setUi({ moving: false }))
@@ -190,9 +194,34 @@ interface LayerProps {
   children: ReactNode
 }
 
+/** The live pinch for the layer at `level`: it shrinks toward the card it came out of, and the layer underneath
+ * comes back as the fingers close. Ignored while something moves. */
+function pinchFor(level: number): PinchLive {
+  const under = () => nav.views[level - 1] ?? null
+  return {
+    origin() {
+      const src = nav.sources[level - 1]
+      const view = nav.views[level]
+      if (!src || !view || useApp.getState().ui.moving) return null
+      const r = refind(src, under()).getBoundingClientRect()
+      const v = view.getBoundingClientRect()
+      return { x: Math.round(r.left - v.left + r.width / 2), y: Math.round(r.top - v.top + r.height / 2) }
+    },
+    onProgress(q) {
+      const u = under()
+      if (u && !useApp.getState().ui.moving) underAt(u, q)
+    },
+    onSpringBack() {
+      const u = under()
+      if (u && !useApp.getState().ui.moving) underAt(u, 0)
+    },
+  }
+}
+
 function Layer({ level, covered = false, moving = false, hidden = false, children }: LayerProps) {
   const view = useRef<HTMLDivElement>(null)
-  usePinch(view, pop)
+  const live = useMemo(() => pinchFor(level), [level])
+  usePinch(view, pop, live)
   return (
     <div
       ref={(el) => {

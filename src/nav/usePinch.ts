@@ -1,5 +1,7 @@
 // Pinch out = up one level (prototype pinch()): two fingers scale the view between 0.7 and 1; let go below 0.88
 // and it closes, otherwise it springs back. A trackpad pinch arrives as ctrl+wheel and closes below 0.9.
+// v0.2.1 (Yash: "more seamless"): with `live`, the page shrinks toward its own card (origin), its corners round
+// (.pinching) and onProgress(q) lets the layer underneath come back as the fingers close (q: 0 open .. 1 at 0.7).
 import { useEffect, useRef, type RefObject } from 'react'
 import { EASE } from './zoom'
 
@@ -13,11 +15,21 @@ type Pt = { clientX: number; clientY: number }
 const dist = (t: ArrayLike<Pt>) => Math.hypot(t[0]!.clientX - t[1]!.clientX, t[0]!.clientY - t[1]!.clientY)
 const clamp = (s: number) => Math.max(MIN, Math.min(1, s))
 
-export function usePinch(ref: RefObject<HTMLElement | null>, onClose: () => void): void {
+export interface PinchLive {
+  /** The point the page shrinks toward, in the view's own box (its card's centre). */
+  origin: () => { x: number; y: number } | null
+  onProgress: (q: number) => void
+  /** Released above the close line: the page springs back, so the layer underneath goes back under cover. */
+  onSpringBack: () => void
+}
+
+export function usePinch(ref: RefObject<HTMLElement | null>, onClose: () => void, live?: PinchLive): void {
   const close = useRef(onClose)
+  const hooks = useRef(live)
   useEffect(() => {
     close.current = onClose
-  }, [onClose])
+    hooks.current = live
+  }, [onClose, live])
 
   useEffect(() => {
     const el = ref.current
@@ -27,17 +39,39 @@ export function usePinch(ref: RefObject<HTMLElement | null>, onClose: () => void
     let wz = 1
     let wt: ReturnType<typeof setTimeout> | undefined
 
+    const begin = () => {
+      const o = hooks.current?.origin()
+      if (!o) return
+      el.style.transformOrigin = `${o.x}px ${o.y}px`
+      el.classList.add('pinching')
+    }
+    const follow = (s: number) => {
+      el.style.transform = `scale(${s})`
+      hooks.current?.onProgress(Math.min(1, (1 - s) / (1 - MIN)))
+    }
+    const springBack = (from: number) => {
+      hooks.current?.onSpringBack()
+      const a = from < 1 && typeof el.animate === 'function' ? el.animate([{ transform: `scale(${from})` }, { transform: 'none' }], { duration: SPRING_MS, easing: EASE }) : null
+      el.style.transform = ''
+      const off = () => {
+        el.classList.remove('pinching')
+        el.style.transformOrigin = ''
+      }
+      if (a) void a.finished.then(off, off)
+      else off()
+    }
     const start = (e: TouchEvent) => {
       if (e.touches.length === 2) {
         p0 = dist(e.touches)
         scale = 1
+        begin()
       }
     }
     const move = (e: TouchEvent) => {
       if (e.touches.length !== 2 || !p0) return
       e.preventDefault()
       scale = clamp(dist(e.touches) / p0)
-      el.style.transform = `scale(${scale})`
+      follow(scale)
     }
     const end = (e: TouchEvent) => {
       if (!p0 || e.touches.length) return
@@ -46,21 +80,19 @@ export function usePinch(ref: RefObject<HTMLElement | null>, onClose: () => void
         close.current()
         return
       }
-      if (scale < 1 && typeof el.animate === 'function') {
-        el.animate([{ transform: `scale(${scale})` }, { transform: 'none' }], { duration: SPRING_MS, easing: EASE })
-      }
-      el.style.transform = ''
+      springBack(scale)
       scale = 1
     }
     const wheel = (e: WheelEvent) => {
       if (!e.ctrlKey) return
       e.preventDefault()
+      if (wz === 1) begin()
       wz = Math.min(1, wz - e.deltaY * 0.01)
-      el.style.transform = `scale(${Math.max(MIN, wz)})`
+      follow(Math.max(MIN, wz))
       clearTimeout(wt)
       wt = setTimeout(() => {
         if (wz < WHEEL_CLOSE_BELOW) close.current()
-        else el.style.transform = ''
+        else springBack(Math.max(MIN, wz))
         wz = 1
       }, WHEEL_SETTLE_MS)
     }
