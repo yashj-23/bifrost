@@ -5,6 +5,7 @@ import type { AppState, DayKey } from '../domain/types'
 import type { Platform } from '../platform/types'
 import { readPhotoDataUrls, runDailyBackup } from './autoBackup'
 import { openDb, writeDoc, type Db } from './db'
+import { setPhotoDb } from './photos'
 import { startLifecycle } from './lifecycle'
 import { load, type LoadResult } from './load'
 import { createSaver } from './saver'
@@ -49,6 +50,7 @@ async function backupDay(p: Platform, db: Db, day: DayKey, at: Date): Promise<vo
 export async function boot(p: Platform, now: () => Date, db?: Db): Promise<LoadResult> {
   shutdown()
   db ??= await openDb()
+  setPhotoDb(db)
   const at = now()
   const result = await load(db, at)
   // A newer or unreadable document is never saved over: no saver, no lifecycle.
