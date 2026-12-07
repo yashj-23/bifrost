@@ -7,6 +7,6 @@
 .sheet h3{margin:0 0 4px;font-size:20px}.sheet p{margin:0 0 14px;font-size:13.5px;color:var(--mut)}
 .sheet h4{margin:14px 0 6px;font-size:13px;color:var(--mut)}.sheet ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14.5px}
 .sheet form{display:grid;gap:6px}
-.in,.sheet textarea,.edr input{width:100%;min-height:44px;border:0;border-radius:14px;background:#ffffff10;color:var(--ink);font:15px/1.35 Geist;padding:10px 12px;outline:none;resize:none}
+.in,.sheet textarea,.edr input{width:100%;min-height:44px;border:0;border-radius:14px;background:#ffffff10;color:var(--ink);font:15px/1.35 var(--font);padding:10px 12px;outline:none;resize:none}
 .in:focus,.sheet textarea:focus,.edr input:focus{box-shadow:0 0 0 1.5px var(--a)}
 .row2{display:flex;gap:8px;margin:6px 0 -20px;padding:10px 0 20px;position:sticky;bottom:-20px;background:linear-gradient(transparent,#1d1e25 28%)}.row2 button{flex:1;min-height:50px;border-radius:25px;font-weight:700}.ghost{background:#33343c}.solid{background:var(--a);color:#fff}
