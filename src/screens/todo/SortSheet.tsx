@@ -1,6 +1,6 @@
 // Sort it: one item at a time, one tap to send it somewhere. The pass goes through the items that were in the dump
 // when it opened (a snapshot of ids), so things added meanwhile wait for the next pass.
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { orderedAreas } from '../../domain/areas'
 import { sortItem, suggestArea, TYPES, type SortTarget } from '../../domain/dump'
 import type { Id } from '../../domain/types'
@@ -27,11 +27,18 @@ function SortPass({ onClose }: { onClose: () => void }) {
   const today = useApp((s) => s.today)
   const data = useApp((s) => s.data)
   const feedback = useFeedback()
+  const choices = useRef<HTMLDivElement>(null)
 
   // Skip ids that are gone (deleted elsewhere while sorting).
   let at = i
   while (at < ids.length && !dump.some((d) => d.id === ids[at])) at++
   const item = dump.find((d) => d.id === ids[at])
+
+  // Each new item: focus its first choice, so focus stays in the sheet (the tapped chip may be gone).
+  useEffect(() => {
+    if (at > 0) choices.current?.querySelector<HTMLElement>('button')?.focus()
+  }, [at])
+
   if (!item) return null
 
   const areas = orderedAreas(data, today)
@@ -62,7 +69,7 @@ function SortPass({ onClose }: { onClose: () => void }) {
         <b>{item.text}</b>
       </div>
       <h4>Move it to</h4>
-      <div className="pins">
+      <div className="pins" ref={choices}>
         {suggested && (
           <button type="button" className="pin sug" style={cssVars({ '--a': suggested.color })} onClick={() => send({ kind: 'area', areaId: suggested.id })}>
             Move to {suggested.name}?

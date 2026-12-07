@@ -52,6 +52,8 @@ test('Sort it shows the count and time, and routes each choice', async () => {
   await user.click(screen.getByRole('button', { name: new RegExp(`Sort it.*${n} items · about ${Math.ceil(n / 2)} min`) }))
   expect(within(sortDialog()).getByText(`1 of ${n} · where does this go?`)).toBeInTheDocument()
   await user.click(within(sortDialog()).getByRole('button', { name: 'Coding · later' }))
+  // focus stays in the sheet on the next item's first choice
+  expect(within(sortDialog()).getAllByRole('button')[0]).toHaveFocus()
   await user.click(within(sortDialog()).getByRole('button', { name: 'Notes' }))
   await user.click(within(sortDialog()).getByRole('button', { name: 'Bin it' }))
   await user.click(within(sortDialog()).getByRole('button', { name: 'Keep for now' }))
