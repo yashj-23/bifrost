@@ -109,3 +109,15 @@ export function homeDayN(s: AppState, today: DayKey): number {
   return Math.max(0, ...s.identities.filter((i) => i.onHome && !i.archived).map((i) => streakStats(allIdentityDays(s, i.id, today), min, today).current))
 }
 
+
+/** The current streaks of live identities that would change if the rule became `newMin`. */
+export function previewRuleChange(s: AppState, newMin: number, today: DayKey): { id: Id; name: string; from: number; to: number }[] {
+  return s.identities
+    .filter((i) => !i.archived)
+    .sort((a, b) => a.order - b.order)
+    .map((i) => {
+      const all = allIdentityDays(s, i.id, today)
+      return { id: i.id, name: i.name, from: streakStats(all, s.settings.streakMinTicks, today).current, to: streakStats(all, newMin, today).current }
+    })
+    .filter((x) => x.from !== x.to)
+}

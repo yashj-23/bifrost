@@ -8,3 +8,7 @@
 .settings .ver{margin:16px 0 0;font-size:12.5px}
 .restore .pv{color:var(--ink);font-size:15px;font-weight:600}
 .restore .ask{margin-top:14px;color:var(--ink);font-weight:700;font-size:16px}
+.settings .rule{margin-bottom:18px}
+.settings .rule .seg{margin:0 0 10px}
+.settings .preview ul,.settings .preview p{margin:0 0 10px;padding:0;list-style:none;color:var(--ink);font-size:14.5px;line-height:1.5}
+.settings .acts.two{grid-template-columns:1fr 1fr}

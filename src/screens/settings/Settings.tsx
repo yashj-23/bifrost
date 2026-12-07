@@ -1,5 +1,5 @@
 // Settings, Slice A part (TECH-DESIGN §8.6): sound, volume, vibration, the daily backup switch and its last
-// date, Back up now, Restore from backup, and the version. Later slices add reminders, day start and the rest.
+// date, Back up now, Restore from backup, and the version. Slice C adds the streak rule. Later slices add reminders, day start and the rest.
 import { useState, type ChangeEvent } from 'react'
 import { readBackup, type ReadResult } from '../../domain/backup'
 import { dayKey, daysBetween } from '../../domain/dates'
@@ -9,6 +9,7 @@ import type { Db } from '../../store/db'
 import { shareBackup } from '../../store/exports'
 import { useApp } from '../../store/store'
 import { Restore, type ReadOk } from './Restore'
+import { StreakRule } from './StreakRule'
 import './Settings.css'
 
 export interface SettingsProps {
@@ -79,6 +80,7 @@ export function Settings({ db, platform, now }: SettingsProps) {
 
   return (
     <div className="settings">
+      <StreakRule />
       <h4>Backup</h4>
       <label className="snd">
         <input type="checkbox" checked={settings.autoBackup} onChange={(e) => set('autoBackup', e.currentTarget.checked)} />{' '}
