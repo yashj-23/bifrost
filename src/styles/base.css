@@ -13,7 +13,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .num{font:900 1em/1 var(--font-num)}
 .glow{position:relative;overflow:hidden;border-radius:30px;background:radial-gradient(115% 85% at 50% 125%,var(--a),transparent 62%),var(--card);box-shadow:inset 0 0 0 1px var(--line)}
 .glowt{background:radial-gradient(115% 85% at 50% -25%,var(--a),transparent 62%),var(--card)}
-.stack{display:grid;gap:12px;padding:0 12px 120px}
+.stack{display:grid;gap:16px;padding:0 12px 120px}
+/* Home's ground (B1): a faint aurora top and bottom so the space between cards is never flat black. */
+.home{min-height:100%;background:radial-gradient(100% 26% at 50% 0%,#7C5CFF1f,transparent 72%),radial-gradient(80% 22% at 15% 45%,#3B82F60f,transparent 70%),radial-gradient(80% 22% at 85% 70%,#F59E0B0b,transparent 70%),radial-gradient(100% 26% at 50% 100%,#14B8A614,transparent 72%)}
+/* The centred title (T1): an aurora shine sweeps through "Bifrost" once, then it rests. */
+.home .top{display:block;text-align:center;padding:50px 18px 16px}
+.home .top small{font-size:12.5px;letter-spacing:.01em}
+.home .brand{display:inline-block;margin:4px 0 0;font-size:31px;font-weight:700;letter-spacing:-.035em;line-height:1.05}
+.home .brand span{background:linear-gradient(100deg,#C4B5FD 0%,#93C5FD 22%,#5EEAD4 42%,#FDE68A 58%,#F4F4F6 72%,#F4F4F6 100%);background-size:250% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 2.6s .3s var(--E) forwards}
+@keyframes sheen{from{background-position:100% 0}to{background-position:0 0}}
 .intro{padding:0 22px 6px;color:var(--mut);font-size:14px;margin:0}
 .folders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px;padding:26px 16px 40px}
 .sec{padding:0 14px 14px;display:grid;gap:10px}

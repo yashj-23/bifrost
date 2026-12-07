@@ -1,4 +1,4 @@
-// Home, level 1 (APP-GUIDE §4, prototype renderHome): the date, the title and the menu, then 5 page-cards and
+// Home, level 1 (APP-GUIDE §4, prototype renderHome): the date and the centred title, then 5 page-cards and
 // the + button (rendered by App beside the stack, so it does not scroll with Home). The cards only preview; tapping one zooms into its section. Streak numbers stay 0 until plan 03
 // wires the streak maths (no fake history, TECH-DESIGN §3.2).
 import { useLayoutEffect, useRef } from 'react'
@@ -131,21 +131,26 @@ export function Home() {
   const focus = focusArea(data, areas, today)
   const ids = homeIdentities(data)
   const firstCard = playbookCards(data)[0]
-  const reminders = Math.min(data.settings.dailyCount, playbookCards(data).length)
 
   return (
-    <div ref={root}>
+    <div ref={root} className="home">
       <div className="top">
-        <div className="t">
-          <small>{dateLine(today)}</small>
-          <h2>Bifrost</h2>
-        </div>
+        <small>{dateLine(today)}</small>
+        <h2 className="brand">
+          <span>Bifrost</span>
+        </h2>
       </div>
       <div className="stack">
-        <PageCard {...opens({ s: 'overview' })} glow="#CBD5E1" title="Overview" className="ovc">
+        <PageCard {...opens({ s: 'overview' })} glow="#CBD5E1" glow2="#8B9CFF" title="Overview" className="ovc">
           <span className="ovt">Overview</span>
+          <span className="ovd" aria-hidden="true">
+            {ids.map((i) => (
+              <i key={i.id} style={cssVars({ '--c': i.color })} />
+            ))}
+          </span>
         </PageCard>
-        <PageCard {...opens({ s: 'identity' })} glow="#7C5CFF" title="Identity">
+        <PageCard {...opens({ s: 'identity' })} glow="#7C5CFF" glow2="#E05CFF" title="Identity">
+          <span className="ct">Identity</span>
           <span className="idrow">
             {ids.map((i) => (
               <span key={i.id} className="mini-ring">
@@ -158,16 +163,14 @@ export function Home() {
             Day <b className="num">0</b>
           </span>
         </PageCard>
-        <PageCard {...opens({ s: 'todo' })} glow="#3B82F6" title="To-do" style={{ minHeight: 214 }}>
-          <span className="h">
-            To-do<em>Today</em>
-          </span>
+        <PageCard {...opens({ s: 'todo' })} glow="#3B82F6" glow2="#22D3EE" title="To-do" style={{ minHeight: 200 }}>
+          <span className="ct">To-do</span>
           {focus && (
-            <span className="lab" style={{ marginTop: 14 }}>
+            <span className="lab" style={{ marginTop: 12 }}>
               {focus.name} · next
             </span>
           )}
-          <b style={{ fontSize: 22, letterSpacing: '-.02em', lineHeight: 1.15, textWrap: 'balance', marginTop: focus ? 0 : 14 }}>
+          <b className="nx" style={focus ? undefined : { marginTop: 12 }}>
             {focus ? nextLine(focus, data.steps, today) : 'Write your first step'}
           </b>
           <span className="areas">
@@ -183,10 +186,8 @@ export function Home() {
             })}
           </span>
         </PageCard>
-        <PageCard {...opens({ s: 'streaks' })} glow="#F59E0B" title="Streaks" style={{ minHeight: 176 }}>
-          <span className="h">
-            Streaks<em>0 of last 35 days</em>
-          </span>
+        <PageCard {...opens({ s: 'streaks' })} glow="#F59E0B" glow2="#F43F5E" title="Streaks" style={{ minHeight: 176 }}>
+          <span className="ct">Streaks</span>
           <span className="mgr">
             {areas.slice(0, 4).map((a) => (
               <span key={a.id} className="mg">
@@ -196,17 +197,12 @@ export function Home() {
               </span>
             ))}
           </span>
+          <span className="cm">0 of last 35 days</span>
         </PageCard>
-        <PageCard {...opens({ s: 'playbook' })} glow="#14B8A6" title="Playbook" style={{ minHeight: 150 }}>
-          <span className="h">
-            Playbook<em>{reminders === 1 ? '1 reminder today' : `${reminders} reminders today`}</em>
-          </span>
-          <span className="lab" style={{ marginTop: 14 }}>
-            Today&apos;s reminder
-          </span>
-          <b style={{ fontSize: 17, lineHeight: 1.3, fontWeight: 600, maxWidth: 290 }}>
-            {firstCard ? mainLine(firstCard.text) : 'Add your first card'}
-          </b>
+        <PageCard {...opens({ s: 'playbook' })} glow="#14B8A6" glow2="#84CC16" title="Playbook" style={{ minHeight: 150 }}>
+          <span className="ct">Playbook</span>
+          <span className="rl">Today&apos;s reminder</span>
+          <b className="rm">{firstCard ? mainLine(firstCard.text) : 'Add your first card'}</b>
         </PageCard>
       </div>
     </div>

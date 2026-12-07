@@ -1,18 +1,35 @@
-.pgc{display:flex;flex-direction:column;text-align:left;padding:18px 20px 18px;width:100%;transition:transform .25s var(--E)}
+.pgc{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 20px 18px;width:100%;transition:transform .25s var(--E)}
 .pgc:active{transform:scale(.975)}
-.pgc .h{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:650;font-weight:600}
-.pgc .h em{font-style:normal;font-size:12.5px;color:var(--mut);font-weight:500}
 .mini-ring{position:relative;width:86px;height:86px;flex:none}
 .mini-ring .ph{position:absolute;inset:12px;border-radius:50%;overflow:hidden}
-.areas{display:flex;gap:6px;margin-top:12px}
-.areas span{flex:1;padding:8px 10px;border-radius:14px;background:#ffffff0d;font-size:12px;color:var(--mut)}
+.areas{display:flex;gap:6px;margin-top:12px;width:100%}
+.areas span{flex:1;text-align:center;padding:8px 10px;border-radius:14px;background:#ffffff0d;font-size:12px;color:var(--mut)}
 .areas b{display:block;color:var(--ink);font-size:13px;font-weight:600}
 .areas i{display:block;height:3px;border-radius:2px;margin-top:6px;background:var(--off);overflow:hidden}
 .areas i::after{content:"";display:block;height:100%;width:var(--p);background:var(--c)}
-.mgr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.mgr{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
 .mg{display:grid;grid-template-columns:repeat(7,1fr);gap:2.5px}.mg i{aspect-ratio:1;border-radius:2.5px;background:var(--off)}
-.ovc{min-height:120px;justify-content:center}
+.ovc{min-height:128px;justify-content:center}
 .ovt{font-size:46px;font-weight:700;letter-spacing:-.045em;line-height:1;background:linear-gradient(180deg,#fff 30%,#9aa3b2);-webkit-background-clip:text;background-clip:text;color:transparent}
-.idrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:4px}
+.idrow{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
 .idrow .mini-ring{width:100%;height:auto;aspect-ratio:1}.idrow .mini-ring .ph{inset:11%}
 .dayb{margin-top:14px;font-size:14px;color:var(--mut);font-weight:500}.dayb b{font-size:22px;color:var(--ink);margin-left:4px;vertical-align:-2px}
+/* v0.2.1 (Yash, 2026-12-07/08): every card's text centred, less text. STYLE-BIBLE "Polish round v0.2.1". */
+.pgc .ct{font-size:17px;font-weight:600;letter-spacing:-.01em}
+.pgc .cm{margin-top:12px;font-size:12px;color:var(--mut);font-weight:500}
+.pgc .nx{font-size:21px;letter-spacing:-.02em;line-height:1.15;text-wrap:balance;margin-top:2px}
+.pgc .rl{margin-top:14px;font-size:11px;letter-spacing:.02em;color:var(--mut);font-weight:500}
+.pgc .rm{margin-top:3px;font-size:14.5px;line-height:1.35;font-weight:500;max-width:260px;text-wrap:balance;color:var(--ink2)}
+/* O1's title with O2's dots, small: they complement it, they do not pull the eye. */
+.ovd{display:flex;gap:6px;margin-top:11px}
+.ovd i{width:5px;height:5px;border-radius:50%;background:var(--c);opacity:.85;box-shadow:0 0 6px color-mix(in srgb,var(--c) 70%,transparent)}
+/* G2 rim light: the light lives in the edge, brightest at the bottom; the fill carries 7% of the card's colour. */
+.pgc.glow,.layer>.ghost{border:1px solid transparent;background:
+ radial-gradient(90% 55% at 50% 105%,color-mix(in srgb,var(--a) 26%,transparent),transparent 75%) padding-box,
+ linear-gradient(180deg,color-mix(in srgb,var(--a) 7%,#111116),#0e0e13) padding-box,
+ linear-gradient(0deg,var(--a),color-mix(in srgb,var(--b) 45%,transparent) 30%,#ffffff12 62%,#ffffff1c) border-box;
+ box-shadow:0 16px 44px -26px var(--a)}
+/* B1 pool: each card's light pools on the ground under its lower edge. Blurred once, never animated
+   (motion-and-sound.md rule 1): the blur is rasterised with the layer and scrolls as a bitmap. */
+.cw{position:relative;isolation:isolate}
+.cw::before{content:"";position:absolute;z-index:-1;left:6%;right:6%;bottom:-26px;height:62%;border-radius:50%;background:linear-gradient(90deg,var(--a),var(--b));filter:blur(30px);opacity:.6;pointer-events:none}

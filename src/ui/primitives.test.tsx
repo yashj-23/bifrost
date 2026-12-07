@@ -48,9 +48,10 @@ test('GlassFolder with pics draws one photo per identity', async () => {
 test('PageCard is a button named by its title that calls go with itself', async () => {
   const go = vi.fn()
   const user = userEvent.setup()
-  const { container } = render(<PageCard go={go} glow="#3B82F6" title="To-do"><span className="h">To-do<em>Today</em></span></PageCard>)
+  const { container } = render(<PageCard go={go} glow="#3B82F6" glow2="#22D3EE" title="To-do"><span className="ct">To-do</span></PageCard>)
   const btn = screen.getByRole('button', { name: 'To-do' })
-  expect(btn).toHaveStyle({ '--a': '#3B82F6' })
+  expect(btn.parentElement).toHaveClass('cw')
+  expect(btn.parentElement).toHaveStyle({ '--a': '#3B82F6', '--b': '#22D3EE' })
   await user.click(btn)
   expect(go).toHaveBeenCalledWith(btn)
   expect(await axe(container)).toHaveNoViolations()

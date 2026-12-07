@@ -38,6 +38,31 @@ test('cards show the seeded document', () => {
   expect(card('Streaks').querySelectorAll('.mg')).toHaveLength(4)
 })
 
+test('v0.2.1 look: centred card text, no extra lines, identity dots under Overview', () => {
+  render(<App />)
+  // Yash: "Today" under To-do and "N reminders today" on Playbook are noise.
+  expect(card('To-do')).not.toHaveTextContent('Today')
+  expect(card('Playbook')).not.toHaveTextContent(/reminders? today/)
+  expect(card('Playbook')).toHaveTextContent("Today's reminder")
+  // Streaks: the title on top, the count under the grids.
+  const streaks = card('Streaks')
+  expect(streaks.firstElementChild).toHaveTextContent('Streaks')
+  expect(streaks.lastElementChild).toHaveTextContent('0 of last 35 days')
+  expect(card('Identity').firstElementChild).toHaveTextContent('Identity')
+  // Overview: one small dot per Home identity, in its colour, hidden from screen readers.
+  const ids = useApp.getState().data.identities.filter((i) => i.onHome).sort((a, b) => a.order - b.order)
+  const dots = [...card('Overview').querySelectorAll<HTMLElement>('.ovd i')]
+  expect(card('Overview').querySelector('.ovd')).toHaveAttribute('aria-hidden', 'true')
+  expect(dots.map((d) => d.style.getPropertyValue('--c'))).toEqual(ids.map((i) => i.color))
+  // Every card sits in a .cw that casts its light pool, with both glow colours.
+  for (const name of CARDS) {
+    const cw = card(name).parentElement!
+    expect(cw).toHaveClass('cw')
+    expect(cw.style.getPropertyValue('--a')).toMatch(/^#/)
+    expect(cw.style.getPropertyValue('--b')).toMatch(/^#/)
+  }
+})
+
 test('tapping To-do opens the To-do section and back returns', async () => {
   const user = userEvent.setup()
   render(<App />)
@@ -62,7 +87,8 @@ test('renders an empty document', () => {
   expect(card('To-do')).toHaveTextContent('Write your first step')
   expect(card('Playbook')).toHaveTextContent('Add your first card')
   expect(card('Identity').querySelectorAll('.mini-ring')).toHaveLength(0)
-  expect(card('Identity')).toHaveTextContent(/^Day 0$/)
+  expect(card('Identity')).toHaveTextContent(/^IdentityDay 0$/)
+  expect(card('Overview').querySelectorAll('.ovd i')).toHaveLength(0)
 })
 
 test('has no axe violations', async () => {
