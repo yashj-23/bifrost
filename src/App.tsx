@@ -23,10 +23,14 @@ import { SaveBanner } from './ui/SaveBanner'
 import { Sheet } from './ui/Sheet'
 import { Toast } from './ui/Toast'
 
-/** The one Feedback instance (TECH-DESIGN §7); the AudioContext is only made on the first sound. */
+/** The one Feedback instance (TECH-DESIGN §7). App warms its AudioContext early (see WARM_MS). */
 function makeFeedback(): Feedback {
   return createFeedback(createSound(() => new AudioContext()), getPlatform().haptics)
 }
+
+/** Making the AudioContext blocks a slow phone for ~150 ms. Made on the first sound it froze the first zoom; made at
+ * start-up it stuttered the intro. So: just after the intro (about 2.2 s), or at the first touch if that is sooner. */
+const WARM_MS = 2600
 
 export interface AppProps {
   /** boot()'s result; without one (tests) the store's document is shown as it is. */
@@ -50,6 +54,16 @@ export default function App({ load, db = null, now = realNow }: AppProps) {
   const toast = useApp((s) => s.toast)
   const setUi = useApp((s) => s.setUi)
   const platform = getPlatform()
+
+  useEffect(() => {
+    const warm = () => feedback.warm()
+    const t = setTimeout(warm, WARM_MS)
+    document.addEventListener('pointerdown', warm, { once: true, capture: true })
+    return () => {
+      clearTimeout(t)
+      document.removeEventListener('pointerdown', warm, { capture: true })
+    }
+  }, [feedback])
 
   // The repair notice (§4.2): a toast with the fix count; its Show button opens the list.
   useEffect(() => {

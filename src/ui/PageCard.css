@@ -29,7 +29,10 @@
  linear-gradient(180deg,color-mix(in srgb,var(--a) 7%,#111116),#0e0e13) padding-box,
  linear-gradient(0deg,var(--a),color-mix(in srgb,var(--b) 45%,transparent) 30%,#ffffff12 62%,#ffffff1c) border-box;
  box-shadow:0 16px 44px -26px var(--a)}
-/* B1 pool: each card's light pools on the ground under its lower edge. Blurred once, never animated
-   (motion-and-sound.md rule 1): the blur is rasterised with the layer and scrolls as a bitmap. */
+/* B1 pool: each card's light pools on the ground under its lower edge. v0.2.2: drawn with two soft radial
+   gradients instead of filter:blur(30px), which cost a slow phone's GPU (Mali-G52) a blur pass per card on every
+   frame of the zoom and of scrolling. Same spread: the box is grown by what the blur used to add. */
 .cw{position:relative;isolation:isolate}
-.cw::before{content:"";position:absolute;z-index:-1;left:6%;right:6%;bottom:-26px;height:62%;border-radius:50%;background:linear-gradient(90deg,var(--a),var(--b));filter:blur(30px);opacity:.6;pointer-events:none}
+.cw::before{content:"";position:absolute;z-index:-1;left:-8%;right:-8%;bottom:-62px;height:calc(62% + 64px);pointer-events:none;opacity:.55;
+ background:radial-gradient(36% 46% at 33% 52%,var(--a),color-mix(in srgb,var(--a) 40%,transparent) 45%,transparent),
+  radial-gradient(36% 46% at 67% 52%,var(--b),color-mix(in srgb,var(--b) 40%,transparent) 45%,transparent)}

@@ -3,14 +3,16 @@
 // screen; the page fades in at once and its first blocks rise one after another; Home sinks to scale(.95) and
 // dims. Going back, the page shrinks into its own card (from wherever a live pinch left it) and the ghost lands
 // on the card. Only transform and opacity animate.
-export const EASE = 'cubic-bezier(.22,1,.36,1)'
-export const PUSH_MS = 600
-export const POP_MS = 520
+// v0.2.2 (Yash: "a bit too fast"): about 1.3x longer, and an ease that starts a little softer, so a dropped first
+// frame on a slow phone does not show as a jump.
+export const EASE = 'cubic-bezier(.3,.9,.3,1)'
+export const PUSH_MS = 780
+export const POP_MS = 680
 const FADE_MS = 150
 const BOUNCE_MS = 380
-const BLOOM_MS = 760
+const BLOOM_MS = 980
 const BLOOM_SIZE = 140
-const RISE_MS = 520
+const RISE_MS = 640
 const UNDER_SCALE = 0.95
 const UNDER_OPACITY = 0.25
 const UNDER_COVERED = { transform: 'scale(.95)', opacity: UNDER_OPACITY }
@@ -84,7 +86,7 @@ export function zoomIn(ghostFrom: DOMRect, layer: HTMLElement, under: HTMLElemen
   blocks.forEach((el, i) =>
     run(el, [{ transform: 'translateY(22px) scale(.98)', opacity: 0 }, { transform: 'none', opacity: 1 }], {
       duration: RISE_MS,
-      delay: 200 + i * 45,
+      delay: 260 + i * 60,
       easing: EASE,
       fill: 'backwards',
     }),

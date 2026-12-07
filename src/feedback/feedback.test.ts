@@ -78,4 +78,18 @@ describe('createFeedback', () => {
     createFeedback(sound, createFakePlatform().haptics).play('tap')
     expect(fake.counts.resume).toBe(1)
   })
+
+  it('warm() makes the audio context ahead of the first sound, without playing anything', () => {
+    let made = 0
+    const fake = createFakeAudio()
+    const sound = createSound(() => { made++; return fake.asContext() })
+    const platform = createFakePlatform()
+    const fb = createFeedback(sound, platform.haptics)
+    fb.warm()
+    expect(made).toBe(1)
+    expect(fake.counts.createOscillator).toBe(0)
+    expect(platform.calls).toEqual([])
+    fb.play('tap')
+    expect(made).toBe(1)
+  })
 })

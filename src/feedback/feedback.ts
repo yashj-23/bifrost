@@ -24,6 +24,8 @@ export interface Feedback {
   play(m: Moment): void
   /** Starts the hold swell and hold ticks; the returned cancel stops both. */
   hold(): () => void
+  /** Makes the AudioContext now (it takes ~100+ ms on a slow phone) so the first tap does not pay for it. */
+  warm(): void
 }
 
 export function createFeedback(sound: Sound, haptics: Platform['haptics']): Feedback {
@@ -53,5 +55,6 @@ export function createFeedback(sound: Sound, haptics: Platform['haptics']): Feed
       haptics.pattern(HAPTICS[m])
     },
     hold,
+    warm: () => sound.warm(),
   }
 }

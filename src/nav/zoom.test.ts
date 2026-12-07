@@ -1,14 +1,14 @@
 // The v0.2.1 zoom (Yash's pick M2 "light bloom"): see zoom.ts.
 import { underAt, zoomIn, zoomOut } from './zoom'
 
-let calls: { el: Element; kf: Keyframe[] }[]
+let calls: { el: Element; kf: Keyframe[]; opts?: KeyframeAnimationOptions }[]
 let finish: (() => void)[]
 
 beforeEach(() => {
   calls = []
   finish = []
-  Element.prototype.animate = function (this: Element, kf: Keyframe[]) {
-    calls.push({ el: this, kf })
+  Element.prototype.animate = function (this: Element, kf: Keyframe[], opts?: KeyframeAnimationOptions) {
+    calls.push({ el: this, kf, opts })
     let done!: () => void
     const finished = new Promise<void>((r) => (done = r))
     finish.push(done)
@@ -80,4 +80,16 @@ test('underAt maps pinch progress 0..1 to the covered and the uncovered state', 
   underAt(under, 1)
   expect(under.style.transform).toBe('scale(1)')
   expect(under.style.opacity).toBe('1')
+})
+
+test('v0.2.2: the zoom is slower and calmer (Yash: "a bit too fast"), open ~0.8 s and close ~0.7 s', () => {
+  const { layer, under, view } = setup()
+  zoomIn(rect(12, 300, 366, 200), layer, under)
+  const ms = (el: Element) => Number(calls.find((c) => c.el === el)!.opts!.duration)
+  expect(ms(view)).toBeGreaterThanOrEqual(760)
+  expect(ms(under)).toBe(ms(view))
+  calls = []
+  zoomOut(document.createElement('div'), layer, under)
+  expect(ms(view)).toBeGreaterThanOrEqual(640)
+  expect(ms(view)).toBeLessThan(ms(under) + 1)
 })

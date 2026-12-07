@@ -25,3 +25,13 @@ Lab: design/motion-lab/index.html → https://claude.ai/artifact/NkoZ3rcdNCwKB5u
 ### Yash's picks (2026-12-07): M2 light bloom · T1 aurora title · G2 rim light · O1 big Overview + O2's 4 dots, small (5 px), below it
 - Every card's text centred: titles centred; Identity gets a centred title, "Day N" centred under the rings; To-do title + "Today" under it; Streaks title on top, "N of last 35 days" centred under the grids; Playbook title + "N reminders today", "Today's reminder" small, reminder text 14.5 px centred.
 - G2 + blended ground (lab B1): faint aurora on the Home ground, each card's light spills onto it, card fill tinted 7 % with its colour, so cards and background read as one surface. Waiting on Yash's OK in lab v2.
+
+## v0.2.2: speed on old phones + app-open intro (2026-12-08)
+
+| element | decision | reference | keywords |
+|---|---|---|---|
+| Light pools | Same B1 look, drawn with two soft radial gradients, no `filter:blur` | src/ui/PageCard.css | cheap on Mali GPUs |
+| Zoom speed | ~1.3× slower: open 780 ms, close 680 ms, bloom 980 ms, softer ease | src/nav/zoom.ts | "slow and smooth" |
+| App-open intro | "Bifrost" big at screen centre under a 3-line rainbow arc, sheen sweeps, then it flies into the title spot and the cards rise one by one. Once per app start; a tap skips it | src/screens/home/opening.ts | bridge, calm start |
+| Sound start-up | AudioContext made 2.6 s after start (after the intro) or at the first touch, never on a tap's animation | src/App.tsx | no first-tap hang |
+

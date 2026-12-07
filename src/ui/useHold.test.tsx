@@ -6,7 +6,7 @@ import { useHold } from './useHold'
 
 function spyFeedback() {
   const cancel = vi.fn()
-  const fb: Feedback = { play: vi.fn(), hold: vi.fn(() => cancel) }
+  const fb: Feedback = { play: vi.fn(), hold: vi.fn(() => cancel), warm: vi.fn() }
   return { fb, cancel }
 }
 

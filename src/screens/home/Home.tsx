@@ -8,8 +8,10 @@ import { navKey, type L2 } from '../../nav/routes'
 import { useApp } from '../../store/store'
 import { cssVars } from '../../ui/cssVars'
 import { PageCard } from '../../ui/PageCard'
+import { entrance, intro } from './opening'
 
-const E = 'cubic-bezier(.22,1,.36,1)'
+/** The intro plays once per app start (opening.ts). In dev StrictMode the first run is cancelled, so dev shows the entrance. */
+let opened = false
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 const NO_TICKS: Ticks = [false, false, false, false]
@@ -108,22 +110,13 @@ export function Home() {
   const today = useApp((s) => s.today)
   const root = useRef<HTMLDivElement>(null)
 
-  // The entrance: the screen settles from slightly too big, the cards rise one after another.
+  // The intro the first time after the app starts, the short entrance after that (opening.ts).
   useLayoutEffect(() => {
     const el = root.current
     if (!el || typeof el.animate !== 'function') return
     if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const anims = [
-      el.animate([{ transform: 'scale(1.04)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 700, easing: E }),
-      ...[...el.querySelectorAll('.pgc')].map((c, i) =>
-        c.animate([{ transform: 'translateY(40px) scale(.96)', opacity: 0 }, { transform: 'none', opacity: 1 }], {
-          duration: 650,
-          delay: 80 + i * 60,
-          easing: E,
-          fill: 'backwards',
-        }),
-      ),
-    ]
+    const anims = opened ? entrance(el) : intro(el)
+    opened = true
     return () => anims.forEach((a) => a.cancel())
   }, [])
 
