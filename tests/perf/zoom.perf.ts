@@ -158,3 +158,35 @@ test('app-open intro frames @perf', async ({ page }, info) => {
   console.log(`[perf] ${info.project.name} intro at ${rate}x CPU: ${JSON.stringify(result)}`)
   expect(deltas.length).toBeGreaterThan(20)
 })
+
+// Slice C: Identity → the Coding identity page (ring draw-in), hold a tile (arc, spin, burst), back.
+test('identity page open and tick @perf', async ({ page }, info) => {
+  const rate = info.project.name === 'perf-weak' ? 6 : 4
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Bifrost', exact: true })).toBeVisible()
+  await page.waitForTimeout(2600)
+  await page.getByRole('button', { name: 'Identity', exact: true }).click()
+  await settled(page)
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate })
+  const open = await record(page, async () => {
+    await page.locator('.layer').last().locator('.fd', { has: page.locator('b', { hasText: /^Coding$/ }) }).click()
+    await settled(page)
+    await page.waitForTimeout(700) // the arcs draw in
+  })
+  const tile = page.locator('.layer').last().getByRole('button', { name: /^Thought:/ })
+  await tile.scrollIntoViewIfNeeded()
+  const tick = await record(page, async () => {
+    await tile.focus()
+    await page.keyboard.down(' ')
+    await expect(tile).toHaveAttribute('aria-pressed', 'true', { timeout: 3000 })
+    await page.keyboard.up(' ')
+    await page.waitForTimeout(900) // spin + burst
+  })
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+  console.log(`[perf] ${info.project.name} identity page open at ${rate}x CPU: ${JSON.stringify(open)}`)
+  console.log(`[perf] ${info.project.name} identity tick at ${rate}x CPU: ${JSON.stringify(tick)}`)
+  if (info.project.name === 'perf-weak') return
+  expect(open.worstMs).toBeLessThanOrEqual(50)
+  expect(tick.worstMs).toBeLessThanOrEqual(50)
+})
