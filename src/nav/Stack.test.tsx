@@ -55,8 +55,8 @@ function Home({ version = 0 }: { version?: number }) {
   )
 }
 
-function App({ version = 0 }: { version?: number }) {
-  return <Stack home={<Home version={version} />} render={(r) => <Page route={r} />} />
+function App({ version = 0, gone = false }: { version?: number; gone?: boolean }) {
+  return <Stack home={gone ? <p>No cards</p> : <Home version={version} />} render={(r) => <Page route={r} />} />
 }
 
 const stackLength = () => useApp.getState().ui.stack.length
@@ -150,6 +150,26 @@ test('pop re-finds the source by data-nav after re-render and gives it the bounc
   expect(bounce?.keyframes).toEqual([{ transform: 'scale(.96)' }, { transform: 'scale(1.015)' }, { transform: 'none' }])
   expect(calls.some((c) => c.el === first)).toBe(false)
   expect(second.style.visibility).toBe('')
+})
+
+test('pop closes without a zoom when its card is gone (an archived area), not into the top-left corner', async () => {
+  const user = userEvent.setup()
+  const { rerender } = render(<App />)
+  await user.click(screen.getByRole('button', { name: 'To-do card' }))
+  await waitFor(() => expect(useApp.getState().ui.moving).toBe(false))
+  rerender(<App gone />)
+  const home = document.querySelector<HTMLElement>('.view')!
+  const cover = { cancel: vi.fn() }
+  home.getAnimations = () => [cover as unknown as Animation]
+  home.style.opacity = '0.5'
+
+  calls = []
+  act(() => pop())
+  await waitFor(() => expect(stackLength()).toBe(0))
+  expect(calls.some((c) => c.el.classList.contains('ghost'))).toBe(false)
+  expect(cover.cancel).toHaveBeenCalled()
+  expect(home.style.opacity).toBe('')
+  await waitFor(() => expect(useApp.getState().ui.moving).toBe(false))
 })
 
 test('prepare renders the hidden layer with visibility:hidden', async () => {

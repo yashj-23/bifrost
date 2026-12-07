@@ -7,11 +7,8 @@ import { TopBar } from '../../ui/TopBar'
 const SECTIONS: Record<string, [string, string]> = {
   overview: ['Overview', 'The big picture'],
   identity: ['Identity', "Who I'm becoming"],
-  todo: ['To-do', 'Today'],
   streaks: ['Streaks', 'Day 0'],
   playbook: ['Playbook', 'Rules and knowledge'],
-  area: ['Area', 'To-do'],
-  routines: ['Routines', 'Every day'],
   streak: ['Streak', 'Streaks'],
   folder: ['Folder', 'Playbook'],
   priorities: ['Priorities', 'Overview'],

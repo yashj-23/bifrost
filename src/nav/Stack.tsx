@@ -83,8 +83,11 @@ export function pop(): void {
   const src = nav.sources[level - 1]
   setUi({ moving: true })
   nav.feedback.play('close')
-  const card = src ? refind(src, under) : null
+  // A card that is no longer on screen (its area was archived) measures as 0×0 at the top-left: close without a zoom.
+  const found = src ? refind(src, under) : null
+  const card = found?.isConnected ? found : null
   if (card) card.style.visibility = 'hidden'
+  else if (under) release(under)
   const anims = layer && under && card ? zoomOut(card, layer, under) : []
   void settled(anims).then(() => {
     const now = useApp.getState()
@@ -96,6 +99,13 @@ export function pop(): void {
     back.style.visibility = ''
     bounce(back)
   })
+}
+
+/** Lets the layer underneath out of its covered (shrunk, dimmed) state at once. */
+function release(under: HTMLElement): void {
+  under.getAnimations?.().forEach((a) => a.cancel())
+  under.style.transform = ''
+  under.style.opacity = ''
 }
 
 /** On pointerdown: renders `route` into a hidden, laid-out layer so the tap only has to animate. */

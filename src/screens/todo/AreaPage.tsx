@@ -44,10 +44,16 @@ export function AreaPage({ id }: { id: Id }) {
   const [draft, setDraft] = useState('')
 
   const empty = v.today.length === 0 && v.later.length === 0
-  // A new, empty area: put the cursor where the first step is written once the zoom has landed.
+  // An area that was empty when it opened (a new one): put the cursor where the first step is written, once, after the
+  // zoom has landed. Emptying an area later (deleting its last step) must not pop the keyboard up.
+  const focusFirst = useRef(empty)
   useEffect(() => {
-    if (empty && !moving) addRef.current?.focus()
-  }, [empty, moving])
+    // The page is first rendered hidden (inert) before the zoom starts: wait until it is the live top layer.
+    const input = addRef.current
+    if (!focusFirst.current || moving || !input || input.closest('[inert]')) return
+    focusFirst.current = false
+    input.focus()
+  }, [moving])
 
   if (!v.area) return null
   const area = v.area

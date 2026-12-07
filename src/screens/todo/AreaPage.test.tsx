@@ -133,6 +133,17 @@ test('delete a step via the long-press menu → Undo restores it; Edit renames',
   expect(data().steps.find((x) => x.id === target.id)!.text).toBe('Open chapter one')
 })
 
+test('deleting the last step does not pop up the keyboard (only a new, empty area focuses the field)', async () => {
+  useApp.setState((s) => ({ data: { ...s.data, steps: s.data.steps.filter((x) => x.areaId !== study().id).concat({ id: 'only', areaId: study().id, text: 'Only step', order: 0, doneOn: null }) } }))
+  const user = await openStudy()
+  fireEvent.contextMenu(within(page()).getByRole('button', { name: 'Only step' }))
+  await user.click(within(screen.getByRole('dialog', { name: 'Step' })).getByRole('button', { name: 'Delete' }))
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Step' })).not.toBeInTheDocument())
+  await new Promise((r) => setTimeout(r, 50))
+  expect(page().querySelector('.next b')).toHaveTextContent('Write your first step below')
+  expect(within(page()).getByLabelText('New step')).not.toHaveFocus()
+})
+
 test('all done: "All done for today" and no hold button', async () => {
   useApp.setState((s) => ({ data: { ...s.data, steps: s.data.steps.map((x) => (x.areaId === study().id ? { ...x, doneOn: TODAY } : x)) } }))
   await openStudy()
