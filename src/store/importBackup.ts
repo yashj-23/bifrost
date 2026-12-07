@@ -31,5 +31,7 @@ export async function replaceAll(db: Db, incoming: { state: AppState; photos: Re
     useApp.setState({ data: before.data, today: before.today })
     throw e
   }
-  await gcPhotos(db, state)
+  // The restore is committed. A failed clean-up only leaves unused photos, collected next time,
+  // so it must not be reported as a failed restore.
+  await gcPhotos(db, state).catch(() => {})
 }

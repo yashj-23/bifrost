@@ -1,4 +1,5 @@
 import { buildBackup } from "../domain/backup";
+import { dayKey } from "../domain/dates";
 import type { AppState, DayKey } from "../domain/types";
 import type { Platform } from "../platform/types";
 import type { Db } from "./db";
@@ -22,9 +23,12 @@ export async function runDailyBackup(
   appVersion: string,
 ): Promise<"written" | "skipped" | "failed"> {
   if (!state.settings.autoBackup) return "skipped";
+  // Skip only after a good write today (lastBackupAt is set only then). A file that merely exists may
+  // be cut short by the app being killed mid-write, so it is written again.
+  const last = state.settings.lastBackupAt;
+  if (last && dayKey(new Date(last), state.settings.dayStartHour) === today) return "skipped";
   const own = fileName(today);
   try {
-    if ((await p.files.listDocuments(BACKUP_DIR)).includes(own)) return "skipped";
     await p.files.writeDocument(`${BACKUP_DIR}/${own}`, buildBackup(state, photos, now, appVersion));
   } catch {
     return "failed";

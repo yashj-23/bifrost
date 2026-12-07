@@ -42,6 +42,7 @@ async function writeSnapshot(
   db: Db,
   record: Omit<SnapshotRecord, "id" | "at" | "pinned" | "seq">,
   onlyIf?: (existing: SnapshotRecord[]) => boolean,
+  id: string = newId(),
 ): Promise<boolean> {
   // Readwrite transactions on 'snapshots' run one at a time, so the check below sees earlier writes.
   const tx = db.transaction("snapshots", "readwrite", { durability: "strict" });
@@ -53,7 +54,7 @@ async function writeSnapshot(
   const seq = Math.max(0, ...existing.map((s) => s.seq ?? 0)) + 1;
   const fresh: SnapshotRecord = {
     ...record,
-    id: newId(),
+    id,
     at: new Date(nextAt()).toISOString(),
     pinned: record.reason === "raw-failure",
     seq,
@@ -108,11 +109,16 @@ export async function dailySnapshotIfNeeded(
   state: AppState,
   today: DayKey,
 ): Promise<boolean> {
+  // Fast path for every launch after the first of the day: one key lookup, no full copies read.
+  const id = `daily-${today}`;
+  if ((await db.getKey("snapshots", id)) !== undefined) return false;
   return writeSnapshot(
     db,
     { reason: "daily", day: today, state, photoIds: photoIdsOf(state) },
+    // Race guard (two calls at once), and older daily copies stored under random ids.
     (existing) =>
       !existing.some((s) => s.reason === "daily" && s.day === today),
+    id,
   );
 }
 

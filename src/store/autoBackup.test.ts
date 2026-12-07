@@ -40,8 +40,26 @@ describe("runDailyBackup", () => {
     const writes = () => p.calls.filter((c) => c.name === "files.writeDocument").length;
     expect(writes()).toBe(1);
 
-    expect(await runDailyBackup(p, state, {}, TODAY, NOW, VERSION)).toBe("skipped");
+    // The store records lastBackupAt after a good write; the second run sees it.
+    const after = { ...state, settings: { ...state.settings, lastBackupAt: NOW.toISOString() } };
+    expect(await runDailyBackup(p, after, {}, TODAY, NOW, VERSION)).toBe("skipped");
     expect(writes()).toBe(1);
+  });
+
+  it("a file cut short earlier today (app killed mid-write) is written again", async () => {
+    const p = createFakePlatform();
+    const state = createSeed(NOW); // lastBackupAt is null: no good write recorded today
+    await p.files.writeDocument(`Bifrost/bifrost-${TODAY}.json`, '{"app":"bifr');
+
+    expect(await runDailyBackup(p, state, {}, TODAY, NOW, VERSION)).toBe("written");
+    expect(JSON.parse(p.files.get(`Bifrost/bifrost-${TODAY}.json`)!).app).toBe("bifrost");
+  });
+
+  it("a backup recorded yesterday does not skip today", async () => {
+    const p = createFakePlatform();
+    const yesterday = new Date("2026-12-06T09:00:00");
+    const state = { ...createSeed(NOW), settings: { ...createSeed(NOW).settings, lastBackupAt: yesterday.toISOString() } };
+    expect(await runDailyBackup(p, state, {}, TODAY, NOW, VERSION)).toBe("written");
   });
 
   it("keeps 7 newest", async () => {
@@ -111,12 +129,13 @@ describe("runDailyBackup", () => {
     expect(p.calls.filter((c) => c.name === "files.deleteDocument")).toEqual([]);
   });
 
-  it("list throws → 'failed'", async () => {
+  it("list throws → today's file is still written (listing is only for the clean-up)", async () => {
     const p = createFakePlatform();
     p.files.listDocuments = async () => {
       throw new Error("no permission");
     };
-    expect(await runDailyBackup(p, createSeed(NOW), {}, TODAY, NOW, VERSION)).toBe("failed");
+    expect(await runDailyBackup(p, createSeed(NOW), {}, TODAY, NOW, VERSION)).toBe("written");
+    expect(p.files.has(`Bifrost/bifrost-${TODAY}.json`)).toBe(true);
   });
 
   it("a failed clean-up still counts as written", async () => {

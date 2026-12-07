@@ -5,4 +5,4 @@
 /* Motion (plan Global Constraints): push 560 ms, pop 460 ms, hold 650 ms. */
 --push:560ms;--pop:460ms;--hold:650ms;
 /* Fonts: Geist for text, Doto for big numbers (no CDN: TECH-DESIGN §0 rule 2). */
---font:Geist,system-ui,sans-serif;--font-num:Doto,Geist}
+--font:Geist,system-ui,sans-serif;--font-num:Doto,Geist,system-ui,sans-serif}

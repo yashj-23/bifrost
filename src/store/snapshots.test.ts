@@ -1,5 +1,5 @@
 import { IDBFactory } from "fake-indexeddb";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { addDays } from "../domain/dates";
 import { createSeed } from "../domain/seed";
 import { openDb } from "./db";
@@ -35,6 +35,18 @@ describe("snapshots", () => {
     daily = (await listSnapshots(db)).filter((s) => s.reason === "daily");
     expect(daily).toHaveLength(7);
     expect(daily.filter((s) => s.day === next)).toHaveLength(1);
+  });
+
+  it("a repeat daily check reads no stored copies (fast launch with years of data)", async () => {
+    const db = await openDb();
+    const state = createSeed(NOW);
+    expect(await dailySnapshotIfNeeded(db, state, "2026-12-07")).toBe(true);
+    const tx = vi.spyOn(db, "transaction");
+    const getAll = vi.spyOn(db, "getAll");
+    expect(await dailySnapshotIfNeeded(db, state, "2026-12-07")).toBe(false);
+    // One key lookup only: no read-write transaction, no stored copy loaded.
+    expect(tx.mock.calls.filter((c) => c[1] === "readwrite")).toEqual([]);
+    expect(getAll).not.toHaveBeenCalled();
   });
 
   it("pre-migration and pre-import keep the newest 5 together", async () => {
