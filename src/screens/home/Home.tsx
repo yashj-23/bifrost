@@ -3,11 +3,13 @@
 // wires the streak maths (no fake history, TECH-DESIGN §3.2).
 import { useLayoutEffect, useRef } from 'react'
 import type { AppState, DayKey, Identity, Ticks } from '../../domain/types'
+import { homeDayN, identityDays, streakStats } from '../../domain/streaks'
 import { prepare, push } from '../../nav/Stack'
 import { navKey, type L2 } from '../../nav/routes'
 import { useHomeTodo } from '../../store/selectors'
 import { useApp } from '../../store/store'
 import { cssVars } from '../../ui/cssVars'
+import { DotGrid } from '../../ui/DotGrid'
 import { PageCard } from '../../ui/PageCard'
 import { PhotoRing } from '../../ui/PhotoRing'
 import { entrance, intro } from './opening'
@@ -64,7 +66,6 @@ export function Home() {
   }, [])
 
   const todo = useHomeTodo()
-  const areas = todo.boxes.map((b) => b.area)
   const ids = homeIdentities(data)
   const firstCard = playbookCards(data)[0]
 
@@ -93,7 +94,7 @@ export function Home() {
             ))}
           </span>
           <span className="dayb">
-            Day <b className="num">0</b>
+            Day <b className="num">{homeDayN(data, today)}</b>
           </span>
         </PageCard>
         <PageCard {...opens({ s: 'todo' })} glow="#3B82F6" glow2="#22D3EE" title="To-do" style={{ minHeight: 200 }}>
@@ -119,15 +120,11 @@ export function Home() {
         <PageCard {...opens({ s: 'streaks' })} glow="#F59E0B" glow2="#F43F5E" title="Streaks" style={{ minHeight: 176 }}>
           <span className="ct">Streaks</span>
           <span className="mgr">
-            {areas.slice(0, 4).map((a) => (
-              <span key={a.id} className="mg">
-                {Array.from({ length: 28 }, (_, k) => (
-                  <i key={k} />
-                ))}
-              </span>
+            {ids.map((i) => (
+              <DotGrid key={i.id} className="mg" days={identityDays(data, i.id, today, 28)} color={i.color} />
             ))}
           </span>
-          <span className="cm">0 of last 35 days</span>
+          <span className="cm">{ids[0] ? streakStats(identityDays(data, ids[0].id, today, 35), data.settings.streakMinTicks, today).counted : 0} of last 35 days</span>
         </PageCard>
         <PageCard {...opens({ s: 'playbook' })} glow="#14B8A6" glow2="#84CC16" title="Playbook" style={{ minHeight: 150 }}>
           <span className="ct">Playbook</span>
