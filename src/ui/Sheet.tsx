@@ -28,6 +28,11 @@ export function closeTopSheet(): boolean {
   return true
 }
 
+/** True while a sheet is open (the back button closes it first). */
+export function hasOpenSheet(): boolean {
+  return openSheets.length > 0
+}
+
 function focusables(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE))
 }

@@ -1,0 +1,3 @@
+/* The zoom stack fills the screen; each .layer (base.css) holds the card's ghost and the page's .view. */
+.zstack{position:absolute;inset:0}
+.layer>.ghost{position:absolute;inset:0;transform-origin:0 0;pointer-events:none}

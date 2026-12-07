@@ -5,12 +5,12 @@ import { dayKey } from '../domain/dates'
 import { newId } from '../domain/ids'
 import { createSeed } from '../domain/seed'
 import type { AppState, DayKey } from '../domain/types'
-import type { Route } from '../nav/routes'
+import type { Stack } from '../nav/routes'
 import type { Saver } from './saver'
 import type { SheetSpec, Toast } from './uiTypes'
 
 export type UiState = {
-  stack: Route[]
+  stack: Stack
   sheet: SheetSpec | null
   toasts: Toast[]
   moving: boolean

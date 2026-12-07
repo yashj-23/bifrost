@@ -1,0 +1,217 @@
+// The layer stack (TECH-DESIGN §6): Home, then at most a section (L2), then one page (L3). push() zooms a page
+// out of the tapped card, pop() zooms it back into the same card (found again by data-nav) and bounces it.
+// While anything moves, taps on push/pop are ignored and the moving layers carry `.moving` (no blur).
+import { useEffect, useLayoutEffect, useRef, useSyncExternalStore, type ReactNode } from 'react'
+import type { Feedback } from '../feedback/feedback'
+import { silentFeedback } from '../feedback/silent'
+import { useApp } from '../store/store'
+import { useFeedback } from '../ui/feedbackContext'
+import { isL2, navKey, type Route, type Stack as StackT } from './routes'
+import { usePinch } from './usePinch'
+import { bounce, settled, zoomIn, zoomOut } from './zoom'
+import './Stack.css'
+
+const DEFAULT_ACCENT = '#3B82F6'
+
+/** The card a layer came out of, per level (index 0 = the card on Home that opened level 1). */
+type Source = { el: HTMLElement; key: string }
+
+/** Module state shared by push/pop/prepare and the one mounted <Stack>. */
+const nav = {
+  sources: [] as Source[],
+  /** A push waiting for its layer to be in the DOM (the Stack's layout effect runs the zoom). */
+  pending: null as null | { from: HTMLElement; rect: DOMRect; accent: string },
+  prepared: null as Route | null,
+  /** views[0] = Home's view; layers[n] = the layer at level n. */
+  views: [] as (HTMLElement | null)[],
+  layers: [] as (HTMLElement | null)[],
+  feedback: silentFeedback as Feedback,
+}
+
+const listeners = new Set<() => void>()
+function setPrepared(r: Route | null): void {
+  nav.prepared = r
+  listeners.forEach((l) => l())
+}
+const subscribe = (l: () => void) => {
+  listeners.add(l)
+  return () => {
+    listeners.delete(l)
+  }
+}
+const getPrepared = () => nav.prepared
+
+/** Can `route` go on top of a stack of this length? L2 only on Home, L3 only on an L2. */
+function fits(route: Route, length: number): boolean {
+  return isL2(route) ? length === 0 : length === 1
+}
+
+function attrValue(s: string): string {
+  return s.replace(/["\\]/g, '\\$&')
+}
+
+/** The source card, found again by data-nav if it was re-rendered; else the element it was. */
+function refind(src: Source, under: HTMLElement | null): HTMLElement {
+  const found = under?.querySelector<HTMLElement>(`[data-nav="${attrValue(src.key)}"]`)
+  return found ?? src.el
+}
+
+/** Opens `route` out of the card `from`. Ignored while moving; a wrong level throws in dev and is ignored in prod. */
+export function push(route: Route, from: Element): void {
+  const { ui, setUi } = useApp.getState()
+  if (ui.moving) return
+  if (!fits(route, ui.stack.length)) {
+    if (import.meta.env.DEV) throw new Error(`push: ${navKey(route)} cannot go on a stack of ${ui.stack.length}`)
+    return
+  }
+  const el = from as HTMLElement
+  nav.sources[ui.stack.length] = { el, key: navKey(route) }
+  nav.pending = { from: el, rect: el.getBoundingClientRect(), accent: getComputedStyle(el).getPropertyValue('--a').trim() }
+  setUi({ stack: [...ui.stack, route] as StackT, moving: true })
+  if (nav.prepared) setPrepared(null)
+  nav.feedback.play('open')
+}
+
+/** Closes the top layer back into its card. Ignored while moving or at Home. */
+export function pop(): void {
+  const { ui, setUi } = useApp.getState()
+  if (ui.moving || ui.stack.length === 0) return
+  const level = ui.stack.length
+  const layer = nav.layers[level]
+  const under = nav.views[level - 1] ?? null
+  const src = nav.sources[level - 1]
+  setUi({ moving: true })
+  nav.feedback.play('close')
+  const card = src ? refind(src, under) : null
+  if (card) card.style.visibility = 'hidden'
+  const anims = layer && under && card ? zoomOut(card.getBoundingClientRect(), layer, under) : []
+  void settled(anims).then(() => {
+    const now = useApp.getState()
+    useApp.getState().setUi({ stack: now.ui.stack.slice(0, level - 1) as StackT, moving: false })
+    nav.sources.length = level - 1
+    if (!src) return
+    src.el.style.visibility = ''
+    const back = refind(src, nav.views[level - 1] ?? null)
+    back.style.visibility = ''
+    bounce(back)
+  })
+}
+
+/** On pointerdown: renders `route` into a hidden, laid-out layer so the tap only has to animate. */
+export function prepare(route: Route): void {
+  const { ui } = useApp.getState()
+  if (ui.moving || !fits(route, ui.stack.length)) return
+  if (nav.prepared && navKey(nav.prepared) === navKey(route)) return
+  setPrepared(route)
+}
+
+export interface StackProps {
+  home: ReactNode
+  render: (route: Route) => ReactNode
+}
+
+export function Stack({ home, render }: StackProps) {
+  const stack = useApp((s) => s.ui.stack)
+  const moving = useApp((s) => s.ui.moving)
+  const setUi = useApp((s) => s.setUi)
+  const prepared = useSyncExternalStore(subscribe, getPrepared, getPrepared)
+  const feedback = useFeedback()
+
+  useEffect(() => {
+    nav.feedback = feedback
+  }, [feedback])
+
+  useEffect(
+    () => () => {
+      nav.sources = []
+      nav.pending = null
+      nav.views = []
+      nav.layers = []
+      nav.feedback = silentFeedback
+      setPrepared(null)
+    },
+    [],
+  )
+
+  // A push has rendered its layer: theme it with the card's colour, hide the card, zoom.
+  useLayoutEffect(() => {
+    const p = nav.pending
+    if (!p) return
+    nav.pending = null
+    const level = stack.length
+    const layer = nav.layers[level]
+    const under = nav.views[level - 1]
+    if (layer) layer.style.setProperty('--a', p.accent || DEFAULT_ACCENT)
+    p.from.style.visibility = 'hidden'
+    const anims = layer && under ? zoomIn(p.rect, layer, under) : []
+    void settled(anims).then(() => setUi({ moving: false }))
+  }, [stack, setUi])
+
+  const level = stack.length
+  const isMoving = (n: number) => moving && (n === level || n === level - 1)
+  const preparedLevel = level + 1
+  // One keyed list, so the pre-rendered layer becomes the pushed one without being rebuilt.
+  const layers = stack.map((route, i) => (
+    <Layer key={`${i + 1}:${navKey(route)}`} level={i + 1} covered={i + 1 < level} moving={isMoving(i + 1)}>
+      {render(route)}
+    </Layer>
+  ))
+  if (prepared !== null && fits(prepared, level)) {
+    layers.push(
+      <Layer key={`${preparedLevel}:${navKey(prepared)}`} level={preparedLevel} hidden>
+        {render(prepared)}
+      </Layer>,
+    )
+  }
+
+  return (
+    <div className="zstack">
+      <div
+        key="home"
+        ref={(el) => {
+          nav.views[0] = el
+        }}
+        className={`view${isMoving(0) ? ' moving' : ''}`}
+        inert={level > 0}
+      >
+        {home}
+      </div>
+      {layers}
+    </div>
+  )
+}
+
+interface LayerProps {
+  level: number
+  covered?: boolean
+  moving?: boolean
+  /** The pre-rendered layer: laid out but invisible and out of the accessibility tree. */
+  hidden?: boolean
+  children: ReactNode
+}
+
+function Layer({ level, covered = false, moving = false, hidden = false, children }: LayerProps) {
+  const view = useRef<HTMLDivElement>(null)
+  usePinch(view, pop)
+  return (
+    <div
+      ref={(el) => {
+        if (!hidden || el) nav.layers[level] = el
+      }}
+      className={`layer${moving ? ' moving' : ''}`}
+      style={hidden ? { visibility: 'hidden' } : undefined}
+      aria-hidden={hidden || undefined}
+      inert={hidden || covered}
+    >
+      <div
+        ref={(el) => {
+          view.current = el
+          nav.views[level] = el
+        }}
+        className="view"
+      >
+        {children}
+      </div>
+    </div>
+  )
+}
