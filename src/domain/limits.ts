@@ -18,3 +18,13 @@ export function clampText(s: string, max: number): { text: string; cut: boolean 
   if (segs.length <= max) return { text: s, cut: false }
   return { text: segs.slice(0, max).join(''), cut: true }
 }
+
+/** The largest grapheme-cluster start in `s` at or before code-unit index `i`, so a cut there never splits an emoji. */
+export function graphemeStartAtOrBefore(s: string, i: number): number {
+  let best = 0
+  for (const { index } of segmenter.segment(s)) {
+    if (index > i) break
+    best = index
+  }
+  return best
+}

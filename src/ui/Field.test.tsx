@@ -82,6 +82,28 @@ test('Field cut replaces a selection with as much of the paste as fits', async (
   expect(input.selectionStart).toBe(95)
 })
 
+test('Field never splits an emoji when a paste replaces a selection over the limit', async () => {
+  const user = userEvent.setup()
+  render(<Harness initial={'ab😀'} max={3} />)
+  const input = screen.getByRole('textbox', { name: 'New card' }) as HTMLInputElement
+  await user.click(input)
+  input.setSelectionRange(2, 4)
+  await user.paste('😁😂')
+  expect(input.value).toBe('ab😁')
+  expect(input.value.isWellFormed()).toBe(true)
+})
+
+test('Field never splits a ZWJ emoji cluster', async () => {
+  const user = userEvent.setup()
+  const family = '👨‍👩‍👧'
+  render(<Harness initial={'ab' + family} max={3} />)
+  const input = screen.getByRole('textbox', { name: 'New card' }) as HTMLInputElement
+  await user.click(input)
+  input.setSelectionRange(2, 2 + family.length)
+  await user.paste('👨‍👩‍👦👍')
+  expect(input.value).toBe('ab👨‍👩‍👦')
+})
+
 test('Field submits on Enter', async () => {
   const user = userEvent.setup()
   const onSubmit = vi.fn()

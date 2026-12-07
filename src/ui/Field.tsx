@@ -1,7 +1,7 @@
 // The prototype's .field input row. Limits count characters as the user sees them (TECH-DESIGN §3.4):
 // a counter shows in the last 20, and typed or pasted text over the limit is cut, with a toast.
 import { useId, type ChangeEvent, type FormEvent } from 'react'
-import { clampText, graphemeCount } from '../domain/limits'
+import { clampText, graphemeCount, graphemeStartAtOrBefore } from '../domain/limits'
 import { useApp } from '../store/store'
 import { Icon } from './Icon'
 import './Field.css'
@@ -36,6 +36,8 @@ function cutInserted(prev: string, next: string, caretEnd: number | null, max: n
   let start = 0
   const startLimit = Math.min(end, prev.length - after.length)
   while (start < startLimit && prev[start] === next[start]) start++
+  // The common prefix is found in UTF-16 units; step back to a whole character so an emoji is never split.
+  start = graphemeStartAtOrBefore(next, start)
   const before = next.slice(0, start)
   const room = Math.max(0, max - graphemeCount(before + after))
   const inserted = clampText(next.slice(start, end), room).text
