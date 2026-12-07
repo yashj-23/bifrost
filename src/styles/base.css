@@ -1,7 +1,7 @@
 /* Base rules from design/prototype2/index.html, one to one. */
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-font-smoothing:antialiased}
-body{margin:0;background:var(--pg);color:var(--ink2);font:15px/1.45 Geist,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--pg);color:var(--ink2);font:15px/1.45 var(--font);overflow-x:clip}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
 /* The prototype's .phone frame, full screen on the device. */
 #root{position:relative;width:100vw;height:100dvh;overflow:hidden;background:var(--bg);color:var(--ink);isolation:isolate;touch-action:manipulation;user-select:none;-webkit-user-select:none}
@@ -10,7 +10,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 .layer{position:absolute;inset:0;z-index:10}
 .glass{background:#ffffff1c;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 #ffffff30}
 .lab{font-size:12.5px;color:var(--mut);font-weight:500}
-.num{font:900 1em/1 Doto,Geist}
+.num{font:900 1em/1 var(--font-num)}
 .glow{position:relative;overflow:hidden;border-radius:30px;background:radial-gradient(115% 85% at 50% 125%,var(--a),transparent 62%),var(--card);box-shadow:inset 0 0 0 1px var(--line)}
 .glowt{background:radial-gradient(115% 85% at 50% -25%,var(--a),transparent 62%),var(--card)}
 .stack{display:grid;gap:12px;padding:0 12px 120px}

@@ -5,6 +5,8 @@ import { runBack } from './nav/back'
 import { getPlatform } from './platform'
 import { Skeleton } from './skeleton/Skeleton'
 import { bootOrRecover } from './store/boot'
+import '@fontsource-variable/geist/wght.css'
+import '@fontsource-variable/doto/wght.css'
 import './styles/tokens.css'
 import './styles/base.css'
 

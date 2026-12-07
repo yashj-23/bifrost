@@ -1,7 +1,7 @@
 {
   "name": "bifrost",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.2.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -24,6 +24,8 @@
     "@capacitor/haptics": "9.0.0",
     "@capacitor/local-notifications": "9.0.0",
     "@capacitor/share": "9.0.2",
+    "@fontsource-variable/doto": "5.3.1",
+    "@fontsource-variable/geist": "5.3.1",
     "idb": "8.0.4",
     "immer": "11.2.14",
     "react": "19.3.1",
