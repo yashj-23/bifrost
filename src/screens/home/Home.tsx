@@ -9,6 +9,7 @@ import { useHomeTodo } from '../../store/selectors'
 import { useApp } from '../../store/store'
 import { cssVars } from '../../ui/cssVars'
 import { PageCard } from '../../ui/PageCard'
+import { PhotoRing } from '../../ui/PhotoRing'
 import { entrance, intro } from './opening'
 
 /** The intro plays once per app start (opening.ts). In dev StrictMode the first run is cancelled, so dev shows the entrance. */
@@ -37,30 +38,6 @@ function playbookCards(data: AppState) {
 }
 
 const mainLine = (text: string) => text.split('\n')[0] ?? ''
-
-/** Today's 4 ticks as 4 arcs around the photo (prototype arcs()). */
-function Arcs({ ticks, color, width }: { ticks: Ticks; color: string; width: number }) {
-  const R = (x: number) => (x * Math.PI) / 180
-  const r = 45
-  return (
-    <svg className="arc" viewBox="0 0 100 100" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} aria-hidden="true">
-      {[0, 1, 2, 3].map((k) => {
-        const a0 = -90 + k * 90 + 7
-        const a1 = a0 + 76
-        return (
-          <path
-            key={k}
-            d={`M${50 + r * Math.cos(R(a0))} ${50 + r * Math.sin(R(a0))}A${r} ${r} 0 0 1 ${50 + r * Math.cos(R(a1))} ${50 + r * Math.sin(R(a1))}`}
-            fill="none"
-            stroke={ticks[k] ? color : '#ffffff1f'}
-            strokeWidth={width}
-            strokeLinecap="round"
-          />
-        )
-      })}
-    </svg>
-  )
-}
 
 function open(route: L2) {
   return (from: HTMLElement) => push(route, from)
@@ -112,10 +89,7 @@ export function Home() {
           <span className="ct">Identity</span>
           <span className="idrow">
             {ids.map((i) => (
-              <span key={i.id} className="mini-ring">
-                <Arcs ticks={data.checkins[i.id]?.[today] ?? NO_TICKS} color={i.color} width={7} />
-                <span className="ph" style={cssVars({ '--a': i.color })} />
-              </span>
+              <PhotoRing key={i.id} ticks={data.checkins[i.id]?.[today] ?? NO_TICKS} color={i.color} photoId={i.photoId} width={7} />
             ))}
           </span>
           <span className="dayb">

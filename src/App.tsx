@@ -20,6 +20,7 @@ import type { LoadResult } from './store/load'
 import { useApp } from './store/store'
 import { Fab } from './ui/Fab'
 import { FeedbackProvider } from './ui/feedbackContext'
+import { GlyphDefs } from './ui/glyphs.svg'
 import { SaveBanner } from './ui/SaveBanner'
 import { Sheet } from './ui/Sheet'
 import { Toast } from './ui/Toast'
@@ -101,6 +102,7 @@ export default function App({ load, db = null, now = realNow }: AppProps) {
 
   return (
     <FeedbackProvider value={feedback}>
+      <GlyphDefs />
       <Stack home={<Home />} render={screenFor} />
       <div inert={!home}>
         {/* A tap is Dump it (quick capture into the brain dump); holding + opens Settings. */}

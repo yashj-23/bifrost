@@ -23,7 +23,7 @@ function identityDay(s: AppState, identityId: Id, start: DayKey, day: DayKey): D
   return { day, level: beforeStart ? 0 : levelOfTicks(ticksOf(s, identityId, day)), active: true, beforeStart }
 }
 
-function routineDay(s: AppState, days: number[], log: Set<DayKey>, start: DayKey, day: DayKey): DayLevel {
+function routineDay(days: number[], log: Set<DayKey>, start: DayKey, day: DayKey): DayLevel {
   const beforeStart = day < start
   return { day, level: !beforeStart && log.has(day) ? 4 : 0, active: days.includes(weekday(day)), beforeStart }
 }
@@ -54,7 +54,7 @@ export function routineDays(s: AppState, routineId: Id, today: DayKey, n = 31): 
   if (!r) return []
   const start = startDay(s, r.createdAt)
   const log = new Set(s.routineLog[routineId] ?? [])
-  return lastNDays(today, n).map((d) => routineDay(s, r.days, log, start, d))
+  return lastNDays(today, n).map((d) => routineDay(r.days, log, start, d))
 }
 
 export function allRoutineDays(s: AppState, routineId: Id, today: DayKey): DayLevels {
@@ -62,7 +62,7 @@ export function allRoutineDays(s: AppState, routineId: Id, today: DayKey): DayLe
   if (!r) return []
   const start = startDay(s, r.createdAt)
   const log = new Set(s.routineLog[routineId] ?? [])
-  return span(start, today).map((d) => routineDay(s, r.days, log, start, d))
+  return span(start, today).map((d) => routineDay(r.days, log, start, d))
 }
 
 export function streakStats(levels: DayLevels, minTicks: number, today: DayKey): StreakStats {
