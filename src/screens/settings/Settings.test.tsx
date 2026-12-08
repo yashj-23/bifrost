@@ -35,7 +35,7 @@ beforeEach(() => {
   useApp.setState((s) => ({
     data: current(),
     today: dayKey(NOW, 4),
-    ui: { ...s.ui, stack: [], moving: false, sheet: null, toasts: [], banner: null, ritualOpen: false },
+    ui: { ...s.ui, stack: [], moving: false, sheet: null, toasts: [], banner: null, playing: null },
   }))
 })
 

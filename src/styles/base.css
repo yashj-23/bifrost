@@ -19,11 +19,6 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;paddin
 /* The centred title (T1): an aurora shine sweeps through "Bifrost" once, then it rests. */
 .home .top{position:relative;z-index:6;display:block;text-align:center;padding:50px 18px 16px}
 .home .top small{font-size:12.5px;letter-spacing:.01em}
-/* Morning: opens the ritual. A warm dot until it's done today. */
-.home .morn{position:absolute;left:14px;top:12px;min-height:44px;padding:0 14px;border-radius:22px;font-size:13px;font-weight:600;color:#ffffffcc;display:flex;align-items:center;gap:7px;transition:transform .25s var(--E),opacity .3s}
-.home .morn::before{content:'';width:7px;height:7px;border-radius:50%;background:#FDE68A;box-shadow:0 0 10px #FDE68A}
-.home .morn.did{opacity:.55}.home .morn.did::before{background:#ffffff40;box-shadow:none}
-.home .morn:active{transform:scale(.95)}
 .home .brand{display:inline-block;margin:4px 0 0;font-size:31px;font-weight:700;letter-spacing:-.035em;line-height:1.05}
 .home .brand span{background:linear-gradient(100deg,#C4B5FD 0%,#93C5FD 22%,#5EEAD4 42%,#FDE68A 58%,#F4F4F6 72%,#F4F4F6 100%);background-size:250% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 2.6s .3s var(--E) forwards}
 @keyframes sheen{from{background-position:100% 0}to{background-position:0 0}}

@@ -71,15 +71,10 @@ export function Home() {
   const row = rowIdentities(data)
   // Today's planned card; before the first plan (or with an empty plan) the first card of the Playbook.
   const firstCard = todaysCards(data, today)[0] ?? playbookCards(data)[0]
-  const setUi = useApp((s) => s.setUi)
-  const morningDone = data.ritual.doneOn === today
 
   return (
     <div ref={root} className="home">
       <div className="top">
-        <button type="button" className={`morn${morningDone ? ' did' : ''}`} onClick={() => setUi({ ritualOpen: true })}>
-          Morning
-        </button>
         <small>{dateLine(today)}</small>
         <h2 className="brand">
           <span>Bifrost</span>

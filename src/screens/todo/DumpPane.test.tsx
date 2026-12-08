@@ -17,7 +17,7 @@ beforeEach(() => {
   useApp.setState((s) => ({
     data: { ...data, settings: { ...data.settings, todoTab: 'dump' } },
     today: TODAY,
-    ui: { ...s.ui, stack: [], moving: false, sheet: null, toasts: [], ritualOpen: false },
+    ui: { ...s.ui, stack: [], moving: false, sheet: null, toasts: [], playing: null },
   }))
 })
 

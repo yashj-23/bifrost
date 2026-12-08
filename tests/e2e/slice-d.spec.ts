@@ -1,5 +1,5 @@
 // Slice D end to end (plan 04, with the 2026-12-08 cuts): a Playbook card and an Overview folder survive a reload,
-// priorities reorder To-do, and the Morning ritual runs once tapped.
+// priorities reorder To-do.
 import { expect, test, type Page } from '@playwright/test'
 
 const NOW = new Date(2026, 11, 8, 8, 0)
@@ -67,18 +67,4 @@ test('moving Gym up in Priorities moves it up in To-do', async ({ page }) => {
   await back(page)
   await section(page, 'To-do')
   await expect(top(page).locator('.fd').first()).toContainText('Gym')
-})
-
-test('Morning: the ritual opens only when tapped, and Start marks it done', async ({ page }) => {
-  await start(page)
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Morning' }).click()
-  await expect(page.getByRole('heading', { name: 'Who you are today' })).toBeVisible()
-  await page.getByRole('button', { name: 'Next' }).click()
-  await expect(page.getByRole('heading', { name: 'Remember' })).toBeVisible()
-  await page.getByRole('button', { name: 'Next' }).click()
-  await expect(page.getByRole('heading', { name: 'Your first move' })).toBeVisible()
-  await page.getByRole('button', { name: 'Start' }).click()
-  await expect(page.getByRole('dialog')).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Morning' })).toHaveClass(/did/)
 })

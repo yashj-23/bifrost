@@ -1,14 +1,14 @@
-// The Android back button (TECH-DESIGN §6): closes, in order, the open sheet, the ritual (= Skip), the top layer;
+// The Android back button (TECH-DESIGN §6): closes, in order, the open sheet, the card player, the top layer;
 // at Home it minimizes the app.
 import { useApp, type UiState } from '../store/store'
 import { closeTopSheet, hasOpenSheet } from '../ui/Sheet'
 import { pop } from './Stack'
 
-export type BackAction = 'close-sheet' | 'skip-ritual' | 'pop' | 'minimize'
+export type BackAction = 'close-sheet' | 'close-player' | 'pop' | 'minimize'
 
 export function handleBack(ui: UiState): BackAction {
   if (ui.sheet !== null || hasOpenSheet()) return 'close-sheet'
-  if (ui.ritualOpen) return 'skip-ritual'
+  if (ui.playing) return 'close-player'
   if (ui.stack.length > 0) return 'pop'
   return 'minimize'
 }
@@ -21,8 +21,8 @@ export function runBack(minimize: () => void | Promise<void>): void {
       closeTopSheet()
       if (ui.sheet !== null) setUi({ sheet: null })
       return
-    case 'skip-ritual':
-      setUi({ ritualOpen: false })
+    case 'close-player':
+      setUi({ playing: null })
       return
     case 'pop':
       pop()

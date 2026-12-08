@@ -104,8 +104,8 @@ describe('useApp', () => {
     expect(toasts.map((t) => t.text)).toEqual(['Saved', 'Saved'])
     expect(toasts[0]?.id).not.toBe(toasts[1]?.id)
 
-    setUi({ moving: true, ritualOpen: true })
-    expect(useApp.getState().ui).toMatchObject({ moving: true, ritualOpen: true, stack: [], sheet: null, banner: null })
+    setUi({ moving: true, playing: 'f1' })
+    expect(useApp.getState().ui).toMatchObject({ moving: true, playing: 'f1', stack: [], sheet: null, banner: null })
 
     setToday('2026-12-08')
     expect(useApp.getState().today).toBe('2026-12-08')

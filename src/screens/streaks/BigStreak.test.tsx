@@ -29,7 +29,7 @@ beforeEach(() => {
   useApp.setState((s) => ({
     data: history(createSeed(NOW)),
     today: TODAY,
-    ui: { ...s.ui, stack: [], moving: false, sheet: null, toasts: [], ritualOpen: false },
+    ui: { ...s.ui, stack: [], moving: false, sheet: null, toasts: [], playing: null },
   }))
 })
 

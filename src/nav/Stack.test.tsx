@@ -20,7 +20,7 @@ beforeEach(() => {
     calls.push({ el: this, keyframes: keyframes as Keyframe[], resolve })
     return { finished, cancel() {} } as unknown as Animation
   } as Element['animate']
-  useApp.setState((s) => ({ ui: { ...s.ui, stack: [], moving: false, sheet: null, ritualOpen: false } }))
+  useApp.setState((s) => ({ ui: { ...s.ui, stack: [], moving: false, sheet: null, playing: null } }))
 })
 
 afterEach(() => {

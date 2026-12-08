@@ -4,7 +4,7 @@ import { create } from 'zustand'
 import { dayKey } from '../domain/dates'
 import { newId } from '../domain/ids'
 import { createSeed } from '../domain/seed'
-import type { AppState, DayKey } from '../domain/types'
+import type { AppState, DayKey, Id } from '../domain/types'
 import type { Stack } from '../nav/routes'
 import type { Saver } from './saver'
 import type { SheetSpec, Toast } from './uiTypes'
@@ -15,7 +15,8 @@ export type UiState = {
   toasts: Toast[]
   moving: boolean
   banner: 'save-failed' | null
-  ritualOpen: boolean
+  /** The folder whose cards play one by one (full screen), or null. */
+  playing: Id | null
 }
 
 export type AppStore = {
@@ -43,7 +44,7 @@ const initialNow = new Date()
 export const useApp = create<AppStore>()((set, get) => ({
   // Placeholder until boot() puts the loaded document in.
   data: createSeed(initialNow),
-  ui: { stack: [], sheet: null, toasts: [], moving: false, banner: null, ritualOpen: false },
+  ui: { stack: [], sheet: null, toasts: [], moving: false, banner: null, playing: null },
   today: dayKey(initialNow, 4),
   act(fn, kind = 'normal') {
     set((s) => ({ data: fn(s.data, s.today) }))
