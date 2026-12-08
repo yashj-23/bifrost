@@ -196,7 +196,8 @@ test('prepare renders the hidden layer transparent, untouchable and out of the a
 test('the prepared layer is hidden by opacity, never by visibility', () => {
   const css = readFileSync(`${process.cwd()}/src/nav/Stack.css`, 'utf8')
   expect(css).toMatch(/\.layer\.prep\{[^}]*pointer-events:none/)
-  expect(css).toMatch(/\.layer\.prep>\.view\{[^}]*opacity:0/)
+  // v0.8: nearly 0 (NEAR0 in zoom.ts), so Chrome still paints it.
+  expect(css).toMatch(/\.layer\.prep>\.view\{[^}]*opacity:\.004/)
   expect(css).toMatch(/will-change:opacity/)
 })
 

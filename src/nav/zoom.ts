@@ -1,6 +1,6 @@
 // The zoom (TECH-DESIGN §6, motion-and-sound.md rules 1 and 3), v0.2.1 = Yash's pick M2 "light bloom"
 // (design/motion-lab): a flash of the card's colour blooms out of it while a ghost of the card grows to full
-// screen; the page fades in at once and its first blocks rise one after another; Home sinks to scale(.95) and
+// screen; the page fades in and rises a little as one piece (v0.8); Home sinks to scale(.95) and
 // dims. Going back, the page shrinks into its own card (from wherever a live pinch left it) and the ghost lands
 // on the card. Only transform and opacity animate.
 // v0.2.2 (Yash: "a bit too fast"): about 1.3x longer, and an ease that starts a little softer, so a dropped first
@@ -13,11 +13,14 @@ const FADE_MS = 150
 const BOUNCE_MS = 380
 const BLOOM_MS = 980
 const BLOOM_SIZE = 140
-const RISE_MS = 640
+const RISE_FROM = 'translateY(18px)'
 const UNDER_SCALE = 0.95
 const UNDER_OPACITY = 0.25
 const UNDER_COVERED = { transform: 'scale(.95)', opacity: UNDER_OPACITY }
 const round = (n: number) => +n.toFixed(4)
+/** "Invisible" that the phone still paints: at opacity 0 Chrome skips painting a layer, so all its tiles got painted
+ * in the zoom's first frames (M13 trace, docs/perf/m13.md). At this opacity nothing shows, but the tiles are ready. */
+export const NEAR0 = 0.004
 
 function reducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -77,24 +80,25 @@ function bloom(layer: HTMLElement, r: DOMRect): Animation[] {
   return anims
 }
 
-/** Opens a layer out of the card at `ghostFrom`. Returns the animations the stack waits for (the bloom and the
- * rising blocks finish on their own, so taps are not held up by decoration). */
+/** Opens a layer out of the card at `ghostFrom`. Returns the animations the stack waits for (the bloom finishes
+ * on its own, so taps are not held up by decoration). */
 export function zoomIn(ghostFrom: DOMRect, layer: HTMLElement, under: HTMLElement): Animation[] {
   const view = viewOf(layer)
   if (reducedMotion()) return run(view, [{ opacity: 0 }, { opacity: 1 }], { duration: FADE_MS, easing: 'linear' })
   bloom(layer, ghostFrom)
-  const blocks = [...(view.firstElementChild?.children ?? [])].slice(0, 6)
-  blocks.forEach((el, i) =>
-    run(el, [{ transform: 'translateY(22px) scale(.98)', opacity: 0 }, { transform: 'none', opacity: 1 }], {
-      duration: RISE_MS,
-      delay: 260 + i * 60,
-      easing: EASE,
-      fill: 'backwards',
-    }),
-  )
+  // v0.8: the page rises in as one piece. Its first blocks used to rise one by one, each its own new layer, which
+  // the M13 had to paint again mid-zoom (a 100-180 ms stall, docs/perf/m13.md); the page is already a layer.
   return [
     ...ghost(layer, [{ transform: boxAt(ghostFrom, layer) }, { transform: 'none' }], PUSH_MS),
-    ...run(view, [{ opacity: 0 }, { opacity: 0, offset: 0.35 }, { opacity: 1 }], { duration: PUSH_MS, easing: 'ease-out' }),
+    ...run(
+      view,
+      [
+        { opacity: NEAR0, transform: RISE_FROM },
+        { opacity: NEAR0, transform: RISE_FROM, offset: 0.35 },
+        { opacity: 1, transform: 'none' },
+      ],
+      { duration: PUSH_MS, easing: 'ease-out' },
+    ),
     ...run(under, [{ transform: 'scale(1)', opacity: 1 }, UNDER_COVERED], { duration: PUSH_MS, easing: EASE, fill: 'forwards' }),
   ]
 }

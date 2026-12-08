@@ -241,15 +241,14 @@ test('tokens and base carry the prototype values', () => {
   expect(baseCss).toMatch(/prefers-reduced-motion/)
 })
 
-test('.moving swaps the glass folder blur for a tint of its colour, which fades into the blur after', () => {
-  const rule = glassCss.match(/\.moving \.fd \.front\{([^}]*)\}/)
-  expect(rule).not.toBeNull()
-  expect(rule![1]).toContain('backdrop-filter:none')
-  // v0.5.2: not plain black (Yash saw black folders for a second), the folder's colour mixed into the dark.
-  expect(rule![1]).toMatch(/background-color:color-mix\(in srgb,var\(--a\) \d+%,#[0-9a-f]{6}\)/i)
+// v0.8 (docs/perf/m13.md): the folder glass is one look at all times, a tint of its colour, with no live blur and
+// no fade, so nothing repaints when a zoom lands (that repaint stalled the M13 for 100-300 ms).
+test('the glass folder front is a tint of its colour, never a live blur, and never changes when a zoom lands', () => {
   const front = glassCss.match(/\.fd \.front\{([^}]*)\}/)
-  expect(front![1]).toContain('background-color:#ffffff16')
-  expect(front![1]).toMatch(/transition:background-color \.\d+s/)
+  expect(front![1]).toMatch(/background-color:color-mix\(in srgb,var\(--a\) \d+%,#[0-9a-f]{6}\)/i)
+  expect(front![1]).not.toContain('backdrop-filter')
+  expect(front![1]).not.toContain('transition')
+  expect(glassCss).not.toMatch(/\.(moving|prep) \.fd/)
 })
 
 // The CSS minifier keeps only the LAST of backdrop-filter / -webkit-backdrop-filter.

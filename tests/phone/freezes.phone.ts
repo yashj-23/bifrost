@@ -36,15 +36,32 @@ async function trace(page: Page, cdp: CDPSession, act: () => Promise<void>) {
       includedCategories: [
         'devtools.timeline', 'disabled-by-default-devtools.timeline', 'disabled-by-default-devtools.timeline.frame',
         'blink', 'cc', 'gpu', 'viz', 'v8', 'v8.execute', 'toplevel', 'benchmark', 'disabled-by-default-v8.gc',
+        'blink.user_timing', 'disabled-by-default-cc.debug',
       ],
     },
   })
   await cdp.send('Profiler.start')
-  await page.evaluate(() => ((window as unknown as { __t0: number }).__t0 = performance.now()))
+  await page.evaluate(() => {
+    const w = window as unknown as { __f: number[]; __run: boolean }
+    w.__f = []
+    w.__run = true
+    const tick = (t: number) => {
+      if (!w.__run) return
+      w.__f.push(t - performance.getEntriesByName('tap')[0]!.startTime)
+      requestAnimationFrame(tick)
+    }
+    performance.clearMarks('tap')
+    performance.mark('tap')
+    requestAnimationFrame(tick)
+  })
   const t0Wall = Date.now()
   await act()
-  await settled(page)
-  await page.waitForTimeout(300)
+  await page.waitForTimeout(1800) // fixed: expect-polling would add stalls of its own
+  const rafs = await page.evaluate(() => {
+    const w = window as unknown as { __f: number[]; __run: boolean }
+    w.__run = false
+    return w.__f
+  })
   const { profile } = await cdp.send('Profiler.stop')
   const done = new Promise<string>((resolve) => cdp.once('Tracing.tracingComplete', (e) => resolve(e.stream as string)))
   await cdp.send('Tracing.end')
@@ -57,7 +74,7 @@ async function trace(page: Page, cdp: CDPSession, act: () => Promise<void>) {
   }
   await cdp.send('IO.close', { handle: stream })
   const parsed = JSON.parse(text) as { traceEvents?: Ev[] } | Ev[]
-  return { events: Array.isArray(parsed) ? parsed : (parsed.traceEvents ?? []), profile, t0Wall }
+  return { events: Array.isArray(parsed) ? parsed : (parsed.traceEvents ?? []), profile, t0Wall, rafs }
 }
 
 function threads(events: Ev[]) {
@@ -154,6 +171,7 @@ test('freezes on the phone', async () => {
   await device.shell(`am force-stop ${PKG}`)
   await device.shell(`monkey -p ${PKG} -c android.intent.category.LAUNCHER 1`)
   const page = await (await device.webView({ pkg: PKG })).page()
+  if (process.env.X) await page.goto(`http://localhost:4173/?x=${process.env.X}`) // TEMP EXPERIMENT
   await expect(page.getByRole('heading', { name: 'Bifrost', exact: true })).toBeVisible({ timeout: 30_000 })
   await page.waitForTimeout(3000)
   const cdp = await page.context().newCDPSession(page)
@@ -173,17 +191,47 @@ test('freezes on the phone', async () => {
       await settled(page)
       await page.waitForTimeout(400)
     }
-    const { events, profile } = await trace(page, cdp, () => m.act(page))
+    const { events, profile, rafs } = await trace(page, cdp, () => m.act(page))
     await m.after(page)
     await settled(page)
     await page.waitForTimeout(500)
     writeFileSync(`${OUT}/trace-${name.replace(/ /g, '-')}.json`, JSON.stringify({ traceEvents: events }))
 
-    const frames = events.filter((e) => e.name === 'BeginFrame' || e.name === 'DrawFrame').map((e) => e.ts)
-    const t0 = events.filter((e) => e.ph === 'X').reduce((a, e) => Math.min(a, e.ts), Infinity)
-    const long = longTasks(events, 30).filter((t) => !/Tracing|IO|Profiler/.test(t.top.join()))
-    report.push(`\n=== ${name} (${frames.length} frame events) ===`)
-    for (const t of long) report.push(`  +${Math.round((t.start - t0) / 1000).toString().padStart(4)} ms  ${t.ms.toString().padStart(4)} ms  ${t.thread.padEnd(22)} ${JSON.stringify(t.split)}  | ${t.top.join(', ')}`)
+    const tap = events.find((e) => e.name === 'tap')?.ts ?? events.filter((e) => e.ph === 'X').reduce((a, e) => Math.min(a, e.ts), Infinity)
+    const at = (ts: number) => Math.round((ts - tap) / 1000)
+    const slow = rafs.slice(1).map((t, i) => [Math.round(t), Math.round(t - rafs[i]!)] as const).filter(([, d]) => d > 25)
+    const sum = (re: RegExp) => Math.round(events.filter((e) => e.ph === 'X' && re.test(e.name)).reduce((a, e) => a + (e.dur ?? 0), 0) / 1000)
+    report.push(`\n=== ${name} ===   GPU painting ${sum(/^RendererRasterWorker$/)} ms, new textures ${sum(/^SharedImageStub::OnCreateSharedImage$/)} ms`)
+    report.push(`  slow frames (ended at ms after tap : took ms): ${slow.map(([t, d]) => `${t}:${d}`).join(' ')}`)
+    const seen = new Set<string>()
+    for (const t of longTasks(events, 25)) {
+      const key = `${t.thread}@${t.start}`
+      if (seen.has(key) || /Tracing|IO\.|Profiler/.test(t.top.join())) continue
+      seen.add(key)
+      report.push(`  +${at(t.start).toString().padStart(5)} ms  ${t.ms.toString().padStart(4)} ms  ${t.thread.padEnd(22)} ${JSON.stringify(t.split)}  | ${t.top.slice(0, 4).join(', ')}`)
+    }
+    // Which layers were painted, and how long recording their paint took (a proxy for what the GPU then rasters).
+    const layerNames = new Map<number, string>()
+    const walk = (o: unknown) => {
+      if (!o || typeof o !== 'object') return
+      const r = o as Record<string, unknown>
+      if (typeof r.layer_id === 'number' && typeof r.layer_name === 'string') layerNames.set(r.layer_id, r.layer_name)
+      if (typeof r.id === 'number' && typeof r.debug_name === 'string') layerNames.set(r.id, r.debug_name)
+      for (const v of Object.values(r)) if (v && typeof v === 'object') walk(v)
+    }
+    for (const e of events) if (e.ph === 'O' && e.args) walk(e.args)
+    const byLayer = new Map<string, { ms: number; n: number; first: number }>()
+    for (const e of events) {
+      if (e.ph !== 'X' || e.name !== 'RasterTask') continue
+      const id = ((e.args as { tileData?: { layerId?: number } })?.tileData?.layerId) ?? -1
+      const k = layerNames.get(id) ?? `layer ${id}`
+      const r = byLayer.get(k) ?? { ms: 0, n: 0, first: at(e.ts) }
+      r.ms += (e.dur ?? 0) / 1000
+      r.n++
+      byLayer.set(k, r)
+    }
+    report.push('  tiles painted, by layer:')
+    for (const [k, r] of [...byLayer].sort((a, b) => b[1].ms - a[1].ms).slice(0, 10)) report.push(`    ${Math.round(r.ms).toString().padStart(4)} ms  ${r.n} tiles  from +${r.first} ms  ${k.slice(0, 110)}`)
     report.push('  hottest JS (self time):')
     for (const r of hotFunctions(profile as never)) report.push(`    ${r}`)
   }

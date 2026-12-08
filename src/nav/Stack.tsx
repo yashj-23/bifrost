@@ -20,7 +20,7 @@ type Source = { el: HTMLElement; key: string }
 const nav = {
   sources: [] as Source[],
   /** A push waiting for its layer to be in the DOM (the Stack's layout effect runs the zoom). */
-  pending: null as null | { from: HTMLElement; rect: DOMRect; accent: string; accent2: string },
+  pending: null as null | { from: HTMLElement; rect: DOMRect; accent: string; accent2: string; face: string },
   prepared: null as Route | null,
   /** views[0] = Home's view; layers[n] = the layer at level n. */
   views: [] as (HTMLElement | null)[],
@@ -68,7 +68,7 @@ export function push(route: Route, from: Element): void {
   const el = from as HTMLElement
   nav.sources[ui.stack.length] = { el, key: navKey(route) }
   const cs = getComputedStyle(el)
-  nav.pending = { from: el, rect: el.getBoundingClientRect(), accent: cs.getPropertyValue('--a').trim(), accent2: cs.getPropertyValue('--b').trim() }
+  nav.pending = { from: el, rect: el.getBoundingClientRect(), accent: cs.getPropertyValue('--a').trim(), accent2: cs.getPropertyValue('--b').trim(), face: cs.getPropertyValue('--face').trim() }
   setUi({ stack: [...ui.stack, route] as StackT, moving: true })
   if (nav.prepared) setPrepared(null)
   nav.feedback.play('open')
@@ -167,6 +167,9 @@ export function Stack({ home, render }: StackProps) {
     if (layer) {
       layer.style.setProperty('--a', p.accent || DEFAULT_ACCENT)
       layer.style.setProperty('--b', p.accent2 || p.accent || DEFAULT_ACCENT)
+      // A baked Home card (PageCard bake): its ghost grows from the same image, not live gradients (m13.md).
+      if (p.face) layer.style.setProperty('--face', p.face)
+      layer.classList.toggle('bkg', !!p.face)
     }
     p.from.style.visibility = 'hidden'
     const anims = layer && under ? zoomIn(p.rect, layer, under) : []

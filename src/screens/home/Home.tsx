@@ -81,7 +81,7 @@ export function Home() {
         </h2>
       </div>
       <div className="stack">
-        <PageCard {...opens({ s: 'overview' })} glow="#CBD5E1" glow2="#8B9CFF" title="Overview" className="ovc">
+        <PageCard {...opens({ s: 'overview' })} glow="#CBD5E1" glow2="#8B9CFF" title="Overview" bake="overview" className="ovc">
           <span className="ovt">Overview</span>
           <span className="ovd" aria-hidden="true">
             {ids.map((i) => (
@@ -89,7 +89,7 @@ export function Home() {
             ))}
           </span>
         </PageCard>
-        <PageCard {...opens({ s: 'identity' })} glow="#7C5CFF" glow2="#E05CFF" title="Identity">
+        <PageCard {...opens({ s: 'identity' })} glow="#7C5CFF" glow2="#E05CFF" title="Identity" bake="identity">
           <span className="ct">Identity</span>
           <span className="idrow swipe">
             {row.map((i) => (
@@ -100,7 +100,7 @@ export function Home() {
             Day <b className="num">{homeDayN(data, today)}</b>
           </span>
         </PageCard>
-        <PageCard {...opens({ s: 'todo' })} glow="#3B82F6" glow2="#22D3EE" title="To-do" style={{ minHeight: 176 }}>
+        <PageCard {...opens({ s: 'todo' })} glow="#3B82F6" glow2="#22D3EE" title="To-do" bake="todo" style={{ minHeight: 176 }}>
           <span className="ct">To-do</span>
           <b className="nx" style={{ marginTop: 14 }}>
             {todo.line}
@@ -115,7 +115,7 @@ export function Home() {
             ))}
           </span>
         </PageCard>
-        <PageCard {...opens({ s: 'streaks' })} glow="#F59E0B" glow2="#F43F5E" title="Streaks" style={{ minHeight: 176 }}>
+        <PageCard {...opens({ s: 'streaks' })} glow="#F59E0B" glow2="#F43F5E" title="Streaks" bake="streaks" style={{ minHeight: 176 }}>
           <span className="ct">Streaks</span>
           <span className="mgr">
             {ids.map((i) => (
@@ -124,7 +124,7 @@ export function Home() {
           </span>
           <span className="cm">{ids[0] ? streakStats(identityDays(data, ids[0].id, today, 35), data.settings.streakMinTicks, today).counted : 0} of last 35 days</span>
         </PageCard>
-        <PageCard {...opens({ s: 'playbook' })} glow="#14B8A6" glow2="#84CC16" title="Playbook" style={{ minHeight: 150 }}>
+        <PageCard {...opens({ s: 'playbook' })} glow="#14B8A6" glow2="#84CC16" title="Playbook" bake="playbook" style={{ minHeight: 150 }}>
           <span className="ct">Playbook</span>
           <span className="rl">Today&apos;s reminder</span>
           <b className="rm">{firstCard ? mainLine(firstCard.text) : 'Add your first card'}</b>

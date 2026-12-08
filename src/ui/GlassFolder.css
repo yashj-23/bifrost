@@ -1,6 +1,6 @@
 .fd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
 .fd .body{position:relative;width:100%;height:132px}
-.fd .pp{position:absolute;top:0;width:48%;height:92px;border-radius:12px;transition:transform .45s var(--E);box-shadow:0 4px 12px #0006}
+.fd .pp{position:absolute;top:0;width:48%;height:92px;border-radius:12px;transition:transform .45s var(--E);box-shadow:0 2px 4px #0005;will-change:transform}
 .fd .pp.a{left:12%;background:#ECECEF;transform:rotate(-7deg)}
 .fd .pp.b{right:11%;top:4px;background:var(--a);transform:rotate(6deg)}
 .fd .pp.c{left:30%;top:-6px;background:color-mix(in srgb,var(--a) 50%,#fff);transform:rotate(-1deg);width:40%}
@@ -8,16 +8,14 @@
 .fd:hover .pp.b,.fd:active .pp.b{transform:translate(6px,-10px) rotate(10deg)}
 .fd .pp.pic{border-radius:50%;width:62px;height:62px;top:10px}
 .fd .pp.pic .ph{position:absolute;inset:0;border-radius:50%}
-.fd .front{position:absolute;left:0;right:0;bottom:0;height:84px;border-radius:20px;background-color:#ffffff16;transition:background-color .5s ease-out;backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 #ffffff38,inset 0 0 0 1px #ffffff14,0 10px 24px color-mix(in srgb,var(--a) 26%,transparent);display:flex;align-items:flex-end;justify-content:space-between;padding:10px 12px}
+.fd .front{position:absolute;left:0;right:0;bottom:0;height:84px;border-radius:20px;background-color:color-mix(in srgb,var(--a) 18%,#1c1c1d);box-shadow:inset 0 1px 0 #ffffff38,inset 0 0 0 1px #ffffff14,0 6px 10px -4px color-mix(in srgb,var(--a) 30%,transparent);display:flex;align-items:flex-end;justify-content:space-between;padding:10px 12px}
 .fd .front::before{content:"";position:absolute;left:0;top:-9px;width:44%;height:16px;border-radius:10px 10px 0 0;background:inherit;box-shadow:inherit;clip-path:inset(0 0 7px 0)}
 .fd .front .i{color:var(--ink)}
 .fd .front small{font-size:11.5px;color:#ffffffcc;font-weight:600}
 .fd b{font-size:16px;font-weight:600;margin-top:4px}
 .fd span.nx{font-size:12.5px;color:var(--mut);max-width:150px;line-height:1.3}
-.fd.new .front{background:none;backdrop-filter:none;box-shadow:inset 0 0 0 1.5px #ffffff22;justify-content:center;align-items:center}
-/* While its layer moves: no blur (TECH-DESIGN §6). v0.5.2: a dark tint of the folder's colour, like its papers seen
-   through the glass, which fades into the blur over .5 s when the zoom ends (it was black, then the blur popped in). */
-/* v0.7.0: the page pre-drawn on pointerdown (.prep) already wears the moving look, so the zoom's first frame does not
-   repaint every tile; the blur (10px, no saturate: cheaper on a Mali GPU) comes in after landing. */
-.prep .fd .front,.moving .fd .front{backdrop-filter:none;background-color:color-mix(in srgb,var(--a) 18%,#1c1c1d);transition:none}
-.prep .fd.new .front,.moving .fd.new .front{background-color:transparent}
+.fd.new .front{background:none;box-shadow:inset 0 0 0 1.5px #ffffff22;justify-content:center;align-items:center}
+/* The front glass is a dark tint of the folder's colour, like its papers seen through it. v0.8 (M13 traces,
+   docs/perf/m13.md): that tint at all times, with no live blur, no fade and small shadows. The old switch to a blur on
+   landing repainted every folder (100-300 ms stalls on a Mali GPU); now nothing repaints when a zoom ends. The papers
+   are their own layers, so the press lift moves them instead of repainting the folder. */
