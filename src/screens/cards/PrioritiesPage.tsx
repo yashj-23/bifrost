@@ -51,7 +51,7 @@ export function PrioritiesPage() {
       <div className="sec" style={{ paddingTop: 8 }}>
         <div className="plist" ref={listRef}>
           {rows.map((area, i) => (
-            <div key={area.id} className={`pr${i === 0 ? ' top1' : ''}`} style={cssVars({ '--c': area.color })}>
+            <div key={area.id} className={`prio${i === 0 ? ' top1' : ''}`} style={cssVars({ '--c': area.color })}>
               <i className="orb" aria-hidden="true" />
               <div className="prow">
                 <button

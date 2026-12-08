@@ -11,11 +11,16 @@ type Step = 'menu' | 'new' | 'edit' | null
 /** Shows the menu for `folder` while it is set; `onClose` clears it. */
 export function FolderMenu({ folder, onClose }: { folder: Folder | null; onClose: () => void }) {
   const [step, setStep] = useState<Step>('menu')
-  // `shown` stays set while the sheets slide away.
+  // `shown` stays set while the sheets slide away. Each time a folder is given (even the same one again), the menu
+  // starts over.
   const [shown, setShown] = useState(folder)
-  if (folder && folder !== shown) {
-    setShown(folder)
-    setStep('menu')
+  const [given, setGiven] = useState(folder)
+  if (folder !== given) {
+    setGiven(folder)
+    if (folder) {
+      setShown(folder)
+      setStep('menu')
+    }
   }
   const playable = useApp((s) => (shown ? treeCards(s.data, shown.id).length > 0 : false))
   const setUi = useApp((s) => s.setUi)

@@ -45,6 +45,11 @@ test('long press a folder → New folder inside; the tile then counts it', async
   expect(folder('Physics')).toMatchObject({ parentId: folder('Knowledge').id, section: 'playbook' })
   expect(within(top()).getByRole('button', { name: /Knowledge/ })).toHaveTextContent('1 folder · 3 cards')
   expect(within(top()).queryByRole('button', { name: /Physics/ })).toBeNull()
+
+  fireEvent.contextMenu(within(top()).getByRole('button', { name: /Knowledge/ }))
+  await user.click(screen.getByRole('button', { name: 'New folder inside' }))
+  await newFolderInside(user, 'Coding')
+  expect(within(top()).getByRole('button', { name: /Knowledge/ })).toHaveTextContent('2 folders · 3 cards')
 })
 
 test('folders open inside folders, three deep, and Back climbs out one at a time', async () => {
