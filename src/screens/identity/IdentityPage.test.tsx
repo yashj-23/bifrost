@@ -123,6 +123,23 @@ test('photo pick stores and shows; a bad photo shows the toast', async () => {
   vi.unstubAllGlobals()
 })
 
+test('remove photo goes back to the gradient, with Undo', async () => {
+  vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:face', revokeObjectURL: () => {} }))
+  const user = await openIdentity('Coding')
+  expect(within(page()).queryByRole('button', { name: 'Remove photo' })).toBeNull()
+  await user.upload(page().querySelector<HTMLInputElement>('.pr input[type=file]')!, new File(['x'], 'face.jpg', { type: 'image/jpeg' }))
+  await waitFor(() => expect(byName('Independent Engineer').photoId).not.toBeNull())
+  const photo = byName('Independent Engineer').photoId
+  await user.click(within(page()).getByRole('button', { name: 'Remove photo' }))
+  expect(byName('Independent Engineer').photoId).toBeNull()
+  await waitFor(() => expect(page().querySelector<HTMLElement>('.pr .ph')!.style.backgroundImage).not.toContain('blob:'))
+  const t = useApp.getState().ui.toasts.at(-1)!
+  expect(t.text).toBe('Photo removed')
+  t.action!.run()
+  expect(byName('Independent Engineer').photoId).toBe(photo)
+  vi.unstubAllGlobals()
+})
+
 test('hero line from area page opens identity at depth 3', async () => {
   const user = userEvent.setup()
   render(<App />)

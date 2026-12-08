@@ -89,6 +89,14 @@ export function IdentityPage({ id }: { id: Id }) {
     }
   }
 
+  // The photo stays stored until the daily clean-up, so Undo can put it back.
+  function removePhoto() {
+    const was = identity!.photoId
+    act((s) => setPhoto(s, id, null), 'important')
+    feedback.play('off')
+    toast('Photo removed', { label: 'Undo', run: () => act((s) => setPhoto(s, id, was), 'important') })
+  }
+
   return (
     <div ref={root} className="idp" style={cssVars({ '--a': color })}>
       <TopBar title={identity.name} small={`${area?.name ?? 'Other'} · identity`} onBack={pop} />
@@ -107,6 +115,11 @@ export function IdentityPage({ id }: { id: Id }) {
             <Icon name="cam" />
             <input type="file" accept="image/*" onChange={(e) => void pick(e)} />
           </label>
+          {identity.photoId && (
+            <button type="button" className="glass rm" aria-label="Remove photo" onClick={removePhoto}>
+              <Icon name="x" />
+            </button>
+          )}
           {TICK_NAMES.map((n, k) => (
             <span key={n} className="tl" style={{ ...TL_AT[k], color: ticks[k] ? color : 'var(--mut)' }} aria-hidden="true">
               {n}

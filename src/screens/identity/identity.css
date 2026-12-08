@@ -6,6 +6,7 @@ textarea.in{resize:none;line-height:1.35}
 .pr{position:relative;width:210px;height:210px}
 .pr .ph{position:absolute;inset:26px;border-radius:50%;overflow:hidden;box-shadow:0 20px 50px color-mix(in srgb,var(--a) 45%,transparent)}
 .pr label{position:absolute;right:30px;bottom:30px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;z-index:2}
+.pr .rm{position:absolute;left:30px;bottom:30px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;z-index:2}.pr .rm svg{width:16px;height:16px}
 .pr label:focus-within{box-shadow:0 0 0 2px var(--ink)}
 .pr input{position:absolute;opacity:0;width:1px;height:1px}
 .pr .tl{position:absolute;font-size:12px;font-weight:600;transition:color .3s}
