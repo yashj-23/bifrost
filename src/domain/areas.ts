@@ -71,17 +71,6 @@ export function addStep(s: AppState, areaId: Id, text: string, _today: DayKey, w
   return insert(s, areaId, t, order)
 }
 
-/** "Too big?": a smaller step goes right before NEXT, so it becomes NEXT and the big step follows it. */
-export function makeSmaller(s: AppState, areaId: Id, text: string, today: DayKey): AppState {
-  const t = lineText(text)
-  if (!t) return s
-  const next = nextStep(s, areaId, today)
-  if (!next) return insert(s, areaId, t, Math.max(0, ...stepsOf(s, areaId).map((x) => x.order + 1)), { origin: 'smaller' })
-  const before = stepsOf(s, areaId).filter((x) => x.order < next.order).at(-1)
-  const order = before ? (before.order + next.order) / 2 : next.order - 1
-  return insert(s, areaId, t, order, { origin: 'smaller' })
-}
-
 /** "Leave a next step for future you": active from tomorrow, ahead of every step except earlier notes. */
 export function leaveNote(s: AppState, areaId: Id, text: string, today: DayKey): AppState {
   const t = lineText(text)

@@ -1,7 +1,7 @@
 // An area, level 3 (APP-GUIDE §5b), top to bottom: the hero (title, Today's progress, the linked identity), NEXT with
-// hold to mark done and "Too big?", Today (max 3 open), Later (folded), leave a next step for tomorrow, add a step.
+// hold to mark done, Today (max 3 open), Later (folded), leave a next step for tomorrow, add a step.
 import { useEffect, useRef, useState } from 'react'
-import { addStep, editStep, leaveNote, makeSmaller, markDone, toggleStep } from '../../domain/areas'
+import { addStep, editStep, leaveNote, markDone, toggleStep } from '../../domain/areas'
 import { LIMITS } from '../../domain/limits'
 import { removeWithUndo } from '../../domain/undo'
 import type { AppState, Id, Step } from '../../domain/types'
@@ -18,7 +18,6 @@ import { Photo } from '../../ui/PhotoRing'
 import { EditAreaSheet } from './EditAreaSheet'
 import { StepMenuSheet } from './StepMenuSheet'
 import { StepRow } from './StepRow'
-import { TooBigSheet } from './TooBigSheet'
 import './todo.css'
 
 export const DONE_TOAST = 'Done. One more vote for who you are becoming.'
@@ -37,7 +36,6 @@ export function AreaPage({ id }: { id: Id }) {
   const nextRef = useRef<HTMLDivElement>(null)
   const addRef = useRef<HTMLInputElement>(null)
   const laterRef = useRef<HTMLDivElement>(null)
-  const [tooBig, setTooBig] = useState(false)
   const [editing, setEditing] = useState(false)
   const [menu, setMenu] = useState<Step | null>(null)
   const [laterOpen, setLaterOpen] = useState(false)
@@ -67,12 +65,6 @@ export function AreaPage({ id }: { id: Id }) {
     if (nextRef.current) burst(nextRef.current, color)
     feedback.play('done')
     toast(DONE_TOAST)
-  }
-
-  function smaller(text: string) {
-    act((s, t) => makeSmaller(s, id, text, t))
-    feedback.play('on')
-    setTooBig(false)
   }
 
   function toggle(x: Step) {
@@ -150,15 +142,9 @@ export function AreaPage({ id }: { id: Id }) {
       <div className="sec">
         <div ref={nextRef} className={`next glow${v.next ? '' : ' empty'}`}>
           <small>Next</small>
-          <b>{nextLine(v.next, v.progress.total)}</b>
+          <b key={v.next?.id ?? 'none'}>{nextLine(v.next, v.progress.total)}</b>
           {v.next && (
-            <>
-              <HoldButton label="Hold to mark done" accent={color} onDone={done} />
-              <button type="button" className="smallb" onClick={() => setTooBig(true)}>
-                <Icon name="shrink" />
-                Too big? Make it smaller
-              </button>
-            </>
+<HoldButton label="Hold to mark done" accent={color} onDone={done} />
           )}
         </div>
 
@@ -191,7 +177,6 @@ export function AreaPage({ id }: { id: Id }) {
         <div style={{ height: 30 }} />
       </div>
 
-      <TooBigSheet open={tooBig} color={color} onClose={() => setTooBig(false)} onPick={smaller} />
       <EditAreaSheet area={area} open={editing} onClose={() => setEditing(false)} />
       <StepMenuSheet
         text={menu?.text ?? null}

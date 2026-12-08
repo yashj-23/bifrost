@@ -1,5 +1,5 @@
 // Slice B Task 1: the step logic of one area (TECH-DESIGN §8.1, plan 02 Global Constraints).
-import { addStep, editStep, laterSteps, leaveNote, makeSmaller, markDone, nextStep, progress, todaySteps, toggleStep } from './areas'
+import { addStep, editStep, laterSteps, leaveNote, markDone, nextStep, progress, todaySteps, toggleStep } from './areas'
 import { addDays } from './dates'
 import { createSeed } from './seed'
 import type { AppState, Step } from './types'
@@ -63,20 +63,6 @@ test('toggleStep flips open and done today only', () => {
   expect(mine(toggleStep(once, a, TODAY)).find((x) => x.id === a)?.doneOn).toBeNull()
   const old = mine(s).find((x) => x.text === 'old')!.id
   expect(toggleStep(s, old, TODAY)).toBe(s)
-})
-
-test('makeSmaller becomes next, the big step right after', () => {
-  const s = state([step('done', 0, { doneOn: TODAY }), step('big', 1), step('b', 2)])
-  const after = makeSmaller(s, A, 'Just open it', TODAY)
-  const small = mine(after).find((x) => x.text === 'Just open it')!
-  expect(small.origin).toBe('smaller')
-  expect(small.activeFrom).toBeUndefined()
-  expect(texts(todaySteps(after, A, TODAY))).toEqual(['done', 'Just open it', 'big', 'b'])
-})
-
-test('makeSmaller with nothing before next goes just before it', () => {
-  const s = state([step('big', 1)])
-  expect(nextStep(makeSmaller(s, A, 'tiny', TODAY), A, TODAY)?.text).toBe('tiny')
 })
 
 test('leaveNote is not next today, is next tomorrow, from past you', () => {

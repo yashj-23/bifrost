@@ -75,23 +75,10 @@ test('later unfolds', async () => {
   expect(within(page()).getByRole('button', { name: 'Chapter 2 reading' })).toBeInTheDocument()
 })
 
-test("too big sheet: pick 'Just open it' → becomes NEXT", async () => {
-  const user = await openStudy()
-  const big = next()!
-  await user.click(within(page()).getByRole('button', { name: /Too big\? Make it smaller/ }))
-  const sheet = screen.getByRole('dialog', { name: 'Too big? Make it smaller' })
-  expect(within(sheet).getByText("What's a 2-minute version?")).toBeInTheDocument()
-  await user.click(within(sheet).getByRole('button', { name: 'Just open it' }))
-  expect(next()!.text).toBe('Just open it')
-  expect(data().steps.filter((x) => x.areaId === study().id && x.doneOn === null).sort((a, b) => a.order - b.order)[1]!.id).toBe(big.id)
-})
-
-test('too big custom text', async () => {
-  const user = await openStudy()
-  await user.click(within(page()).getByRole('button', { name: /Too big\? Make it smaller/ }))
-  const sheet = screen.getByRole('dialog', { name: 'Too big? Make it smaller' })
-  await user.type(within(sheet).getByLabelText('Smaller step'), 'Open the PDF{Enter}')
-  expect(next()!.text).toBe('Open the PDF')
+test('NEXT has only the hold button: no "Too big" (kept simple)', async () => {
+  await openStudy()
+  const box = page().querySelector<HTMLElement>('.next')!
+  expect(within(box).getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Hold to mark done'])
 })
 
 test('leave a note: not NEXT now, toast shown; tomorrow it is NEXT with the tag', async () => {
