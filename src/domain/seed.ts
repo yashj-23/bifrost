@@ -37,7 +37,6 @@ const RULES: { n: string; c: string; icon: string; cards: string[] }[] = [
   { n: 'Rules', c: '#E879F9', icon: 'rule', cards: ['If I open my phone in study time, it goes in the other room.', 'No coding with AI before my own guess.'] },
 ]
 /** The prototype pins playbook card i to ['Study', 'All areas', 'Coding'][i % 3]. */
-const PIN_CYCLE = ['study', 'all', 'coding'] as const
 
 const NOTES = [
   { t: 'Engineers I admire debug calmly. Copy that.', tag: 'Independent Engineer' },
@@ -155,19 +154,15 @@ export function createSeed(now: Date): AppState {
     createdAt,
     ...extra,
   })
-  const pinOf = (i: number): Card['pinAreaIds'] => {
-    const p = PIN_CYCLE[i % 3]!
-    return p === 'all' ? 'all' : [areaId.get(p)!]
-  }
 
   const notesFolder = overview.find((f) => f.kind === 'notes')!
   const noteCards = NOTES.map((n, order) =>
     card(notesFolder.id, n.t, order, { identityId: identities.find((i) => i.name === n.tag)?.id ?? null }),
   )
   const playbookCards = playbook.flatMap((f, fi) => {
-    const own = RULES[fi]!.cards.map((t, i) => card(f.id, t, i, { pinAreaIds: pinOf(i) }))
+    const own = RULES[fi]!.cards.map((t, i) => card(f.id, t, i))
     if (f.name !== 'Rules') return own
-    const areaRules = AREAS.map((a, i) => card(f.id, a.rule, own.length + i, { pinAreaIds: [areaId.get(a.key)!] }))
+    const areaRules = AREAS.map((a, i) => card(f.id, a.rule, own.length + i))
     return [...own, ...areaRules]
   })
 

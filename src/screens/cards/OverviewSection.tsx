@@ -10,7 +10,7 @@ import { Icon, iconOf } from '../../ui/Icon'
 import { Sheet } from '../../ui/Sheet'
 import { TopBar } from '../../ui/TopBar'
 import { FolderSheet } from './FolderSheet'
-import { opener } from './open'
+import { opener } from '../../nav/opener'
 import './cards.css'
 
 const NOTES_COLOR = '#A78BFA'

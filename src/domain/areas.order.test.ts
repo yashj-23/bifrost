@@ -1,14 +1,12 @@
 // Slice B Task 2: priority order and area management (TECH-DESIGN §8.1).
 import { addArea, archiveArea, editArea, homeTodoArea, orderedAreas, rankOf } from './areas'
-import { addDays } from './dates'
 import { nextColor } from './palette'
 import { createSeed } from './seed'
 import type { AppState } from './types'
 
 const NOW = new Date(2026, 11, 8, 10)
-const TODAY = '2026-12-08'
 const seed = () => createSeed(NOW)
-const names = (s: AppState) => orderedAreas(s, TODAY).map((a) => a.name)
+const names = (s: AppState) => orderedAreas(s).map((a) => a.name)
 const id = (s: AppState, name: string) => s.areas.find((a) => a.name === name)!.id
 
 test('ranked first in rank order, unranked after in manual order', () => {
@@ -17,14 +15,6 @@ test('ranked first in rank order, unranked after in manual order', () => {
   expect(names(s)).toEqual(['Gym', 'Study', 'Coding', 'Friends'])
   expect(rankOf(s, id(s, 'Gym'))).toBe(1)
   expect(rankOf(s, id(s, 'Coding'))).toBeNull()
-})
-
-test('ritual areas first today only', () => {
-  const s = seed()
-  const gym = id(s, 'Gym')
-  const normal = names(s)
-  expect(names({ ...s, ritual: { doneOn: TODAY, day: TODAY, areaIds: [gym] } })[0]).toBe('Gym')
-  expect(names({ ...s, ritual: { doneOn: null, day: addDays(TODAY, -1), areaIds: [gym] } })).toEqual(normal)
 })
 
 test('archive area: gone from the list, priorities and Home; steps kept; pins trimmed', () => {
@@ -36,7 +26,7 @@ test('archive area: gone from the list, priorities and Home; steps kept; pins tr
   const s = archiveArea(s1, study)
   expect(names(s)).not.toContain('Study')
   expect(s.priorities.some((p) => p.areaId === study)).toBe(false)
-  expect(homeTodoArea(s, TODAY)?.id).not.toBe(study)
+  expect(homeTodoArea(s)?.id).not.toBe(study)
   expect(s.steps.filter((x) => x.areaId === study).length).toBe(stepsBefore)
   expect(s.cards[0]!.pinAreaIds).toEqual([id(s0, 'Gym')])
 })
@@ -47,14 +37,12 @@ test('a card pinned to "all" stays "all" after an archive', () => {
   expect(archiveArea(s1, id(s0, 'Study')).cards[0]!.pinAreaIds).toBe('all')
 })
 
-test('homeTodoArea: ritual area, else priority #1, else the first area', () => {
+test('homeTodoArea: priority #1, else the first area', () => {
   const s = seed()
-  const gym = id(s, 'Gym')
   const coding = id(s, 'Coding')
-  expect(homeTodoArea({ ...s, ritual: { doneOn: TODAY, day: TODAY, areaIds: [gym] } }, TODAY)?.id).toBe(gym)
-  expect(homeTodoArea({ ...s, priorities: [{ areaId: coding, line: '' }] }, TODAY)?.id).toBe(coding)
-  expect(homeTodoArea({ ...s, priorities: [] }, TODAY)?.id).toBe(s.areas[0]!.id)
-  expect(homeTodoArea({ ...s, areas: [] }, TODAY)).toBeNull()
+  expect(homeTodoArea({ ...s, priorities: [{ areaId: coding, line: '' }] })?.id).toBe(coding)
+  expect(homeTodoArea({ ...s, priorities: [] })?.id).toBe(s.areas[0]!.id)
+  expect(homeTodoArea({ ...s, areas: [] })).toBeNull()
 })
 
 test('addArea uses nextColor and seeds no steps', () => {

@@ -48,16 +48,14 @@ describe('createSeed', () => {
     expect(s.identities.slice(0, 4).every((i) => i.onHome)).toBe(true)
   })
 
-  it('every pinAreaIds id exists, and every card identityId exists or is null', () => {
+  it('no card is pinned (pins were cut), and every card identityId exists or is null', () => {
     const s = createSeed(NOW)
-    const areaIds = new Set(s.areas.map((a) => a.id))
     const identityIds = new Set(s.identities.map((i) => i.id))
     for (const c of s.cards) {
-      if (c.pinAreaIds !== 'all') for (const id of c.pinAreaIds) expect(areaIds.has(id)).toBe(true)
+      expect(c.pinAreaIds).toEqual([])
       if (c.identityId !== null) expect(identityIds.has(c.identityId)).toBe(true)
     }
     expect(s.cards.some((c) => c.identityId !== null)).toBe(true)
-    expect(s.cards.some((c) => Array.isArray(c.pinAreaIds) && c.pinAreaIds.length > 0)).toBe(true)
   })
 
   it('ports the prototype content', () => {
@@ -74,7 +72,7 @@ describe('createSeed', () => {
     const rulesFolder = s.folders.find((f) => f.name === 'Rules')!
     const rules = s.cards.filter((c) => c.folderId === rulesFolder.id)
     expect(rules).toHaveLength(6)
-    expect(rules.find((c) => c.text === 'Phone goes in the other room before I study.')!.pinAreaIds).toEqual([study.id])
+    expect(rules.some((c) => c.text === 'Phone goes in the other room before I study.')).toBe(true)
     expect(s.priorities.map((p) => s.areas.find((a) => a.id === p.areaId)!.name)).toEqual(['Study', 'Coding', 'Gym'])
   })
 

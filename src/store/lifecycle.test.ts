@@ -138,6 +138,24 @@ describe('boot', () => {
     unsub()
   })
 
+  it('plans the Playbook on boot and again on a new day', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    const fake = createFakePlatform()
+    let now = new Date('2026-12-08T09:00:00')
+    await boot(fake, () => now)
+    // Let the daily backup land, so it can't write into the next test's state.
+    await vi.waitFor(() => expect(useApp.getState().data.settings.lastBackupAt).not.toBeNull())
+    const days = () => useApp.getState().data.dailyPlan.map((p) => p.day)
+    expect(days()[0]).toBe('2026-12-08')
+    expect(days()).toHaveLength(7)
+
+    now = new Date('2026-12-09T09:00:00')
+    fake.fire('resume')
+    expect(days()[0]).toBe('2026-12-09')
+    expect(days()).toHaveLength(7)
+    await vi.waitFor(() => expect(fake.files.has('Bifrost/bifrost-2026-12-09.json')).toBe(true))
+  })
+
   it('resolves after the daily snapshot without waiting for the daily backup', async () => {
     const fake = createFakePlatform()
     let release: () => void = () => {}

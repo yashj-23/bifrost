@@ -1,11 +1,13 @@
 // Slice D Task 3: Playbook section, the shared cards page, card and folder sheets.
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { axe } from 'vitest-axe'
 import App from '../../App'
 import { dayKey } from '../../domain/dates'
+import { removeFolderWithUndo } from '../../domain/overview'
 import { createSeed } from '../../domain/seed'
 import { useApp } from '../../store/store'
+import { CardsPage } from './CardsPage'
 
 const NOW = new Date(2026, 11, 8, 10)
 
@@ -104,4 +106,12 @@ test('rename a folder with the pen; delete asks once, goes back, and Undo restor
   expect(useApp.getState().ui.stack).toHaveLength(1)
   toast('Folder deleted')!.action!.run()
   expect(cardsIn('Learned')).toHaveLength(n)
+})
+
+test('a deleted folder keeps its page drawn while it zooms away', () => {
+  const env = folder('Environment')
+  render(<CardsPage folderId={env.id} />)
+  act(() => useApp.getState().act((s) => removeFolderWithUndo(s, env.id).state))
+  expect(screen.getByRole('heading', { name: 'Environment' })).toBeInTheDocument()
+  expect(screen.getByText('Work at the desk, never on the bed.')).toBeInTheDocument()
 })

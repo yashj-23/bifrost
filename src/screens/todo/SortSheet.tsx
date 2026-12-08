@@ -24,7 +24,6 @@ function SortPass({ onClose }: { onClose: () => void }) {
   const [ids] = useState<Id[]>(() => useApp.getState().data.dump.map((d) => d.id))
   const [i, setI] = useState(0)
   const dump = useApp((s) => s.data.dump)
-  const today = useApp((s) => s.today)
   const data = useApp((s) => s.data)
   const feedback = useFeedback()
   const choices = useRef<HTMLDivElement>(null)
@@ -41,7 +40,7 @@ function SortPass({ onClose }: { onClose: () => void }) {
 
   if (!item) return null
 
-  const areas = orderedAreas(data, today)
+  const areas = orderedAreas(data)
   const suggested = suggestArea(item.text, areas)
 
   function send(target: SortTarget) {

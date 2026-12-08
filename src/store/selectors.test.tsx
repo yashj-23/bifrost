@@ -53,7 +53,7 @@ test('two area views keep their own memo', () => {
 
 test('home todo uses homeTodoArea, with 4 boxes in area order', () => {
   const h = selectHomeTodo(data(), TODAY)
-  expect(h.area).toBe(homeTodoArea(data(), TODAY))
+  expect(h.area).toBe(homeTodoArea(data()))
   expect(h.next).toBe(nextStep(data(), h.area!.id, TODAY))
   expect(h.boxes.map((b) => b.area.id)).toEqual(selectOrderedAreas(data(), TODAY).slice(0, 4).map((a) => a.id))
 })

@@ -103,22 +103,16 @@ export function rankOf(s: AppState, areaId: Id): number | null {
   return i < 0 ? null : i + 1
 }
 
-/** Live areas: today's ritual areas first, then ranked by priority, then the rest in their saved order. */
-export function orderedAreas(s: AppState, today: DayKey): Area[] {
-  const ritual = s.ritual.day === today ? s.ritual.areaIds : []
-  const key = (a: Area) => {
-    const r = ritual.indexOf(a.id)
-    if (r >= 0) return r
-    const rank = rankOf(s, a.id)
-    return rank === null ? Infinity : 1000 + rank
-  }
+/** Live areas: ranked by priority, then the rest in their saved order. */
+export function orderedAreas(s: AppState): Area[] {
+  const key = (a: Area) => rankOf(s, a.id) ?? Infinity
   const live = s.areas.filter((a) => !a.archived)
   return live.map((a, i) => ({ a, i, k: key(a) })).sort((x, y) => x.k - y.k || x.i - y.i).map((x) => x.a)
 }
 
-/** The area the Home To-do card shows: the first ritual area, else priority #1, else the first area. */
-export function homeTodoArea(s: AppState, today: DayKey): Area | null {
-  return orderedAreas(s, today)[0] ?? null
+/** The area the Home To-do card shows: priority #1, else the first area. */
+export function homeTodoArea(s: AppState): Area | null {
+  return orderedAreas(s)[0] ?? null
 }
 
 function nameText(name: string): string | null {

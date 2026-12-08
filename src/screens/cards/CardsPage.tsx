@@ -16,9 +16,14 @@ import { FolderSheet } from './FolderSheet'
 import './cards.css'
 
 export function CardsPage({ folderId }: { folderId: Id }) {
-  const folder = useApp((s) => s.data.folders.find((f) => f.id === folderId))
+  const live = useApp((s) => s.data.folders.find((f) => f.id === folderId))
   const all = useApp((s) => s.data.cards)
-  const cards = useMemo(() => all.filter((c) => c.folderId === folderId).sort((a, b) => a.order - b.order), [all, folderId])
+  const liveCards = useMemo(() => all.filter((c) => c.folderId === folderId).sort((a, b) => a.order - b.order), [all, folderId])
+  // Deleting the folder zooms back out: keep drawing what it last showed, so the page doesn't go blank mid-zoom.
+  const [kept, setKept] = useState({ folder: live, cards: liveCards })
+  if (live && (kept.folder !== live || kept.cards !== liveCards)) setKept({ folder: live, cards: liveCards })
+  const folder = live ?? kept.folder
+  const cards = live ? liveCards : kept.cards
   const act = useApp((s) => s.act)
   const toast = useApp((s) => s.toast)
   const feedback = useFeedback()

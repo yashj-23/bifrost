@@ -59,9 +59,9 @@ function memo<A extends unknown[], R>(deps: (...a: A) => unknown[], f: (...a: A)
   }
 }
 
-const areaDeps = (s: AppState, today: DayKey) => [s.areas, s.priorities, s.ritual, today]
+const areaDeps = (s: AppState, today: DayKey) => [s.areas, s.priorities, today]
 
-export const selectOrderedAreas = memo(areaDeps, (s: AppState, today: DayKey) => orderedAreas(s, today))
+export const selectOrderedAreas = memo(areaDeps, (s: AppState) => orderedAreas(s))
 
 const areaViews = new Map<Id, (s: AppState, today: DayKey) => AreaView>()
 
@@ -96,13 +96,13 @@ export const selectRoutinesToday = memo(
 export const selectHomeTodo = memo(
   (s: AppState, today: DayKey) => [s.steps, ...areaDeps(s, today)],
   (s: AppState, today: DayKey): HomeTodo => {
-    const area = homeTodoArea(s, today)
+    const area = homeTodoArea(s)
     const next = area ? nextStep(s, area.id, today) : null
     return {
       area,
       next,
       line: area ? nextLine(next, progress(s, area.id, today).total) : 'Write your first step',
-      boxes: orderedAreas(s, today).map((a) => ({ area: a, ...progress(s, a.id, today) })),
+      boxes: orderedAreas(s).map((a) => ({ area: a, ...progress(s, a.id, today) })),
     }
   },
 )
@@ -110,7 +110,7 @@ export const selectHomeTodo = memo(
 export const selectAreaFolders = memo(
   (s: AppState, today: DayKey) => [s.steps, ...areaDeps(s, today)],
   (s: AppState, today: DayKey): AreaFolder[] =>
-    orderedAreas(s, today).map((area) => {
+    orderedAreas(s).map((area) => {
       const p = progress(s, area.id, today)
       return { area, rank: rankOf(s, area.id), progress: p, line: nextLine(nextStep(s, area.id, today), p.total) }
     }),

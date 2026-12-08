@@ -7,7 +7,7 @@ import { GlassFolder } from '../../ui/GlassFolder'
 import { Icon, iconOf } from '../../ui/Icon'
 import { TopBar } from '../../ui/TopBar'
 import { FolderSheet } from './FolderSheet'
-import { opener } from './open'
+import { opener } from '../../nav/opener'
 import './cards.css'
 
 export function PlaybookSection() {

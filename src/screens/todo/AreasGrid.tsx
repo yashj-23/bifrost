@@ -1,18 +1,13 @@
 // The Areas side of To-do: a glass folder per area in priority order ("#rank · done/total" and NEXT), then
 // Routines, then the dashed New area folder.
 import { useState } from 'react'
-import { navKey, type L3 } from '../../nav/routes'
-import { prepare, push } from '../../nav/Stack'
+import { opener as open } from '../../nav/opener'
 import { useAreaFolders, useRoutinesToday } from '../../store/selectors'
 import { GlassFolder } from '../../ui/GlassFolder'
 import { Icon, iconOf } from '../../ui/Icon'
 import { NewAreaSheet } from './NewAreaSheet'
 
 export const ROUTINES_COLOR = '#22C55E'
-
-function open(route: L3) {
-  return { nav: navKey(route), onPrepare: () => prepare(route), onOpen: (from: HTMLElement) => push(route, from) }
-}
 
 export function AreasGrid() {
   const folders = useAreaFolders()
