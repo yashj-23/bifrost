@@ -3,6 +3,8 @@
 // wires the streak maths (no fake history, TECH-DESIGN §3.2).
 import { useLayoutEffect, useRef } from 'react'
 import type { AppState, DayKey, Identity, Ticks } from '../../domain/types'
+import { mainLine } from '../../domain/overview'
+import { playbookCards, todaysCards } from '../../domain/playbook'
 import { homeDayN, identityDays, streakStats } from '../../domain/streaks'
 import { prepare, push } from '../../nav/Stack'
 import { navKey, type L2 } from '../../nav/routes'
@@ -40,14 +42,6 @@ function rowIdentities(data: AppState): Identity[] {
   return [...home, ...rest]
 }
 
-/** The first Playbook card (folder order, then card order). */
-function playbookCards(data: AppState) {
-  const folders = data.folders.filter((f) => f.section === 'playbook').sort((a, b) => a.order - b.order)
-  return folders.flatMap((f) => data.cards.filter((c) => c.folderId === f.id).sort((a, b) => a.order - b.order))
-}
-
-const mainLine = (text: string) => text.split('\n')[0] ?? ''
-
 function open(route: L2) {
   return (from: HTMLElement) => push(route, from)
 }
@@ -75,11 +69,17 @@ export function Home() {
   const todo = useHomeTodo()
   const ids = homeIdentities(data)
   const row = rowIdentities(data)
-  const firstCard = playbookCards(data)[0]
+  // Today's planned card; before the first plan (or with an empty plan) the first card of the Playbook.
+  const firstCard = todaysCards(data, today)[0] ?? playbookCards(data)[0]
+  const setUi = useApp((s) => s.setUi)
+  const morningDone = data.ritual.doneOn === today
 
   return (
     <div ref={root} className="home">
       <div className="top">
+        <button type="button" className={`morn${morningDone ? ' did' : ''}`} onClick={() => setUi({ ritualOpen: true })}>
+          Morning
+        </button>
         <small>{dateLine(today)}</small>
         <h2 className="brand">
           <span>Bifrost</span>

@@ -10,6 +10,7 @@ import { DumpItSheet } from './screens/home/DumpItSheet'
 import { Home } from './screens/home/Home'
 import { Newer } from './screens/recovery/Newer'
 import { Recovery } from './screens/recovery/Recovery'
+import { Ritual } from './screens/ritual/Ritual'
 import { screenFor } from './screens/routes'
 import { Settings } from './screens/settings/Settings'
 import type { AppState } from './domain/types'
@@ -53,6 +54,7 @@ export default function App({ load, db = null, now = realNow }: AppProps) {
   const home = useApp((s) => s.ui.stack.length === 0)
   const sheet = useApp((s) => s.ui.sheet)
   const banner = useApp((s) => s.ui.banner)
+  const ritual = useApp((s) => s.ui.ritualOpen)
   const toast = useApp((s) => s.toast)
   const setUi = useApp((s) => s.setUi)
   const platform = getPlatform()
@@ -119,6 +121,7 @@ export default function App({ load, db = null, now = realNow }: AppProps) {
           ))}
         </ul>
       </Sheet>
+      {ritual && <Ritual />}
       {banner === 'save-failed' && <SaveBanner onExport={() => void exportBackup()} />}
       <Toast />
     </FeedbackProvider>

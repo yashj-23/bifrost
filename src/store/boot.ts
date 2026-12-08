@@ -7,6 +7,7 @@ import { readPhotoDataUrls, runDailyBackup } from './autoBackup'
 import { openDb, writeDoc, type Db } from './db'
 import { setPhotoDb } from './photos'
 import { startLifecycle } from './lifecycle'
+import { planDays } from '../domain/playbook'
 import { load, type LoadResult } from './load'
 import { createSaver } from './saver'
 import { dailySnapshotIfNeeded, gcPhotos, listSnapshots } from './snapshots'
@@ -102,7 +103,12 @@ async function start(p: Platform, db: Db, state: AppState, now: () => Date, at: 
   // The snapshot is cheap and must exist before any edit; the backup (photo blobs, ~1 MB JSON, a native
   // write that can stall) must not hold up first paint or the repair notice, so it is not awaited.
   await snapshotDay(db, today)
-  const stopLifecycle = startLifecycle(p, saver, now, (day, when) => void runDayTasks(p, db, day, when))
+  // Plan the Playbook's next 7 days now and on each new day (planDays keeps days already planned).
+  useApp.getState().act((s, t) => planDays(s, t))
+  const stopLifecycle = startLifecycle(p, saver, now, (day, when) => {
+    useApp.getState().act((s, t) => planDays(s, t))
+    void runDayTasks(p, db, day, when)
+  })
   stop = () => {
     stopLifecycle()
     setSaver(null)
