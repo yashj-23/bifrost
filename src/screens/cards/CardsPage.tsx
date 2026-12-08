@@ -1,7 +1,8 @@
 // A folder, level 3 and deeper: Playbook folders, Notes and own Overview folders share it. Its sub-folders come
 // first (long press one for its menu), then write a card (newest first); tap a card to edit or delete it.
+// A folder that only holds folders hides the card box behind "+ New card here", so it isn't in the way.
 // ▶ plays every card inside, one by one; the pen renames, recolours or deletes an own folder.
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { addCard, editCard, removeCardWithUndo } from '../../domain/overview'
 import { LIMITS } from '../../domain/limits'
 import { treeCards } from '../../domain/folders'
@@ -37,6 +38,8 @@ export function CardsPage({ folderId }: { folderId: Id }) {
   const [editing, setEditing] = useState(false)
   const [adding, setAdding] = useState(false)
   const [menu, setMenu] = useState<Folder | null>(null)
+  const [writing, setWriting] = useState(false)
+  const focus = useCallback((el: HTMLInputElement | null) => el?.focus(), [])
   const folders = useApp((s) => s.data.folders)
   const subs = useMemo(() => folders.filter((f) => f.parentId === folderId).sort((a, b) => a.order - b.order), [folders, folderId])
   const parent = useApp((s) => (folder?.parentId ? s.data.folders.find((f) => f.id === folder.parentId)?.name : undefined))
@@ -46,6 +49,7 @@ export function CardsPage({ folderId }: { folderId: Id }) {
   if (!folder) return null
   const notes = folder.kind === 'notes'
   const section = folder.section === 'playbook' ? 'Playbook' : 'Overview'
+  const boxed = subs.length === 0 || cards.length > 0 || writing
   const small = parent ? `${section} · ${parent}` : notes ? 'Overview' : `${section} folder`
 
   function add() {
@@ -113,15 +117,22 @@ export function CardsPage({ folderId }: { folderId: Id }) {
             + New folder inside
           </button>
         )}
-        <Field
-          value={draft}
-          onChange={setDraft}
-          max={LIMITS.card}
-          placeholder={notes ? 'Write a note…' : 'Write a new card…'}
-          ariaLabel={notes ? 'New note' : 'New card'}
-          submitLabel={notes ? 'Add note' : 'Add card'}
-          onSubmit={add}
-        />
+        {boxed ? (
+          <Field
+            value={draft}
+            onChange={setDraft}
+            max={LIMITS.card}
+            placeholder={notes ? 'Write a note…' : 'Write a new card…'}
+            ariaLabel={notes ? 'New note' : 'New card'}
+            submitLabel={notes ? 'Add note' : 'Add card'}
+            onSubmit={add}
+            inputRef={writing ? focus : undefined}
+          />
+        ) : (
+          <button type="button" className="pin addf" onClick={() => setWriting(true)}>
+            + New card here
+          </button>
+        )}
         <div className="rules">
           {cards.map((c) => (
             <button key={c.id} type="button" className="rule" onClick={() => setOpen(c)}>
@@ -132,9 +143,11 @@ export function CardsPage({ folderId }: { folderId: Id }) {
         {cards.length ? (
           <Hint style={{ padding: '4px 6px 30px' }}>Tap a card to edit or delete it.</Hint>
         ) : (
-          <p className="intro" style={{ padding: '4px 6px 30px' }}>
-            No cards yet. Write the first one above.
-          </p>
+          boxed && (
+            <p className="intro" style={{ padding: '4px 6px 30px' }}>
+              No cards yet. Write the first one above.
+            </p>
+          )
         )}
       </div>
       <CardSheet card={open} color={folder.color} onClose={() => setOpen(null)} onSave={save} onDelete={remove} />

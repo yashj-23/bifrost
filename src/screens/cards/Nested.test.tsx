@@ -115,3 +115,25 @@ test('a folder with no cards anywhere inside has no Play', async () => {
   await settled()
   expect(within(top()).queryByRole('button', { name: 'Play cards' })).toBeNull()
 })
+
+test('a folder that only holds folders hides the card box until "+ New card here"', async () => {
+  const { user } = await playbook()
+  await user.click(within(top()).getByRole('button', { name: /Knowledge/ }))
+  await settled()
+  await user.click(within(top()).getByRole('button', { name: '+ New folder inside' }))
+  await newFolderInside(user, 'Physics')
+  // Knowledge has its own cards: the box stays.
+  expect(within(top()).getByRole('textbox', { name: 'New card' })).toBeInTheDocument()
+  await user.click(within(top()).getByRole('button', { name: /Physics/ }))
+  await settled()
+  // An empty folder still offers the box first.
+  expect(within(top()).getByRole('textbox', { name: 'New card' })).toBeInTheDocument()
+  await user.click(within(top()).getByRole('button', { name: '+ New folder inside' }))
+  await newFolderInside(user, 'Mechanics')
+  expect(within(top()).queryByRole('textbox', { name: 'New card' })).toBeNull()
+  expect(within(top()).queryByText(/No cards yet/)).toBeNull()
+  await user.click(within(top()).getByRole('button', { name: '+ New card here' }))
+  await user.type(within(top()).getByRole('textbox', { name: 'New card' }), 'F = m a{Enter}')
+  expect(data().cards.find((c) => c.text === 'F = m a')!.folderId).toBe(folder('Physics').id)
+  expect(within(top()).getByRole('textbox', { name: 'New card' })).toBeInTheDocument()
+})
