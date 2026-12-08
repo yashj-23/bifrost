@@ -1,5 +1,5 @@
 // The big streak page, level 3 (APP-GUIDE §7b): the glowing header with the huge dot-matrix streak, best / of 31 days /
-// full blooms, the big calendar (tap a day for its label), which ticks were kept (identities only), how a day grows.
+// full blooms, Edit (the routine or identity sheet: rename, or archive to drop it), the big calendar (tap a day for its label), which ticks were kept (identities only), how a day grows.
 import { identityDays, allIdentityDays, allRoutineDays, perTickCounts, routineDays, streakStats } from '../../domain/streaks'
 import type { Id } from '../../domain/types'
 import { pop } from '../../nav/Stack'
@@ -9,7 +9,10 @@ import { FlowerCalendar, shortDate } from '../../ui/FlowerCalendar'
 import { Glyph } from '../../ui/Glyph'
 import { GROW } from '../../ui/glyphs.svg'
 import { Icon } from '../../ui/Icon'
+import { useState } from 'react'
+import { EditIdentitySheet } from '../identity/EditIdentitySheet'
 import { TICK_NAMES } from '../identity/IdentityPage'
+import { RoutineSheet } from '../todo/RoutineSheet'
 import './streaks.css'
 
 const N = 31
@@ -18,6 +21,7 @@ export function BigStreak({ id }: { id: Id }) {
   const data = useApp((s) => s.data)
   const today = useApp((s) => s.today)
   const toast = useApp((s) => s.toast)
+  const [editing, setEditing] = useState(false)
 
   const identity = data.identities.find((i) => i.id === id)
   const routine = identity ? undefined : data.routines.find((r) => r.id === id)
@@ -38,6 +42,9 @@ export function BigStreak({ id }: { id: Id }) {
             <Icon name="back" />
           </button>
           <span className="lab">Last {N} days</span>
+          <button type="button" className="ib glass" aria-label={`Edit ${item.name}`} onClick={() => setEditing(true)}>
+            <Icon name="pen" />
+          </button>
         </div>
         <h3>{item.name}</h3>
         <div className="bignum">
@@ -100,6 +107,11 @@ export function BigStreak({ id }: { id: Id }) {
         </div>
         <div style={{ height: 30 }} />
       </div>
+      {identity ? (
+        <EditIdentitySheet identity={identity} open={editing} onClose={() => setEditing(false)} />
+      ) : (
+        <RoutineSheet routine={editing ? routine! : null} onClose={() => setEditing(false)} onArchived={pop} />
+      )}
     </div>
   )
 }

@@ -79,6 +79,34 @@ test('routine big pages hide the tick bars', async () => {
   expect(page()).toHaveTextContent('How a day grows')
 })
 
+test('a routine can be renamed from its big page', async () => {
+  const user = await openBig('Water 2 L')
+  await user.click(within(page()).getByRole('button', { name: 'Edit Water 2 L' }))
+  const sheet = screen.getByRole('dialog', { name: 'Edit routine' })
+  const input = within(sheet).getByLabelText('Routine name')
+  await user.clear(input)
+  await user.type(input, 'Water 3 L')
+  await user.click(within(sheet).getByRole('button', { name: 'Save' }))
+  expect(data().routines.find((r) => r.name === 'Water 3 L')).toBeDefined()
+  expect(within(page()).getByRole('heading', { name: 'Water 3 L' })).toBeInTheDocument()
+})
+
+test('archiving a routine from its big page goes back and drops its card', async () => {
+  const user = await openBig('Water 2 L')
+  await user.click(within(page()).getByRole('button', { name: 'Edit Water 2 L' }))
+  await user.click(within(screen.getByRole('dialog', { name: 'Edit routine' })).getByRole('button', { name: 'Archive routine' }))
+  expect(data().routines.find((r) => r.name === 'Water 2 L')!.archived).toBe(true)
+  await settled()
+  expect(useApp.getState().ui.stack).toEqual([{ s: 'streaks' }])
+  expect(screen.queryByRole('button', { name: /Open Water 2 L/ })).toBeNull()
+})
+
+test('an identity big page opens Edit identity', async () => {
+  const user = await openBig('Strong Body')
+  await user.click(within(page()).getByRole('button', { name: 'Edit Strong Body' }))
+  expect(screen.getByRole('dialog', { name: 'Edit identity' })).toBeInTheDocument()
+})
+
 test('no axe violations', async () => {
   await openBig('Strong Body')
   expect(await axe(container)).toHaveNoViolations()

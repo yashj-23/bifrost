@@ -9,15 +9,16 @@ import { Swatches } from '../../ui/Swatches'
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
-export function RoutineSheet({ routine, onClose }: { routine: Routine | null; onClose: () => void }) {
+/** `onArchived` runs after Archive (the big streak page goes back). */
+export function RoutineSheet({ routine, onClose, onArchived }: { routine: Routine | null; onClose: () => void; onArchived?: () => void }) {
   return (
     <Sheet open={routine !== null} onClose={onClose} title="Edit routine" accent={routine?.color ?? '#22C55E'}>
-      {routine && <RoutineForm key={routine.id} routine={routine} onClose={onClose} />}
+      {routine && <RoutineForm key={routine.id} routine={routine} onClose={onClose} onArchived={onArchived} />}
     </Sheet>
   )
 }
 
-function RoutineForm({ routine, onClose }: { routine: Routine; onClose: () => void }) {
+function RoutineForm({ routine, onClose, onArchived }: { routine: Routine; onClose: () => void; onArchived: (() => void) | undefined }) {
   const act = useApp((s) => s.act)
   const [name, setName] = useState(routine.name)
   const [color, setColor] = useState(routine.color)
@@ -54,6 +55,7 @@ function RoutineForm({ routine, onClose }: { routine: Routine; onClose: () => vo
           onClick={() => {
             act((s) => archiveRoutine(s, routine.id))
             onClose()
+            onArchived?.()
           }}
         >
           Archive routine
