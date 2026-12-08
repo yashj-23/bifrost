@@ -274,3 +274,14 @@ test('Fab: a key-up whose key went down elsewhere is not a tap (Enter that close
   fireEvent.keyUp(fab, { key: 'Enter' })
   expect(onTap).toHaveBeenCalledTimes(1)
 })
+
+test('every blur that turns off while moving is already off on the pre-drawn page (.prep)', () => {
+  const src = `${process.cwd()}/src/`
+  const files = (readdirSync(src, { recursive: true }) as string[]).filter((f) => f.endsWith('.css'))
+  for (const f of files) {
+    const text = readFileSync(src + f, 'utf8')
+    for (const m of text.matchAll(/(^|[},])\.moving ([^{,]+)[{,]/g)) {
+      if (/backdrop/.test(text.slice(m.index, text.indexOf('}', m.index)))) expect(text, f).toContain(`.prep ${m[2]!.trim()}`)
+    }
+  }
+})

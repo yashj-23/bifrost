@@ -213,3 +213,32 @@ test('identity section open @perf', async ({ page }, info) => {
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
   console.log(`[perf] ${info.project.name} identity section open at ${rate}x CPU: ${JSON.stringify(open)}`)
 })
+
+for (const name of ['Overview', 'Playbook']) {
+  test(`${name} section open and close @perf`, async ({ page }, info) => {
+    const rate = info.project.name === 'perf-weak' ? 6 : 4
+    await page.goto('/')
+    await expect(page.getByRole('heading', { name: 'Bifrost', exact: true })).toBeVisible()
+    await page.waitForTimeout(2600)
+    const card = page.getByRole('button', { name, exact: true })
+    await card.click() // warm-up
+    await settled(page)
+    await page.getByRole('button', { name: 'Back' }).click()
+    await settled(page)
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate })
+    const open = await record(page, async () => {
+      await card.click()
+      await settled(page)
+      await page.waitForTimeout(400)
+    })
+    const close = await record(page, async () => {
+      await page.getByRole('button', { name: 'Back' }).click()
+      await settled(page)
+      await page.waitForTimeout(400)
+    })
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+    console.log(`[perf] ${info.project.name} ${name} open at ${rate}x CPU: ${JSON.stringify(open)}`)
+    console.log(`[perf] ${info.project.name} ${name} close at ${rate}x CPU: ${JSON.stringify(close)}`)
+  })
+}
