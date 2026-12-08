@@ -19,7 +19,7 @@ const first = () => data().areas.find((a) => a.id === data().priorities[0]!.area
 
 test('home card shows next of priority #1', () => {
   render(<App />)
-  expect(within(todoCard()).getByText(`${first().name} · next`)).toBeInTheDocument()
+  expect(within(todoCard()).queryByText(`${first().name} · next`)).toBeNull()
   expect(todoCard().querySelector('.nx')).toHaveTextContent(nextStep(data(), first().id, TODAY)!.text)
 })
 
@@ -44,6 +44,8 @@ test('the area boxes hold every area and swipe when more than 4', () => {
   render(<App />)
   const row = todoCard().querySelector('.areas')!
   expect(row.querySelectorAll(':scope > span')).toHaveLength(5)
-  expect(row).toHaveClass('more')
   expect(row).toHaveTextContent('Swimming')
+  // Longer names step down a size so they fit the box (v0.5.2).
+  expect([...row.querySelectorAll('b')].find((b) => b.textContent === 'Swimming')).toHaveClass('l')
+  expect([...row.querySelectorAll('b')].find((b) => b.textContent === 'Study')).not.toHaveClass('l')
 })

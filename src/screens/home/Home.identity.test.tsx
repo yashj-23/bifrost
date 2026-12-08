@@ -55,7 +55,6 @@ test('the Identity row holds every live identity, Home ones first, and swipes wh
   const { unmount } = render(<App />)
   const row = card('Identity').querySelector('.idrow')!
   expect(row.querySelectorAll('.mini-ring')).toHaveLength(4)
-  expect(row).not.toHaveClass('more')
   unmount()
   useApp.setState({ data: createSeed(NOW) })
   render(<App />)
@@ -65,7 +64,6 @@ test('the Identity row holds every live identity, Home ones first, and swipes wh
   const rest = d.identities.filter((i) => !i.onHome && !i.archived)
   expect(row2.querySelectorAll('.mini-ring')).toHaveLength(home.length + rest.length)
   expect(row2.querySelectorAll('.mini-ring')).toHaveLength(5)
-  expect(row2).toHaveClass('more')
   // Streaks still shows only the 4 Home identities.
   expect(card('Streaks').querySelectorAll('.mg')).toHaveLength(4)
 })

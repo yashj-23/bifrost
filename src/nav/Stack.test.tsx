@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useApp } from '../store/store'
@@ -172,20 +173,31 @@ test('pop closes without a zoom when its card is gone (an archived area), not in
   await waitFor(() => expect(useApp.getState().ui.moving).toBe(false))
 })
 
-test('prepare renders the hidden layer with visibility:hidden', async () => {
+// v0.5.2: hidden by opacity (with will-change), not visibility, so the phone draws the page before the zoom starts
+// instead of on its first frame.
+test('prepare renders the hidden layer transparent, untouchable and out of the accessibility tree', async () => {
   const user = userEvent.setup()
   render(<App />)
   act(() => prepare(TODO))
-  // A visibility:hidden node has no accessible name, so find it by its text.
   const heading = screen.getByText('Section todo')
   const layer = heading.closest('.layer') as HTMLElement
-  expect(layer.style.visibility).toBe('hidden')
+  expect(layer).toHaveClass('prep')
+  expect(layer.style.visibility).toBe('')
+  expect(layer).toHaveAttribute('aria-hidden', 'true')
+  expect(layer).toHaveAttribute('inert')
   expect(screen.queryByRole('heading', { name: 'Section todo' })).toBeNull()
   expect(stackLength()).toBe(0)
 
   await user.click(screen.getByRole('button', { name: 'To-do card' }))
   expect(screen.getByRole('heading', { name: 'Section todo' })).toBe(heading)
-  expect(layer.style.visibility).toBe('')
+  expect(layer).not.toHaveClass('prep')
+})
+
+test('the prepared layer is hidden by opacity, never by visibility', () => {
+  const css = readFileSync(`${process.cwd()}/src/nav/Stack.css`, 'utf8')
+  expect(css).toMatch(/\.layer\.prep\{[^}]*pointer-events:none/)
+  expect(css).toMatch(/\.layer\.prep>\.view\{[^}]*opacity:0/)
+  expect(css).toMatch(/will-change:opacity/)
 })
 
 test('push throws in dev when a level would be skipped or a 4th added', async () => {

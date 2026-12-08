@@ -241,11 +241,15 @@ test('tokens and base carry the prototype values', () => {
   expect(baseCss).toMatch(/prefers-reduced-motion/)
 })
 
-test('.moving swaps the glass folder blur for a pre-mixed tint', () => {
+test('.moving swaps the glass folder blur for a tint of its colour, which fades into the blur after', () => {
   const rule = glassCss.match(/\.moving \.fd \.front\{([^}]*)\}/)
   expect(rule).not.toBeNull()
   expect(rule![1]).toContain('backdrop-filter:none')
-  expect(rule![1]).toMatch(/background:#[0-9a-f]{6}/i)
+  // v0.5.2: not plain black (Yash saw black folders for a second), the folder's colour mixed into the dark.
+  expect(rule![1]).toMatch(/background-color:color-mix\(in srgb,var\(--a\) \d+%,#[0-9a-f]{6}\)/i)
+  const front = glassCss.match(/\.fd \.front\{([^}]*)\}/)
+  expect(front![1]).toContain('background-color:#ffffff16')
+  expect(front![1]).toMatch(/transition:background-color \.\d+s/)
 })
 
 // The CSS minifier keeps only the LAST of backdrop-filter / -webkit-backdrop-filter.

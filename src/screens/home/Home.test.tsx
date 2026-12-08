@@ -30,7 +30,7 @@ test('shows 5 page-cards in order', () => {
 test('cards show the seeded document', () => {
   render(<App />)
   // Priority #1 is Study; its first step was done yesterday, so NEXT is the second one.
-  expect(card('To-do')).toHaveTextContent('Study · next')
+  expect(card('To-do')).not.toHaveTextContent('· next')
   expect(card('To-do')).toHaveTextContent('Make 5 flash cards')
   expect(card('Playbook')).toHaveTextContent('Work at the desk, never on the bed.')
   expect(card('Identity').querySelectorAll('.mini-ring')).toHaveLength(5)

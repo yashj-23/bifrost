@@ -5,3 +5,8 @@
 /* v0.2.1 (M2): the light bloom out of the tapped card, and the page's rounded corners while it is pinched. */
 .layer>.bloom{position:absolute;width:140px;height:140px;border-radius:50%;pointer-events:none;opacity:0;z-index:0;background:radial-gradient(closest-side,var(--a),color-mix(in srgb,var(--b) 50%,transparent) 55%,transparent)}
 .view.pinching{border-radius:34px;box-shadow:0 0 0 1px #ffffff14}
+/* v0.5.2: the pre-rendered page is see-through and untouchable rather than visibility:hidden, and its view is its own
+   layer (will-change), so a slow phone draws it on pointerdown instead of in the zoom's first frames. The push
+   animates that same view from opacity 0, so nothing is drawn twice. */
+.layer.prep{pointer-events:none}.layer.prep>.view{opacity:0}
+.layer.prep>.view,.layer.moving>.view{will-change:opacity}

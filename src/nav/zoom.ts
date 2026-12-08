@@ -5,6 +5,7 @@
 // on the card. Only transform and opacity animate.
 // v0.2.2 (Yash: "a bit too fast"): about 1.3x longer, and an ease that starts a little softer, so a dropped first
 // frame on a slow phone does not show as a jump.
+// v0.5.2 (Yash: opening still lags on the M13): the bloom stops at 5.5× (was 9×, a full-screen blend on every frame).
 export const EASE = 'cubic-bezier(.3,.9,.3,1)'
 export const PUSH_MS = 780
 export const POP_MS = 680
@@ -65,8 +66,8 @@ function bloom(layer: HTMLElement, r: DOMRect): Animation[] {
     b,
     [
       { transform: 'scale(.4)', opacity: 0 },
-      { transform: 'scale(4)', opacity: 0.95, offset: 0.35 },
-      { transform: 'scale(9)', opacity: 0 },
+      { transform: 'scale(3)', opacity: 0.95, offset: 0.35 },
+      { transform: 'scale(5.5)', opacity: 0 },
     ],
     { duration: BLOOM_MS, easing: 'cubic-bezier(.2,.8,.3,1)' },
   )

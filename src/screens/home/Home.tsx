@@ -96,7 +96,7 @@ export function Home() {
         </PageCard>
         <PageCard {...opens({ s: 'identity' })} glow="#7C5CFF" glow2="#E05CFF" title="Identity">
           <span className="ct">Identity</span>
-          <span className={`idrow swipe${row.length > 4 ? ' more' : ''}`}>
+          <span className="idrow swipe">
             {row.map((i) => (
               <PhotoRing key={i.id} ticks={data.checkins[i.id]?.[today] ?? NO_TICKS} color={i.color} photoId={i.photoId} width={7} />
             ))}
@@ -105,20 +105,15 @@ export function Home() {
             Day <b className="num">{homeDayN(data, today)}</b>
           </span>
         </PageCard>
-        <PageCard {...opens({ s: 'todo' })} glow="#3B82F6" glow2="#22D3EE" title="To-do" style={{ minHeight: 200 }}>
+        <PageCard {...opens({ s: 'todo' })} glow="#3B82F6" glow2="#22D3EE" title="To-do" style={{ minHeight: 176 }}>
           <span className="ct">To-do</span>
-          {todo.area && (
-            <span className="lab" style={{ marginTop: 12 }}>
-              {todo.area.name} · next
-            </span>
-          )}
-          <b className="nx" style={todo.area ? undefined : { marginTop: 12 }}>
+          <b className="nx" style={{ marginTop: 14 }}>
             {todo.line}
           </b>
-          <span className={`areas swipe${todo.boxes.length > 4 ? ' more' : ''}`}>
+          <span className="areas swipe">
             {todo.boxes.map(({ area: a, done, total }) => (
               <span key={a.id} style={cssVars({ '--c': a.color, '--p': `${total ? Math.round((done / total) * 100) : 0}%` })}>
-                <b>{a.name}</b>
+                <b className={a.name.length > 10 ? 'xl' : a.name.length > 7 ? 'l' : undefined}>{a.name}</b>
                 {done}/{total}
                 <i />
               </span>

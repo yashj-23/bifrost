@@ -248,8 +248,7 @@ function Layer({ level, covered = false, moving = false, hidden = false, childre
       ref={(el) => {
         if (!hidden || el) nav.layers[level] = el
       }}
-      className={`layer${moving ? ' moving' : ''}`}
-      style={hidden ? { visibility: 'hidden' } : undefined}
+      className={`layer${moving ? ' moving' : ''}${hidden ? ' prep' : ''}`}
       aria-hidden={hidden || undefined}
       inert={hidden || covered}
     >

@@ -190,3 +190,26 @@ test('identity page open and tick @perf', async ({ page }, info) => {
   expect(open.worstMs).toBeLessThanOrEqual(50)
   expect(tick.worstMs).toBeLessThanOrEqual(50)
 })
+
+// v0.5.2 (Yash: opening a section lags; the folders show black, then the blur ~1 s later): Home → Identity section,
+// including 600 ms after the zoom settles, when the folder glass turns its blur on.
+test('identity section open @perf', async ({ page }, info) => {
+  const rate = info.project.name === 'perf-weak' ? 6 : 4
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Bifrost', exact: true })).toBeVisible()
+  await page.waitForTimeout(2600)
+  const card = page.getByRole('button', { name: 'Identity', exact: true })
+  await card.click() // warm-up
+  await settled(page)
+  await page.getByRole('button', { name: 'Back' }).click()
+  await settled(page)
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate })
+  const open = await record(page, async () => {
+    await card.click()
+    await settled(page)
+    await page.waitForTimeout(600)
+  })
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 })
+  console.log(`[perf] ${info.project.name} identity section open at ${rate}x CPU: ${JSON.stringify(open)}`)
+})

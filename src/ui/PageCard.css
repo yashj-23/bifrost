@@ -3,8 +3,8 @@
 .mini-ring{position:relative;width:86px;height:86px;flex:none}
 .mini-ring .ph{position:absolute;inset:12px;border-radius:50%;overflow:hidden}
 .areas{display:flex;gap:6px;margin-top:12px;width:100%}
-.areas span{flex:1 0 calc((100% - 18px)/4);min-width:0;text-align:center;padding:8px 10px;border-radius:14px;background:#ffffff0d;font-size:12px;color:var(--mut)}
-.areas b{display:block;color:var(--ink);font-size:13px;font-weight:600}
+.areas span{flex:1 0 calc((100% - 18px)/4);min-width:0;text-align:center;padding:8px 4px;border-radius:14px;background:#ffffff0d;font-size:12px;color:var(--mut)}
+.areas b{display:block;color:var(--ink);font-size:13px;line-height:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.areas b.l{font-size:11.5px}.areas b.xl{font-size:10.5px}
 .areas i{display:block;height:3px;border-radius:2px;margin-top:6px;background:var(--off);overflow:hidden}
 .areas i::after{content:"";display:block;height:100%;width:var(--p);background:var(--c)}
 .mgr{width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
@@ -36,8 +36,7 @@
 .cw::before{content:"";position:absolute;z-index:-1;left:-8%;right:-8%;bottom:-62px;height:calc(62% + 64px);pointer-events:none;opacity:.55;
  background:radial-gradient(36% 46% at 33% 52%,var(--a),color-mix(in srgb,var(--a) 40%,transparent) 45%,transparent),
   radial-gradient(36% 46% at 67% 52%,var(--b),color-mix(in srgb,var(--b) 40%,transparent) 45%,transparent)}
-/* Home rows past 4 swipe sideways (v0.5.1); a sliver of the next item shows there is more. */
-.swipe{overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.swipe::-webkit-scrollbar{display:none}.swipe>*{scroll-snap-align:start}
-.idrow.more>*{flex-basis:calc((100% - 40px)/4.4)}.areas.more>span{flex:0 0 calc((100% - 24px)/4.4)}
-.pgc .swipe.more{width:calc(100% + 40px);margin-left:-20px;margin-right:-20px;padding:0 20px;scroll-padding:0 20px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
+/* Home rows past 4 swipe sideways a page of 4 at a time (v0.5.2: exactly 4 show, no peeking sliver). */
+.swipe{overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none}
+.swipe::-webkit-scrollbar{display:none}.swipe>:nth-child(4n+1){scroll-snap-align:start;scroll-snap-stop:always}
+.areas.swipe>span{flex:0 0 calc((100% - 18px)/4)}
