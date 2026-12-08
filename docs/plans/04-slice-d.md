@@ -14,6 +14,15 @@
 
 **Spec:** [TECH-DESIGN.md](../TECH-DESIGN.md) §3.1, §8.3, §8.4. [APP-GUIDE.md](../APP-GUIDE.md) §4b, §9, §11, §12.
 
+## Scope cuts (Yash, 2026-12-08, "keep the app simple")
+
+These override the tasks below:
+- **Cut:** pinning Playbook cards to areas, `rotatePin`/`pinnedCardFor`, and the "Before you start" chip on the area page (Task 2 pin parts, Task 3 chip). Cards have no "Show it inside" row.
+- **Cut:** the ritual's "Where will you work today?" step and `setRitualAreas`. The ritual is 3 steps: who you are, Remember (today's cards; skipped when none), Your first move (`homeTodoArea`'s NEXT) → Start.
+- **Cut:** "Link it to" identity chips on Overview cards and their colour line.
+- **Changed:** the ritual never opens by itself. A "Morning" entry on Home opens it; `shouldAutoOpen` is not built. Skip/back close it; Start sets `doneOn`.
+- **Kept:** own Overview folders (+ Add with New folder / New note), Priorities, Notes, Playbook folders and cards, the 7-day daily plan, the Home Overview and Playbook cards.
+
 ## Global Constraints
 
 - **The daily plan:**
