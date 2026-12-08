@@ -15,10 +15,6 @@ export function movePriorityUp(s: AppState, areaId: Id): AppState {
   return { ...s, priorities: next }
 }
 
-export function setPriorityLine(s: AppState, areaId: Id, line: string): AppState {
-  return { ...s, priorities: s.priorities.map((p) => (p.areaId === areaId ? { ...p, line: text(line, LIMITS.line) } : p)) }
-}
-
 /** Appends the area last. Ignored for an archived or unknown area, or one already ranked. */
 export function addPriority(s: AppState, areaId: Id, line = ''): AppState {
   const live = s.areas.some((a) => a.id === areaId && !a.archived)

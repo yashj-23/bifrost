@@ -1,5 +1,5 @@
 // Slice D Task 1: Overview priorities, cards and folders (plan 04, with Yash's scope cuts).
-import { addCard, addFolder, addPriority, editCard, editFolder, mainLine, movePriorityUp, removeCardWithUndo, removeFolderWithUndo, removePriority, setPriorityLine } from './overview'
+import { addCard, addFolder, addPriority, editCard, editFolder, mainLine, movePriorityUp, removeCardWithUndo, removeFolderWithUndo, removePriority } from './overview'
 import { archiveArea } from './areas'
 import { createSeed } from './seed'
 import type { AppState } from './types'
@@ -30,12 +30,10 @@ test('add appends last; ignores duplicates and archived areas', () => {
   expect(addPriority(gone, friends)).toBe(gone)
 })
 
-test('remove; set line clamps to 100 and trims', () => {
+test('remove', () => {
   const s = seed()
   const gym = area(s, 'Gym').id
   expect(names(removePriority(s, gym))).toEqual(['Study', 'Coding'])
-  const long = setPriorityLine(s, gym, `  ${'x'.repeat(120)}  `)
-  expect(long.priorities.find((p) => p.areaId === gym)!.line).toHaveLength(100)
 })
 
 test('card newest first, trimmed, clamped to 280; blank adds nothing', () => {
