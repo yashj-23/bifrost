@@ -33,7 +33,7 @@ test('cards show the seeded document', () => {
   expect(card('To-do')).toHaveTextContent('Study · next')
   expect(card('To-do')).toHaveTextContent('Make 5 flash cards')
   expect(card('Playbook')).toHaveTextContent('Work at the desk, never on the bed.')
-  expect(card('Identity').querySelectorAll('.mini-ring')).toHaveLength(4)
+  expect(card('Identity').querySelectorAll('.mini-ring')).toHaveLength(5)
   expect(card('Identity')).toHaveTextContent('Day 0')
   expect(card('Streaks').querySelectorAll('.mg')).toHaveLength(4)
 })

@@ -33,6 +33,13 @@ function homeIdentities(data: AppState): Identity[] {
     .slice(0, 4)
 }
 
+/** The Identity card's row: the Home identities first, then every other live one (the row swipes past 4). */
+function rowIdentities(data: AppState): Identity[] {
+  const home = homeIdentities(data)
+  const rest = data.identities.filter((i) => !i.archived && !home.includes(i)).sort((a, b) => a.order - b.order)
+  return [...home, ...rest]
+}
+
 /** The first Playbook card (folder order, then card order). */
 function playbookCards(data: AppState) {
   const folders = data.folders.filter((f) => f.section === 'playbook').sort((a, b) => a.order - b.order)
@@ -67,6 +74,7 @@ export function Home() {
 
   const todo = useHomeTodo()
   const ids = homeIdentities(data)
+  const row = rowIdentities(data)
   const firstCard = playbookCards(data)[0]
 
   return (
@@ -88,8 +96,8 @@ export function Home() {
         </PageCard>
         <PageCard {...opens({ s: 'identity' })} glow="#7C5CFF" glow2="#E05CFF" title="Identity">
           <span className="ct">Identity</span>
-          <span className="idrow">
-            {ids.map((i) => (
+          <span className={`idrow swipe${row.length > 4 ? ' more' : ''}`}>
+            {row.map((i) => (
               <PhotoRing key={i.id} ticks={data.checkins[i.id]?.[today] ?? NO_TICKS} color={i.color} photoId={i.photoId} width={7} />
             ))}
           </span>
@@ -107,7 +115,7 @@ export function Home() {
           <b className="nx" style={todo.area ? undefined : { marginTop: 12 }}>
             {todo.line}
           </b>
-          <span className="areas">
+          <span className={`areas swipe${todo.boxes.length > 4 ? ' more' : ''}`}>
             {todo.boxes.map(({ area: a, done, total }) => (
               <span key={a.id} style={cssVars({ '--c': a.color, '--p': `${total ? Math.round((done / total) * 100) : 0}%` })}>
                 <b>{a.name}</b>

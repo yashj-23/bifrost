@@ -1,7 +1,7 @@
 // Slice B Task 10: the Home To-do card reads the same NEXT as the area page (domain/areas via selectHomeTodo).
 import { act, render, screen, within } from '@testing-library/react'
 import App from '../../App'
-import { markDone, nextStep } from '../../domain/areas'
+import { addArea, markDone, nextStep } from '../../domain/areas'
 import { addDays, dayKey } from '../../domain/dates'
 import { createSeed } from '../../domain/seed'
 import { useApp } from '../../store/store'
@@ -37,4 +37,13 @@ test('a left note is not shown before its day', () => {
   }))
   render(<App />)
   expect(todoCard().querySelector('.nx')).not.toHaveTextContent('Tomorrow thing')
+})
+
+test('the area boxes hold every area and swipe when more than 4', () => {
+  useApp.setState((s) => ({ data: addArea(s.data, 'Swimming', undefined, NOW) }))
+  render(<App />)
+  const row = todoCard().querySelector('.areas')!
+  expect(row.querySelectorAll(':scope > span')).toHaveLength(5)
+  expect(row).toHaveClass('more')
+  expect(row).toHaveTextContent('Swimming')
 })

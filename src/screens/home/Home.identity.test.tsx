@@ -31,7 +31,7 @@ test("home rings reflect today's ticks", () => {
   })
   render(<App />)
   const rings = [...card('Identity').querySelectorAll('.mini-ring')]
-  expect(rings.map(lit)).toEqual([2, 0, 1, 0])
+  expect(rings.map(lit)).toEqual([2, 0, 1, 0, 0])
 })
 
 test('Day N = max current among the Home identities', () => {
@@ -48,4 +48,24 @@ test('the Streaks card shows 4 grids of 28 days and the count for the top identi
   expect(grids[0]!.querySelectorAll('i')).toHaveLength(28)
   expect(grids[0]!.querySelectorAll('i.l3')).toHaveLength(5)
   expect(card('Streaks')).toHaveTextContent('5 of last 35 days')
+})
+
+test('the Identity row holds every live identity, Home ones first, and swipes when more than 4', () => {
+  useApp.setState((s) => ({ data: { ...s.data, identities: s.data.identities.map((i) => (i.name === 'Good Friend' ? { ...i, archived: true } : i)) } }))
+  const { unmount } = render(<App />)
+  const row = card('Identity').querySelector('.idrow')!
+  expect(row.querySelectorAll('.mini-ring')).toHaveLength(4)
+  expect(row).not.toHaveClass('more')
+  unmount()
+  useApp.setState({ data: createSeed(NOW) })
+  render(<App />)
+  const row2 = card('Identity').querySelector('.idrow')!
+  const d = useApp.getState().data
+  const home = d.identities.filter((i) => i.onHome && !i.archived).sort((a, b) => a.order - b.order)
+  const rest = d.identities.filter((i) => !i.onHome && !i.archived)
+  expect(row2.querySelectorAll('.mini-ring')).toHaveLength(home.length + rest.length)
+  expect(row2.querySelectorAll('.mini-ring')).toHaveLength(5)
+  expect(row2).toHaveClass('more')
+  // Streaks still shows only the 4 Home identities.
+  expect(card('Streaks').querySelectorAll('.mg')).toHaveLength(4)
 })

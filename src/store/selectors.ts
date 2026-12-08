@@ -102,7 +102,7 @@ export const selectHomeTodo = memo(
       area,
       next,
       line: area ? nextLine(next, progress(s, area.id, today).total) : 'Write your first step',
-      boxes: orderedAreas(s, today).slice(0, 4).map((a) => ({ area: a, ...progress(s, a.id, today) })),
+      boxes: orderedAreas(s, today).map((a) => ({ area: a, ...progress(s, a.id, today) })),
     }
   },
 )
