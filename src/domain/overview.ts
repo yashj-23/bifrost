@@ -1,5 +1,6 @@
 // Overview (plan 04 Task 1, with Yash's 2026-12-08 scope cuts): priorities, cards in any folder, own folders.
 // Cards are plain text here: no identity links and no area pins (both cut to keep the app simple).
+import { withDescendants } from './folders'
 import { clampText, LIMITS } from './limits'
 import { newId } from './ids'
 import type { AppState, Card, Folder, Id } from './types'
@@ -67,12 +68,18 @@ export function removeCardWithUndo(s: AppState, id: Id): { state: AppState; undo
 
 const builtIn = (f: Folder) => f.kind !== 'cards'
 
-/** A folder of cards, last in its section. A blank name adds nothing. */
-export function addFolder(s: AppState, section: Folder['section'], name: string, color: string): AppState {
+/**
+ * A folder of cards, last among its siblings. Inside `parentId` it takes the parent's section; an unknown parent
+ * or a blank name adds nothing.
+ */
+export function addFolder(s: AppState, section: Folder['section'], name: string, color: string, parentId: Id | null = null): AppState {
   const n = text(name, LIMITS.name)
   if (!n) return s
-  const orders = s.folders.filter((f) => f.section === section).map((f) => f.order)
-  const folder: Folder = { id: newId(), section, name: n, color, icon: 'note', kind: 'cards', order: orders.length ? Math.max(...orders) + 1 : 0 }
+  const parent = parentId === null ? null : s.folders.find((f) => f.id === parentId)
+  if (parent === undefined) return s
+  const sec = parent ? parent.section : section
+  const orders = s.folders.filter((f) => f.section === sec && f.parentId === parentId).map((f) => f.order)
+  const folder: Folder = { id: newId(), section: sec, name: n, color, icon: 'note', kind: 'cards', order: orders.length ? Math.max(...orders) + 1 : 0, parentId }
   return { ...s, folders: [...s.folders, folder] }
 }
 
@@ -84,16 +91,19 @@ export function editFolder(s: AppState, id: Id, patch: Partial<Pick<Folder, 'nam
   return { ...s, folders: s.folders.map((x) => (x.id === id ? { ...x, name: n, color: patch.color ?? x.color } : x)) }
 }
 
-/** Removes an own folder and its cards. Undo puts both back into whatever the state is by then. */
+/** Removes an own folder with every folder and card inside it. Undo puts them back into whatever the state is by then. */
 export function removeFolderWithUndo(s: AppState, id: Id): { state: AppState; undo: (later: AppState) => AppState } {
   const f = s.folders.find((x) => x.id === id)
   if (!f || builtIn(f)) return { state: s, undo: (later) => later }
-  const cards = s.cards.filter((c) => c.folderId === id)
-  const state = { ...s, folders: s.folders.filter((x) => x.id !== id), cards: s.cards.filter((c) => c.folderId !== id) }
+  const ids = new Set(withDescendants(s, id))
+  const folders = s.folders.filter((x) => ids.has(x.id))
+  const cards = s.cards.filter((c) => ids.has(c.folderId))
+  const state = { ...s, folders: s.folders.filter((x) => !ids.has(x.id)), cards: s.cards.filter((c) => !ids.has(c.folderId)) }
   const undo = (later: AppState): AppState => {
     if (later.folders.some((x) => x.id === id)) return later
-    const have = new Set(later.cards.map((c) => c.id))
-    return { ...later, folders: [...later.folders, f], cards: [...later.cards, ...cards.filter((c) => !have.has(c.id))] }
+    const haveF = new Set(later.folders.map((x) => x.id))
+    const haveC = new Set(later.cards.map((c) => c.id))
+    return { ...later, folders: [...later.folders, ...folders.filter((x) => !haveF.has(x.id))], cards: [...later.cards, ...cards.filter((c) => !haveC.has(c.id))] }
   }
   return { state, undo }
 }

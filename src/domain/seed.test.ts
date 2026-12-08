@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
+import { migrate } from './migrations'
 import { AppStateSchema } from './schema'
 import { createSeed } from './seed'
 
@@ -83,6 +84,6 @@ describe('createSeed', () => {
       writeFileSync(FIXTURE, JSON.stringify(createSeed(new Date('2026-12-07T09:00:00.000Z')), null, 2) + '\n')
     }
     const fixture: unknown = JSON.parse(readFileSync(FIXTURE, 'utf8'))
-    expect(() => AppStateSchema.parse(fixture)).not.toThrow()
+    expect(() => AppStateSchema.parse(migrate(fixture).doc)).not.toThrow()
   })
 })

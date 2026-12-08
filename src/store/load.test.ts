@@ -31,7 +31,7 @@ describe('load', () => {
     const v0 = { ...rest, schemaVersion: 0 }
     await db.put('doc', v0, 'state')
     // A fake v0 -> v1 step: v0 had no brain dump.
-    const migrate = (doc: unknown) => ({ doc: { ...(doc as object), schemaVersion: 1, dump: [] }, from: 0 })
+    const migrate = (doc: unknown) => ({ doc: { ...(doc as object), schemaVersion: 2, dump: [] }, from: 0 })
 
     const result = await load(db, NOW, { migrate })
 
@@ -55,7 +55,7 @@ describe('load', () => {
     // An impure v0 -> v1 step that edits the document it is given.
     const migrate = (d: unknown) => {
       const m = d as { schemaVersion: number; dump: unknown[] }
-      m.schemaVersion = 1
+      m.schemaVersion = 2
       m.dump = []
       return { doc: d, from: 0 }
     }

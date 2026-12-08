@@ -61,7 +61,8 @@ export async function load(db: Db, now: Date, opts: LoadOptions = {}): Promise<L
     await pinRaw(db, raw)
     return { kind: 'unreadable', snapshots: await listSnapshots(db) }
   }
-  const migrated = from < CURRENT_SCHEMA
+  // Only a real document is migrated; anything else (garbage) goes to repair and is pinned once, not snapshotted.
+  const migrated = from < CURRENT_SCHEMA && typeof raw === 'object' && raw !== null
   // `raw` was never handed to the migration, so this is the document as it was before migrating.
   if (migrated) await takeSnapshot(db, 'pre-migration', raw, rawPhotoIds(raw))
 

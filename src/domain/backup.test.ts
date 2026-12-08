@@ -11,7 +11,7 @@ describe('buildBackup / readBackup', () => {
     const seed = createSeed(NOW)
     const text = buildBackup(seed, {}, NOW, '0.1.1')
     const file = JSON.parse(text)
-    expect(file).toMatchObject({ app: 'bifrost', schemaVersion: 1, exportedAt: NOW.toISOString(), appVersion: '0.1.1', photos: {} })
+    expect(file).toMatchObject({ app: 'bifrost', schemaVersion: 2, exportedAt: NOW.toISOString(), appVersion: '0.1.1', photos: {} })
     const r = await readBackup(text)
     expect(r.ok).toBe(true)
     if (!r.ok) return

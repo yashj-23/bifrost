@@ -136,10 +136,10 @@ export function createSeed(now: Date): AppState {
   }))
 
   const overview: Folder[] = OVERVIEW.map((f, order) => ({
-    id: newId(), section: 'overview', name: f.n, color: nextSeedColor(), icon: f.icon, kind: f.kind, order,
+    id: newId(), section: 'overview', name: f.n, color: nextSeedColor(), icon: f.icon, kind: f.kind, order, parentId: null,
   }))
   const playbook: Folder[] = RULES.map((f, order) => ({
-    id: newId(), section: 'playbook', name: f.n, color: nextSeedColor(), icon: f.icon, kind: 'cards', order,
+    id: newId(), section: 'playbook', name: f.n, color: nextSeedColor(), icon: f.icon, kind: 'cards', order, parentId: null,
   }))
 
   const card = (folderId: string, text: string, order: number, extra: Partial<Card> = {}): Card => ({
@@ -167,7 +167,7 @@ export function createSeed(now: Date): AppState {
   })
 
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     createdAt,
     areas,
     steps,

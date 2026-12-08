@@ -1,9 +1,19 @@
 // The migration chain for the saved document (TECH-DESIGN §4.5).
 // MIGRATIONS[n] turns a vN document into vN+1. Each step is a pure function on the whole document.
 
-export const CURRENT_SCHEMA = 1
+export const CURRENT_SCHEMA = 2
 
-export const MIGRATIONS: Record<number, (doc: unknown) => unknown> = {}
+type Doc = Record<string, unknown>
+const isObj = (v: unknown): v is Doc => typeof v === 'object' && v !== null && !Array.isArray(v)
+
+export const MIGRATIONS: Record<number, (doc: unknown) => unknown> = {
+  /** v2 (0.7.0): folders can sit inside folders. Every existing folder is top level. */
+  1: (doc) => {
+    if (!isObj(doc)) return doc
+    const folders = Array.isArray(doc.folders) ? doc.folders.map((f) => (isObj(f) && !('parentId' in f) ? { ...f, parentId: null } : f)) : doc.folders
+    return { ...doc, ...(doc.folders === undefined ? {} : { folders }), schemaVersion: 2 }
+  },
+}
 
 /** The document was written by a newer version of the app; it must never be loaded or overwritten. */
 export class NewerSchemaError extends Error {

@@ -4,7 +4,7 @@ import type { AppState } from './types'
 
 function minimalState(): AppState {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     createdAt: '2026-12-07T08:00:00.000Z',
     areas: [
       {

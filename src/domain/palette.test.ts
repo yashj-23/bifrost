@@ -11,7 +11,7 @@ function area(i: number, color: string, archived = false): Area {
 
 function stateWithAreas(colors: string[]): AppState {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     createdAt: T,
     areas: colors.map((c, i) => area(i, c)),
     steps: [],
@@ -65,7 +65,7 @@ describe('palette', () => {
       createdAt: T,
     })
     s.routines.push({ id: 'r1', name: 'Gym', color: PALETTE[2]!, days: [0], order: 0, archived: false, createdAt: T })
-    s.folders.push({ id: 'f1', section: 'overview', name: 'Notes', color: PALETTE[3]!, icon: 'note', kind: 'notes', order: 0 })
+    s.folders.push({ id: 'f1', section: 'overview', name: 'Notes', color: PALETTE[3]!, icon: 'note', kind: 'notes', order: 0, parentId: null })
     expect(nextColor(s)).toBe(PALETTE[4])
   })
 

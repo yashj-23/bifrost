@@ -69,6 +69,8 @@ export const FolderSchema = z.object({
   icon: z.string(),
   kind: z.enum(['notes', 'priorities', 'cards']),
   order: z.number(),
+  /** The folder it sits inside, or null at the top of its section (schema 2). */
+  parentId: Id.nullable(),
 })
 
 export const CardSchema = z.object({
@@ -108,7 +110,7 @@ export const SettingsSchema = z.object({
 })
 
 export const AppStateSchema = z.object({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.literal(2),
   createdAt: IsoTime,
   areas: z.array(AreaSchema),
   steps: z.array(StepSchema),
