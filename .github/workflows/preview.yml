@@ -1,0 +1,27 @@
+name: Preview (phone probe)
+# "Bifrost Dev": a debug build (id com.yashj.bifrost.debug, WebView debugging on) that loads the app from the Mac
+# over USB (BIFROST_LIVE, see capacitor.config.ts). It installs next to the real app and never touches its data.
+# Never a v* release: tags preview-* make a pre-release with bifrost-dev.apk.
+on:
+  push:
+    tags: ['preview-*']
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc, cache: npm }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21', cache: gradle }
+      - uses: android-actions/setup-android@v4
+      - run: npm ci
+      - run: npm run build && BIFROST_LIVE=1 npx cap sync android
+      - working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk bifrost-dev.apk
+          gh release create "$GITHUB_REF_NAME" bifrost-dev.apk --prerelease --title "Bifrost Dev ($GITHUB_REF_NAME)" --notes "Phone probe build. Not the real app."

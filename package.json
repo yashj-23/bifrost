@@ -13,7 +13,8 @@
     "typecheck": "tsc -b --noEmit",
     "test:e2e": "playwright test",
     "test:perf": "BIFROST_PERF=1 playwright test --project=perf",
-    "cap:sync": "npm run build && cap sync android"
+    "cap:sync": "npm run build && cap sync android",
+    "test:phone": "playwright test -c playwright.phone.config.ts"
   },
   "dependencies": {
     "@capacitor/android": "9.1.0",
