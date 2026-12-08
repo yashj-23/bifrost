@@ -1,8 +1,7 @@
-// Priorities, level 3: areas ranked top to bottom (To-do follows this order). ↑ moves one up; tap a row to write
-// why it matters or remove it; the chips below add an unranked area.
-import { useMemo, useRef, useState, type FormEvent } from 'react'
-import { addPriority, movePriorityUp, removePriority, setPriorityLine } from '../../domain/overview'
-import { LIMITS } from '../../domain/limits'
+// Priorities, level 3: areas ranked top to bottom (To-do follows this order). Each row is frosted glass over a soft
+// glow of its area's colour; #1 is the big one. ↑ moves a row up; tap a row to remove it; chips add unranked areas.
+import { useMemo, useRef, useState } from 'react'
+import { addPriority, movePriorityUp, removePriority } from '../../domain/overview'
 import type { Area } from '../../domain/types'
 import { pop } from '../../nav/Stack'
 import { useApp } from '../../store/store'
@@ -23,13 +22,10 @@ export function PrioritiesPage() {
   const feedback = useFeedback()
   const listRef = useRef<HTMLDivElement>(null)
   // `sel` stays set after closing, so the title and colour hold while the sheet slides away.
-  const [sel, setSel] = useState<{ area: Area; rank: number; line: string } | null>(null)
+  const [sel, setSel] = useState<{ area: Area; rank: number } | null>(null)
   const [editing, setEditing] = useState(false)
 
-  const rows = useMemo(() => priorities.flatMap((p) => {
-    const area = areas.find((a) => a.id === p.areaId && !a.archived)
-    return area ? [{ area, line: p.line }] : []
-  }), [priorities, areas])
+  const rows = useMemo(() => priorities.flatMap((p) => areas.find((a) => a.id === p.areaId && !a.archived) ?? []), [priorities, areas])
   const free = useMemo(() => areas.filter((a) => !a.archived && !priorities.some((p) => p.areaId === a.id)), [areas, priorities])
 
   function up(area: Area, i: number) {
@@ -37,85 +33,73 @@ export function PrioritiesPage() {
     feedback.play('tap')
     requestAnimationFrame(() => {
       const row = listRef.current?.children[i - 1]
-      if (row && typeof row.animate === 'function') row.animate([{ transform: 'translateY(40px)' }, { transform: 'none' }], { duration: 420, easing: E })
+      if (row && typeof row.animate === 'function') row.animate([{ transform: 'translateY(40px) scale(.98)' }, { transform: 'none' }], { duration: 460, easing: E })
     })
   }
 
-  function add(area: Area) {
-    act((s) => addPriority(s, area.id))
-    feedback.play('on')
+  function remove() {
+    if (!sel) return
+    const id = sel.area.id
+    act((s) => removePriority(s, id))
+    feedback.play('off')
+    setEditing(false)
   }
 
   return (
     <>
       <TopBar title="Priorities" small="Overview" onBack={pop} />
-      <p className="intro">Top = first priority. To-do shows your areas in this order.</p>
-      <div className="sec" style={{ paddingTop: 12 }}>
-        <div className="rules" ref={listRef}>
-          {rows.map(({ area, line }, i) => (
-            <div key={area.id} className="prow" style={cssVars({ '--c': area.color })}>
-              <b className="num">{i + 1}</b>
-              <button type="button" className="pmain" onClick={() => {
-                setSel({ area, rank: i + 1, line })
-                setEditing(true)
-              }}>
-                <b>{area.name}</b>
-                <span>{line || 'Tap to write why it matters'}</span>
-              </button>
-              {i > 0 && (
-                <button type="button" className="up" aria-label={`Move ${area.name} up`} onClick={() => up(area, i)}>
-                  <Icon name="up" />
+      <div className="sec" style={{ paddingTop: 8 }}>
+        <div className="plist" ref={listRef}>
+          {rows.map((area, i) => (
+            <div key={area.id} className={`pr${i === 0 ? ' top1' : ''}`} style={cssVars({ '--c': area.color })}>
+              <i className="orb" aria-hidden="true" />
+              <div className="prow">
+                <button
+                  type="button"
+                  className="pmain"
+                  aria-label={`${i + 1}. ${area.name}`}
+                  onClick={() => {
+                    setSel({ area, rank: i + 1 })
+                    setEditing(true)
+                  }}
+                >
+                  <b className="num">{i + 1}</b>
+                  <span>{area.name}</span>
                 </button>
-              )}
+                {i > 0 && (
+                  <button type="button" className="up" aria-label={`Move ${area.name} up`} onClick={() => up(area, i)}>
+                    <Icon name="up" />
+                  </button>
+                )}
+              </div>
             </div>
           ))}
         </div>
         {free.length > 0 && (
-          <>
-            <span className="slab" style={{ padding: '10px 6px 0' }}>
-              Add to priorities
-            </span>
-            <div className="pins">
-              {free.map((a) => (
-                <button key={a.id} type="button" className="pin" style={cssVars({ '--a': a.color })} onClick={() => add(a)}>
-                  + {a.name}
-                </button>
-              ))}
-            </div>
-          </>
+          <div className="pins" style={{ marginTop: 18 }}>
+            {free.map((a) => (
+              <button key={a.id} type="button" className="pin" style={cssVars({ '--a': a.color })} onClick={() => {
+                act((s) => addPriority(s, a.id))
+                feedback.play('on')
+              }}>
+                + {a.name}
+              </button>
+            ))}
+          </div>
         )}
         <div style={{ height: 30 }} />
       </div>
       <Sheet open={editing} onClose={() => setEditing(false)} title={sel?.area.name ?? ''} accent={sel?.area.color ?? '#F59E0B'}>
-        {editing && sel && <LineForm key={sel.area.id} {...sel} onClose={() => setEditing(false)} />}
+        <p>Priority {sel?.rank}. Remove it from the list? Its steps stay in To-do.</p>
+        <div className="row2">
+          <button type="button" className="ghost" onClick={() => setEditing(false)}>
+            Cancel
+          </button>
+          <button type="button" className="solid" onClick={remove}>
+            Remove
+          </button>
+        </div>
       </Sheet>
     </>
-  )
-}
-
-function LineForm({ area, rank, line, onClose }: { area: Area; rank: number; line: string; onClose: () => void }) {
-  const [value, setValue] = useState(line)
-  const { act, toast } = useApp.getState()
-  function submit(e: FormEvent) {
-    e.preventDefault()
-    act((s) => setPriorityLine(s, area.id, value))
-    toast('Saved')
-    onClose()
-  }
-  function remove() {
-    act((s) => removePriority(s, area.id))
-    onClose()
-  }
-  return (
-    <form onSubmit={submit}>
-      <p>Priority {rank}. One short line: why it matters right now.</p>
-      <textarea aria-label="Why it matters" rows={2} maxLength={LIMITS.line} value={value} onChange={(e) => setValue(e.target.value)} />
-      <div className="row2">
-        <button type="button" className="ghost" onClick={remove}>
-          Remove
-        </button>
-        <button className="solid">Save</button>
-      </div>
-    </form>
   )
 }

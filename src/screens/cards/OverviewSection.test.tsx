@@ -90,17 +90,16 @@ test('↑ moves an area up; the first row has no ↑', async () => {
   expect(await axe(container)).toHaveNoViolations()
 })
 
-test('tap a row to write why it matters, or remove it; chips add it back last', async () => {
+test('just ranks and names: no intro line and no line under each area', async () => {
+  await openPriorities()
+  expect(within(top()).queryByText(/Top = first priority/)).toBeNull()
+  expect(within(top()).queryByText(data().priorities[0]!.line)).toBeNull()
+})
+
+test('tap a row to remove it; chips add it back last', async () => {
   const { user } = await openPriorities()
   const first = ranked()[0]!
-  await user.click(within(top()).getByRole('button', { name: new RegExp(`^${first}`) }))
-  const box = screen.getByRole('textbox', { name: 'Why it matters' })
-  await user.clear(box)
-  await user.type(box, 'Exams in March')
-  await user.click(screen.getByRole('button', { name: 'Save' }))
-  expect(data().priorities[0]!.line).toBe('Exams in March')
-
-  await user.click(within(top()).getByRole('button', { name: new RegExp(`^${first}`) }))
+  await user.click(within(top()).getByRole('button', { name: `1. ${first}` }))
   await user.click(screen.getByRole('button', { name: 'Remove' }))
   expect(ranked()).not.toContain(first)
   await user.click(within(top()).getByRole('button', { name: `+ ${first}` }))
