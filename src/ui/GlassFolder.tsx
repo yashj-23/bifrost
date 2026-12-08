@@ -25,11 +25,23 @@ export interface GlassFolderProps {
   nav?: string
   /** On pointerdown: pre-render the page it opens. */
   onPrepare?: () => void
+  /** Long press (Android's contextmenu, a right click, or the menu key): the folder's menu. */
+  onMenu?: () => void
 }
 
-export function GlassFolder({ color, icon, count, name, line, onOpen, pics, nav, onPrepare }: GlassFolderProps) {
+export function GlassFolder({ color, icon, count, name, line, onOpen, pics, nav, onPrepare, onMenu }: GlassFolderProps) {
   return (
-    <button type="button" className="fd" style={cssVars({ '--a': color })} data-nav={nav} onPointerDown={onPrepare} onClick={(e) => onOpen(e.currentTarget)}>
+    <button type="button" className="fd" style={cssVars({ '--a': color })} data-nav={nav}
+      onPointerDown={onPrepare}
+      onClick={(e) => onOpen(e.currentTarget)}
+      onContextMenu={
+        onMenu &&
+        ((e) => {
+          e.preventDefault()
+          onMenu()
+        })
+      }
+    >
       <span className="body">
         <span className="pp a" />
         {!pics && <span className="pp c" />}

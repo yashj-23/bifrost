@@ -100,7 +100,7 @@ test('rename a folder with the pen; delete asks once, goes back, and Undo restor
   await user.click(within(top()).getByRole('button', { name: 'Edit folder' }))
   await user.click(screen.getByRole('button', { name: 'Delete folder' }))
   expect(data().folders.some((f) => f.id === id)).toBe(true)
-  await user.click(screen.getByRole('button', { name: 'Delete Learned and its cards?' }))
+  await user.click(screen.getByRole('button', { name: 'Delete Learned and everything in it?' }))
   expect(data().folders.some((f) => f.id === id)).toBe(false)
   await settled()
   expect(useApp.getState().ui.stack).toHaveLength(1)

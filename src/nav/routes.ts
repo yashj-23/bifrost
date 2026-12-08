@@ -11,8 +11,9 @@ export type L3 =
   | { p: 'folder'; id: Id }
   | { p: 'priorities' }
   | { p: 'notes' }
-/** Home is the empty stack. */
-export type Stack = [] | [L2] | [L2, L3]
+/** Home is the empty stack. Folders can open inside folders, so a folder page can sit on another page. */
+export type Stack = [] | [L2] | [L2, L3, ...FolderRoute[]]
+export type FolderRoute = Extract<L3, { p: 'folder' }>
 export type Route = L2 | L3
 
 export function isL2(r: Route): r is L2 {

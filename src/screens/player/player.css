@@ -1,16 +1,15 @@
-/* The morning ritual: a full-screen overlay above Home, one step at a time. */
-.ritual{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;padding:56px 22px 28px;background:radial-gradient(120% 70% at 50% 0%,#2a2340 0%,var(--bg,#0d0d10) 62%);color:var(--ink);animation:rt-in .45s var(--E) both}
-@keyframes rt-in{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
-.ritual .st{flex:1;display:flex;flex-direction:column;gap:14px;min-height:0;overflow-y:auto;animation:rt-step .4s var(--E) both}
-@keyframes rt-step{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
-.ritual p{margin:0}
-.ritual small{font-size:12.5px;color:var(--mut);letter-spacing:.02em}
-.ritual h2{margin:0;font-size:30px;line-height:1.1;letter-spacing:-.03em}
-.ritual .iam{padding:16px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line),inset 4px 0 0 var(--c);font-size:16px;line-height:1.35}
-.ritual .move{padding:22px 18px;border-radius:24px;background:color-mix(in srgb,var(--c) 22%,#17171b);font-size:22px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
-.ritual .move em{display:block;font-style:normal;font-size:12.5px;font-weight:600;color:var(--mut);margin-bottom:6px}
-.ritual .dots{display:flex;gap:6px;justify-content:center;margin:14px 0}
-.ritual .dots i{width:6px;height:6px;border-radius:3px;background:#ffffff26;transition:width .3s var(--E),background .3s}
-.ritual .dots i.on{width:18px;background:#fff}
-.ritual .row2{position:static;margin:0;padding:0;background:none}
-@media (prefers-reduced-motion:reduce){.ritual,.ritual .st{animation:none}}
+/* Play cards: a full-screen overlay above everything, one card at a time (swipe or Next). */
+.player{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;padding:56px 22px 28px;background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--a) 30%,#0d0d10) 0%,var(--bg) 62%);color:var(--ink);animation:pl-in .4s var(--E) both;touch-action:pan-y}
+@keyframes pl-in{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+.player small{font-size:13px;color:var(--mut);letter-spacing:.02em}
+.player h2{margin:4px 0 0;font-size:28px;line-height:1.1;letter-spacing:-.03em}
+.player .pc{flex:1;display:flex;align-items:center;min-height:0}
+.player .pc p{margin:0;width:100%;max-height:100%;overflow-y:auto;padding:26px 22px;border-radius:28px;background:#ffffff0c;backdrop-filter:blur(24px) saturate(160%);box-shadow:inset 0 1px 0 #ffffff22,inset 0 0 0 1px #ffffff10;font-size:23px;line-height:1.35;font-weight:600;letter-spacing:-.01em;white-space:pre-wrap;overflow-wrap:anywhere;animation:pl-card .38s var(--E) both}
+.player .pc p.back{animation-name:pl-back}
+@keyframes pl-card{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes pl-back{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.player .dots{display:flex;gap:6px;justify-content:center;margin:14px 0}
+.player .dots i{width:6px;height:6px;border-radius:3px;background:#ffffff26;transition:width .3s var(--E),background .3s}
+.player .dots i.on{width:18px;background:#fff}
+.player .row2{position:static;margin:0;padding:0;background:none}
+@media (prefers-reduced-motion:reduce){.player,.player .pc p{animation:none}}

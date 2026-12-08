@@ -1,9 +1,11 @@
-// A folder of cards, level 3: Playbook folders, Notes and own Overview folders share it. Write a card at the top
-// (newest first), tap one to edit or delete it. The pen renames, recolours or deletes an own folder.
+// A folder, level 3 and deeper: Playbook folders, Notes and own Overview folders share it. Its sub-folders come
+// first (long press one for its menu), then write a card (newest first); tap a card to edit or delete it.
+// ▶ plays every card inside, one by one; the pen renames, recolours or deletes an own folder.
 import { useMemo, useState } from 'react'
 import { addCard, editCard, removeCardWithUndo } from '../../domain/overview'
 import { LIMITS } from '../../domain/limits'
-import type { AppState, Card, Id } from '../../domain/types'
+import { treeCards } from '../../domain/folders'
+import type { AppState, Card, Folder, Id } from '../../domain/types'
 import { pop } from '../../nav/Stack'
 import { useApp } from '../../store/store'
 import { cssVars } from '../../ui/cssVars'
@@ -13,7 +15,9 @@ import { Hint } from '../../ui/Hint'
 import { Icon } from '../../ui/Icon'
 import { TopBar } from '../../ui/TopBar'
 import { CardSheet } from './CardSheet'
+import { FolderMenu } from './FolderMenu'
 import { FolderSheet } from './FolderSheet'
+import { FolderTile } from './FolderTile'
 import './cards.css'
 
 export function CardsPage({ folderId }: { folderId: Id }) {
@@ -31,10 +35,18 @@ export function CardsPage({ folderId }: { folderId: Id }) {
   const [draft, setDraft] = useState('')
   const [open, setOpen] = useState<Card | null>(null)
   const [editing, setEditing] = useState(false)
+  const [adding, setAdding] = useState(false)
+  const [menu, setMenu] = useState<Folder | null>(null)
+  const folders = useApp((s) => s.data.folders)
+  const subs = useMemo(() => folders.filter((f) => f.parentId === folderId).sort((a, b) => a.order - b.order), [folders, folderId])
+  const parent = useApp((s) => (folder?.parentId ? s.data.folders.find((f) => f.id === folder.parentId)?.name : undefined))
+  const playable = useApp((s) => treeCards(s.data, folderId).length > 0)
+  const setUi = useApp((s) => s.setUi)
 
   if (!folder) return null
   const notes = folder.kind === 'notes'
-  const small = folder.section === 'playbook' ? 'Playbook folder' : notes ? 'Overview' : 'Overview folder'
+  const section = folder.section === 'playbook' ? 'Playbook' : 'Overview'
+  const small = parent ? `${section} · ${parent}` : notes ? 'Overview' : `${section} folder`
 
   function add() {
     if (!draft.trim()) return
@@ -62,16 +74,45 @@ export function CardsPage({ folderId }: { folderId: Id }) {
     toast('Card deleted', { label: 'Undo', run: () => act((s) => undo(s)) })
   }
 
-  const pen = folder.kind === 'cards' && (
-    <button type="button" className="ib" aria-label="Edit folder" onClick={() => setEditing(true)}>
-      <Icon name="pen" />
-    </button>
+  const right = (
+    <span className="tr">
+      {playable && (
+        <button type="button" className="ib" aria-label="Play cards" onClick={() => setUi({ playing: folderId })}>
+          <Icon name="play" />
+        </button>
+      )}
+      {folder.kind === 'cards' && (
+        <button type="button" className="ib" aria-label="Edit folder" onClick={() => setEditing(true)}>
+          <Icon name="pen" />
+        </button>
+      )}
+    </span>
   )
 
   return (
     <div style={cssVars({ '--a': folder.color })}>
-      <TopBar title={folder.name} small={small} onBack={pop} right={pen} />
+      <TopBar title={folder.name} small={small} onBack={pop} right={right} />
+      {subs.length > 0 && (
+        <div className="folders">
+          {subs.map((f) => (
+            <FolderTile key={f.id} folder={f} onMenu={setMenu} />
+          ))}
+          <button type="button" className="fd new" onClick={() => setAdding(true)}>
+            <span className="body">
+              <span className="front">
+                <Icon name="plus" />
+              </span>
+            </span>
+            <b>New folder</b>
+          </button>
+        </div>
+      )}
       <div className="sec">
+        {subs.length === 0 && (
+          <button type="button" className="pin addf" onClick={() => setAdding(true)}>
+            + New folder inside
+          </button>
+        )}
         <Field
           value={draft}
           onChange={setDraft}
@@ -98,6 +139,8 @@ export function CardsPage({ folderId }: { folderId: Id }) {
       </div>
       <CardSheet card={open} color={folder.color} onClose={() => setOpen(null)} onSave={save} onDelete={remove} />
       {folder.kind === 'cards' && <FolderSheet folder={folder} open={editing} onClose={() => setEditing(false)} />}
+      <FolderSheet section={folder.section} parentId={folder.id} open={adding} onClose={() => setAdding(false)} />
+      <FolderMenu folder={menu} onClose={() => setMenu(null)} />
     </div>
   )
 }

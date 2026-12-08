@@ -1,4 +1,4 @@
-// The layer stack (TECH-DESIGN §6): Home, then at most a section (L2), then one page (L3). push() zooms a page
+// The layer stack (TECH-DESIGN §6): Home, then at most a section (L2), then a page (L3); folders nest deeper. push() zooms a page
 // out of the tapped card, pop() zooms it back into the same card (found again by data-nav) and bounces it.
 // While anything moves, taps on push/pop are ignored and the moving layers carry `.moving` (no blur).
 import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from 'react'
@@ -41,9 +41,10 @@ const subscribe = (l: () => void) => {
 }
 const getPrepared = () => nav.prepared
 
-/** Can `route` go on top of a stack of this length? L2 only on Home, L3 only on an L2. */
+/** Can `route` go on top of a stack of this length? L2 only on Home, L3 on an L2; a folder also on another page. */
 function fits(route: Route, length: number): boolean {
-  return isL2(route) ? length === 0 : length === 1
+  if (isL2(route)) return length === 0
+  return length === 1 || (length >= 2 && route.p === 'folder')
 }
 
 function attrValue(s: string): string {
@@ -177,7 +178,7 @@ export function Stack({ home, render }: StackProps) {
   const preparedLevel = level + 1
   // One keyed list, so the pre-rendered layer becomes the pushed one without being rebuilt.
   const layers = stack.map((route, i) => (
-    <Layer key={`${i + 1}:${navKey(route)}`} level={i + 1} covered={i + 1 < level} moving={isMoving(i + 1)}>
+    <Layer key={`${i + 1}:${navKey(route)}`} level={i + 1} covered={i + 1 < level} deep={i + 1 < level - 1} moving={isMoving(i + 1)}>
       {render(route)}
     </Layer>
   ))
@@ -196,7 +197,7 @@ export function Stack({ home, render }: StackProps) {
         ref={(el) => {
           nav.views[0] = el
         }}
-        className={`view${isMoving(0) ? ' moving' : ''}`}
+        className={`view${isMoving(0) ? ' moving' : ''}${level >= 2 ? ' deep' : ''}`}
         inert={level > 0}
       >
         {home}
@@ -209,6 +210,8 @@ export function Stack({ home, render }: StackProps) {
 interface LayerProps {
   level: number
   covered?: boolean
+  /** Two or more levels under the top: fully hidden behind the opaque pages, so it costs no drawing. */
+  deep?: boolean
   moving?: boolean
   /** The pre-rendered layer: laid out but invisible and out of the accessibility tree. */
   hidden?: boolean
@@ -239,7 +242,7 @@ function pinchFor(level: number): PinchLive {
   }
 }
 
-function Layer({ level, covered = false, moving = false, hidden = false, children }: LayerProps) {
+function Layer({ level, covered = false, deep = false, moving = false, hidden = false, children }: LayerProps) {
   const view = useRef<HTMLDivElement>(null)
   const live = useMemo(() => pinchFor(level), [level])
   usePinch(view, pop, live)
@@ -248,7 +251,7 @@ function Layer({ level, covered = false, moving = false, hidden = false, childre
       ref={(el) => {
         if (!hidden || el) nav.layers[level] = el
       }}
-      className={`layer${moving ? ' moving' : ''}${hidden ? ' prep' : ''}`}
+      className={`layer${moving ? ' moving' : ''}${hidden ? ' prep' : ''}${deep ? ' deep' : ''}`}
       aria-hidden={hidden || undefined}
       inert={hidden || covered}
     >

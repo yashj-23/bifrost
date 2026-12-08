@@ -9,6 +9,7 @@ import { getPlatform } from './platform'
 import { DumpItSheet } from './screens/home/DumpItSheet'
 import { Home } from './screens/home/Home'
 import { Newer } from './screens/recovery/Newer'
+import { Player } from './screens/player/Player'
 import { Recovery } from './screens/recovery/Recovery'
 import { screenFor } from './screens/routes'
 import { Settings } from './screens/settings/Settings'
@@ -53,6 +54,7 @@ export default function App({ load, db = null, now = realNow }: AppProps) {
   const home = useApp((s) => s.ui.stack.length === 0)
   const sheet = useApp((s) => s.ui.sheet)
   const banner = useApp((s) => s.ui.banner)
+  const playing = useApp((s) => s.ui.playing)
   const toast = useApp((s) => s.toast)
   const setUi = useApp((s) => s.setUi)
   const platform = getPlatform()
@@ -119,6 +121,7 @@ export default function App({ load, db = null, now = realNow }: AppProps) {
           ))}
         </ul>
       </Sheet>
+      {playing && <Player key={playing} folderId={playing} />}
       {banner === 'save-failed' && <SaveBanner onExport={() => void exportBackup()} />}
       <Toast />
     </FeedbackProvider>

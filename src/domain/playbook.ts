@@ -1,19 +1,11 @@
 // The Playbook's daily plan: a few cards a day, every card coming back in turn (plan 04).
 import { addDays } from './dates'
-import { childFolders, topFolders } from './folders'
-import type { AppState, Card, DayKey, Folder } from './types'
+import { topFolders, treeCards } from './folders'
+import type { AppState, Card, DayKey } from './types'
 
 /** Every Playbook card in folder order: a folder's own cards, then its sub-folders' cards, depth first. */
 export function playbookCards(s: AppState): Card[] {
-  const out: Card[] = []
-  const walk = (folders: Folder[]) => {
-    for (const f of folders) {
-      out.push(...s.cards.filter((c) => c.folderId === f.id).sort((a, b) => a.order - b.order))
-      walk(childFolders(s, f.id))
-    }
-  }
-  walk(topFolders(s, 'playbook'))
-  return out
+  return topFolders(s, 'playbook').flatMap((f) => treeCards(s, f.id))
 }
 
 /**

@@ -200,7 +200,7 @@ test('the prepared layer is hidden by opacity, never by visibility', () => {
   expect(css).toMatch(/will-change:opacity/)
 })
 
-test('push throws in dev when a level would be skipped or a 4th added', async () => {
+test('push throws in dev when a level would be skipped, or a non-folder goes past level 2', async () => {
   render(<App />)
   const el = screen.getByRole('button', { name: 'To-do card' })
   expect(() => push({ p: 'notes' }, el)).toThrow()
@@ -211,6 +211,24 @@ test('push throws in dev when a level would be skipped or a 4th added', async ()
   await waitFor(() => expect(useApp.getState().ui.moving).toBe(false))
   expect(() => push({ p: 'routines' }, el)).toThrow()
   expect(useApp.getState().ui.stack).toEqual([TODO, { p: 'notes' }])
+  act(() => push({ p: 'folder', id: 'a' }, el))
+  await waitFor(() => expect(useApp.getState().ui.moving).toBe(false))
+  expect(useApp.getState().ui.stack).toHaveLength(3)
+})
+
+test('layers two or more under the top are hidden (deep); the one just under is not', async () => {
+  render(<App />)
+  const el = screen.getByRole('button', { name: 'To-do card' })
+  act(() => push(TODO, el))
+  await waitFor(() => expect(useApp.getState().ui.moving).toBe(false))
+  act(() => push({ p: 'notes' }, el))
+  await waitFor(() => expect(useApp.getState().ui.moving).toBe(false))
+  act(() => push({ p: 'folder', id: 'a' }, el))
+  await waitFor(() => expect(useApp.getState().ui.moving).toBe(false))
+  const layers = document.querySelectorAll('.layer')
+  expect(layers[0]).toHaveClass('deep')
+  expect(layers[1]).not.toHaveClass('deep')
+  expect(document.querySelector('.zstack > .view')).toHaveClass('deep')
 })
 
 test('a page layer carries the card colour as --a, never :root', async () => {

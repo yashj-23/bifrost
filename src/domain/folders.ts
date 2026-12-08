@@ -1,5 +1,5 @@
 // Folders inside folders (schema 2): parentId null = the top of a section.
-import type { AppState, Folder, Id } from './types'
+import type { AppState, Card, Folder, Id } from './types'
 
 const byOrder = (a: Folder, b: Folder) => a.order - b.order
 
@@ -30,4 +30,26 @@ export function folderPath(s: AppState, id: Id): Folder[] {
     f = parent === null ? undefined : s.folders.find((x) => x.id === parent)
   }
   return path
+}
+
+/** A folder's cards, then its sub-folders' cards, depth first (what Play shows, and the Playbook plan's order). */
+export function treeCards(s: AppState, id: Id): Card[] {
+  const out: Card[] = []
+  const seen = new Set<Id>()
+  const walk = (fid: Id) => {
+    if (seen.has(fid)) return
+    seen.add(fid)
+    out.push(...s.cards.filter((c) => c.folderId === fid).sort((a, b) => a.order - b.order))
+    for (const f of childFolders(s, fid)) walk(f.id)
+  }
+  walk(id)
+  return out
+}
+
+/** "2 folders · 3 cards", or just the cards (in `noun`, e.g. notes) when there are no sub-folders. */
+export function folderCount(s: AppState, id: Id, noun: readonly [string, string] = ['card', 'cards']): string {
+  const n = s.cards.filter((c) => c.folderId === id).length
+  const m = s.folders.filter((f) => f.parentId === id).length
+  const cards = `${n} ${n === 1 ? noun[0] : noun[1]}`
+  return m ? `${m} ${m === 1 ? 'folder' : 'folders'} · ${cards}` : cards
 }

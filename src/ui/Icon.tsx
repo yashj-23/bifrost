@@ -26,6 +26,7 @@ const IC = {
   up: <path d="M12 19V5M6 11l6-6 6 6" />,
   sort: <path d="M4 6h16M7 12h10M10 18h4" />,
   shrink: <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />,
+  play: <path d="M8 5.5v13l10.5-6.5z" />,
 }
 
 export type IconName = keyof typeof IC

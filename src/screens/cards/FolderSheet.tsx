@@ -3,13 +3,16 @@ import { useState, type FormEvent } from 'react'
 import { addFolder, editFolder, removeFolderWithUndo } from '../../domain/overview'
 import { LIMITS } from '../../domain/limits'
 import { nextColor } from '../../domain/palette'
-import type { AppState, Folder } from '../../domain/types'
+import type { AppState, Folder, Id } from '../../domain/types'
 import { pop } from '../../nav/Stack'
 import { useApp } from '../../store/store'
 import { Sheet } from '../../ui/Sheet'
 import { Swatches } from '../../ui/Swatches'
 
-export type FolderSheetProps = { open: boolean; onClose: () => void } & ({ folder: Folder } | { section: Folder['section'] })
+export type FolderSheetProps = { open: boolean; onClose: () => void } & (
+  | { folder: Folder; /** After Delete (default: back out of the folder's own page). */ onDeleted?: () => void }
+  | { section: Folder['section']; /** Make it inside this folder. */ parentId?: Id | null }
+)
 
 export function FolderSheet(props: FolderSheetProps) {
   const fresh = useApp((s) => nextColor(s.data))
@@ -33,8 +36,8 @@ function FolderForm(props: FolderSheetProps) {
     const { act, toast } = useApp.getState()
     if (folder) act((s) => editFolder(s, folder.id, { name, color }))
     else if ('section' in props) {
-      const section = props.section
-      act((s) => addFolder(s, section, name, color))
+      const { section, parentId = null } = props
+      act((s) => addFolder(s, section, name, color, parentId))
       toast('Folder added')
     }
     props.onClose()
@@ -50,7 +53,7 @@ function FolderForm(props: FolderSheetProps) {
       return r.state
     }, 'important')
     props.onClose()
-    pop()
+    ;('folder' in props && props.onDeleted ? props.onDeleted : pop)()
     toast('Folder deleted', { label: 'Undo', run: () => act((s) => undo(s)) })
   }
 
@@ -65,7 +68,7 @@ function FolderForm(props: FolderSheetProps) {
       {folder && (
         <div className="menu" style={{ marginTop: 14 }}>
           <button type="button" className="danger" onClick={confirming ? remove : () => setConfirming(true)}>
-            {confirming ? `Delete ${folder.name} and its cards?` : 'Delete folder'}
+            {confirming ? `Delete ${folder.name} and everything in it?` : 'Delete folder'}
           </button>
         </div>
       )}

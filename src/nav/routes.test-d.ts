@@ -2,10 +2,11 @@
 import { expectTypeOf, test } from 'vitest'
 import type { L2, L3, Stack } from './routes'
 
-test('a 3rd route on the stack does not compile', () => {
-  // @ts-expect-error: Home + 2 levels is the most there is (TECH-DESIGN §6)
+test('only folders go deeper than level 2', () => {
+  // @ts-expect-error: a page that is not a folder cannot sit at level 3
   const s: Stack = [{ s: 'todo' }, { p: 'area', id: 'x' }, { p: 'notes' }]
-  expectTypeOf(s).toEqualTypeOf<Stack>()
+  const deep: Stack = [{ s: 'playbook' }, { p: 'folder', id: 'a' }, { p: 'folder', id: 'b' }, { p: 'folder', id: 'c' }]
+  expectTypeOf([s, deep]).toEqualTypeOf<Stack[]>()
 })
 
 test('levels cannot swap places', () => {

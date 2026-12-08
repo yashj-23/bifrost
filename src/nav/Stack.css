@@ -10,3 +10,5 @@
    animates that same view from opacity 0, so nothing is drawn twice. */
 .layer.prep{pointer-events:none}.layer.prep>.view{opacity:0}
 .layer.prep>.view,.layer.moving>.view{will-change:opacity}
+/* Two or more levels under the top page: nothing of it shows, so the GPU skips it. */
+.layer.deep,.view.deep{visibility:hidden}

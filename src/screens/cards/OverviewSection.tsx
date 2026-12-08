@@ -1,6 +1,6 @@
 // Overview, level 2: Priorities, Notes, own folders, then Add (a new folder or a quick note).
 import { useMemo, useState, type FormEvent } from 'react'
-import { addCard, mainLine } from '../../domain/overview'
+import { addCard } from '../../domain/overview'
 import { LIMITS } from '../../domain/limits'
 import type { Folder } from '../../domain/types'
 import { pop } from '../../nav/Stack'
@@ -9,7 +9,9 @@ import { GlassFolder } from '../../ui/GlassFolder'
 import { Icon, iconOf } from '../../ui/Icon'
 import { Sheet } from '../../ui/Sheet'
 import { TopBar } from '../../ui/TopBar'
+import { FolderMenu } from './FolderMenu'
 import { FolderSheet } from './FolderSheet'
+import { FolderTile } from './FolderTile'
 import { opener } from '../../nav/opener'
 import './cards.css'
 
@@ -18,33 +20,33 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 export function OverviewSection() {
   const folders = useApp((s) => s.data.folders)
-  const cards = useApp((s) => s.data.cards)
   const priorities = useApp((s) => s.data.priorities)
   const areas = useApp((s) => s.data.areas)
   const [adding, setAdding] = useState<null | 'choose' | 'folder' | 'note'>(null)
-  const list = useMemo(() => {
-    const live = priorities.flatMap((p) => areas.find((a) => a.id === p.areaId && !a.archived) ?? [])
-    const ranked = (f: Folder) => {
-      if (f.kind === 'priorities') return { count: plural(live.length, 'area', 'areas'), line: live.map((a) => a.name).join(' · ') || 'None yet', route: { p: 'priorities' } as const }
-      const own = cards.filter((c) => c.folderId === f.id).sort((a, b) => a.order - b.order)
-      const line = own[0] ? mainLine(own[0].text) : 'Empty'
-      if (f.kind === 'notes') return { count: plural(own.length, 'note', 'notes'), line, route: { p: 'notes' } as const }
-      return { count: plural(own.length, 'card', 'cards'), line, route: { p: 'folder', id: f.id } as const }
-    }
-    return folders
-      .filter((f) => f.section === 'overview')
-      .sort((a, b) => a.order - b.order)
-      .map((f) => ({ f, ...ranked(f) }))
-  }, [folders, cards, priorities, areas])
+  const [menu, setMenu] = useState<Folder | null>(null)
+  const list = useMemo(() => folders.filter((f) => f.section === 'overview' && f.parentId === null).sort((a, b) => a.order - b.order), [folders])
+  const live = useMemo(() => priorities.flatMap((p) => areas.find((a) => a.id === p.areaId && !a.archived) ?? []), [priorities, areas])
 
   return (
     <>
       <TopBar title="Overview" small="The big picture" onBack={pop} />
       <p className="intro">What matters most, and the notes you want to keep.</p>
       <div className="folders">
-        {list.map(({ f, count, line, route }) => (
-          <GlassFolder key={f.id} color={f.color} icon={iconOf(f.icon)} name={f.name} count={count} line={line} {...opener(route)} />
-        ))}
+        {list.map((f) =>
+          f.kind === 'priorities' ? (
+            <GlassFolder
+              key={f.id}
+              color={f.color}
+              icon={iconOf(f.icon)}
+              name={f.name}
+              count={plural(live.length, 'area', 'areas')}
+              line={live.map((a) => a.name).join(' · ') || 'None yet'}
+              {...opener({ p: 'priorities' })}
+            />
+          ) : (
+            <FolderTile key={f.id} folder={f} route={f.kind === 'notes' ? { p: 'notes' } : undefined} noun={f.kind === 'notes' ? ['note', 'notes'] : undefined} onMenu={setMenu} />
+          ),
+        )}
         <button type="button" className="fd new" onClick={() => setAdding('choose')}>
           <span className="body">
             <span className="front">
@@ -71,6 +73,7 @@ export function OverviewSection() {
         </div>
       </Sheet>
       <FolderSheet section="overview" open={adding === 'folder'} onClose={() => setAdding(null)} />
+      <FolderMenu folder={menu} onClose={() => setMenu(null)} />
       <Sheet open={adding === 'note'} onClose={() => setAdding(null)} title="New note" accent={NOTES_COLOR}>
         {adding === 'note' && <NoteForm onClose={() => setAdding(null)} />}
       </Sheet>

@@ -20,3 +20,6 @@ button.rule:active{transform:scale(.98)}
 .choose button{display:grid;gap:6px;justify-items:start;text-align:left;padding:18px 16px;border-radius:22px;background:#ffffff10;min-height:120px;transition:transform .25s var(--E)}
 .choose button:active{transform:scale(.97)}
 .choose b{font-size:16px}.choose small{font-size:12.5px;color:var(--mut)}
+/* The folder page's top-right buttons, and the small "+ New folder inside" pill above the field. */
+.tr{display:flex;gap:6px}
+.pin.addf{margin:0 0 12px;color:#ffffffcc}
