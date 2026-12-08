@@ -1,0 +1,3 @@
+/* A how-to line that shows for a few seconds each time its page opens, then fades away. */
+.hint{animation:hint-out .7s 3.5s ease forwards}
+@keyframes hint-out{to{opacity:0;visibility:hidden}}

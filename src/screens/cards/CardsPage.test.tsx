@@ -115,3 +115,8 @@ test('a deleted folder keeps its page drawn while it zooms away', () => {
   expect(screen.getByRole('heading', { name: 'Environment' })).toBeInTheDocument()
   expect(screen.getByText('Work at the desk, never on the bed.')).toBeInTheDocument()
 })
+
+test('the how-to line fades out (it is a Hint)', async () => {
+  await openFolder('Environment')
+  expect(within(top()).getByText('Tap a card to edit or delete it.')).toHaveClass('hint')
+})

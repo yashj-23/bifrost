@@ -9,6 +9,7 @@ import { useApp } from '../../store/store'
 import { cssVars } from '../../ui/cssVars'
 import { useFeedback } from '../../ui/feedbackContext'
 import { Field } from '../../ui/Field'
+import { Hint } from '../../ui/Hint'
 import { Icon } from '../../ui/Icon'
 import { TopBar } from '../../ui/TopBar'
 import { CardSheet } from './CardSheet'
@@ -87,9 +88,13 @@ export function CardsPage({ folderId }: { folderId: Id }) {
             </button>
           ))}
         </div>
-        <p className="intro" style={{ padding: '4px 6px 30px' }}>
-          {cards.length ? 'Tap a card to edit or delete it.' : 'No cards yet. Write the first one above.'}
-        </p>
+        {cards.length ? (
+          <Hint style={{ padding: '4px 6px 30px' }}>Tap a card to edit or delete it.</Hint>
+        ) : (
+          <p className="intro" style={{ padding: '4px 6px 30px' }}>
+            No cards yet. Write the first one above.
+          </p>
+        )}
       </div>
       <CardSheet card={open} color={folder.color} onClose={() => setOpen(null)} onSave={save} onDelete={remove} />
       {folder.kind === 'cards' && <FolderSheet folder={folder} open={editing} onClose={() => setEditing(false)} />}
