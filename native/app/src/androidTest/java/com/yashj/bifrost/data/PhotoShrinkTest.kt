@@ -73,4 +73,18 @@ class PhotoShrinkTest {
         rule.runOnIdle { t.action!!.run() }
         assertEquals("p1", app.s.identities.first { it.id == id }.photoId)
     }
+
+    // Final review: leaving the page while the photo shrinks must not lose it (the work runs in the app's scope).
+    @Test fun pickSurvivesLeavingThePage() {
+        val photos = photos()
+        val app = TestApp(rule, photos = photos)
+        val id = app.s.identities[0].id
+        app.open(Section(SectionId.Identity), IdentityPage(id))
+        val gate = java.util.concurrent.CountDownLatch(1)
+        rule.runOnIdle { com.yashj.bifrost.screens.identity.pickPhoto(app.store, photos, id) { gate.await(); asset("face.jpg") } }
+        rule.runOnIdle { app.nav.pop() }
+        rule.waitForIdle()
+        gate.countDown()
+        rule.waitUntil(5000) { app.s.identities.first { it.id == id }.photoId != null }
+    }
 }

@@ -35,3 +35,8 @@ fun removePhoto(store: AppStore, id: Id) {
     store.feel.play(Moment.Off)
     store.toast("Photo removed", ToastAction("Undo") { store.act(important = true) { setPhoto(it, id, was) } })
 }
+
+/** Starts [usePickedPhoto] in the app's scope, so leaving the page while the photo shrinks does not lose it. */
+fun pickPhoto(store: AppStore, photos: Photos, id: Id, open: () -> InputStream?) {
+    store.launch { usePickedPhoto(store, photos, id, open) }
+}

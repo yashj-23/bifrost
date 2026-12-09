@@ -6,7 +6,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -52,6 +51,7 @@ import com.yashj.bifrost.app.AppStore
 import com.yashj.bifrost.domain.Id
 import com.yashj.bifrost.domain.allIdentityDays
 import com.yashj.bifrost.domain.identityDays
+import com.yashj.bifrost.domain.identitiesByArea
 import com.yashj.bifrost.domain.streakStats
 import com.yashj.bifrost.domain.ticksOf
 import com.yashj.bifrost.domain.tileLines
@@ -92,7 +92,9 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
     val i = s.identities.firstOrNull { it.id == id } ?: return
     val zone = store.zone()
     val area = s.areas.firstOrNull { it.id == i.areaId && !it.archived }
-    val siblings = if (area == null) emptyList() else s.identities.filter { it.areaId == area.id && !it.archived }.sortedBy { it.order }
+    // An identity without a live area sits in "Other" with every other such identity: those are its siblings.
+    val siblings = if (area != null) s.identities.filter { it.areaId == area.id && !it.archived }.sortedBy { it.order }
+    else identitiesByArea(s).firstOrNull { it.area == null }?.identities.orEmpty()
     val ticks = ticksOf(s, id, today)
     val stats = remember(s, today) { streakStats(allIdentityDays(s, id, today, zone), s.settings.streakMinTicks, today) }
     val days = remember(s, today) { identityDays(s, id, today, zone) }
@@ -181,9 +183,8 @@ fun Modifier.glowFromBelow(c: Color): Modifier = this.drawBehind {
 private fun BoxScope.PhotoButtons(store: AppStore, id: Id, hasPhoto: Boolean) {
     val photos = LocalPhotos.current
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null && photos != null) scope.launch { usePickedPhoto(store, photos, id) { context.contentResolver.openInputStream(uri) } }
+        if (uri != null && photos != null) pickPhoto(store, photos, id) { context.contentResolver.openInputStream(uri) }
     }
     Glass(Modifier.align(Alignment.BottomEnd).offset((-30).dp, (-30).dp).size(44.dp), "Add your photo") {
         pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))

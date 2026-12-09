@@ -124,4 +124,7 @@ class AppStore(
             }
         }
     }
+
+    /** Work that must outlive the screen that started it (a photo still shrinking when the page closes). */
+    fun launch(block: suspend kotlinx.coroutines.CoroutineScope.() -> Unit) = scope.launch(block = block)
 }

@@ -114,4 +114,17 @@ class IdentityPageTest {
         assertEquals(listOf(false, false, false, false), ticksOf(app.s, id, app.today))
         assertEquals(app.feel.holds, app.feel.stops)
     }
+
+    // Final review: an archived area's identities sit in "Other"; its page still offers the other ones as chips.
+    @Test fun otherFolderPageShowsItsSiblings() {
+        lateinit var second: String
+        val app = TestApp(rule, f = { s ->
+            val area = s.areas.first { a -> s.identities.count { it.areaId == a.id && !it.archived } >= 2 }
+            second = s.identities.filter { it.areaId == area.id }.sortedBy { it.order }[1].name
+            s.copy(areas = s.areas.map { if (it.id == area.id) it.copy(archived = true) else it })
+        })
+        val first = com.yashj.bifrost.domain.identitiesByArea(app.s).single { it.area == null }.identities.first()
+        app.open(com.yashj.bifrost.nav.Section(com.yashj.bifrost.nav.SectionId.Identity), com.yashj.bifrost.nav.IdentityPage(first.id))
+        rule.onNodeWithText(second.substringBefore(" ")).assertExists() // chips show the first word
+    }
 }
