@@ -20,3 +20,7 @@ class Photos(private val dir: File) {
 }
 
 fun photoIdsOf(s: AppState): List<String> = s.identities.mapNotNull { it.photoId }
+
+/** The bytes of every photo the state uses that exists on disk, for a backup. */
+fun Photos.bytesFor(s: AppState): Map<String, ByteArray> =
+    photoIdsOf(s).distinct().mapNotNull { id -> file(id).takeIf { it.exists() }?.let { id to it.readBytes() } }.toMap()
