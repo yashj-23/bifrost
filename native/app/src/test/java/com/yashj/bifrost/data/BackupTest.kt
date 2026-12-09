@@ -135,4 +135,24 @@ class BackupTest {
         assertEquals(emptyList(), r.fixes)
         assertTrue(ms < 2000, "took $ms ms")
     }
+
+    @Test fun `a web v0_7_3 backup restores exactly, photos included`() {
+        // Final review (Review Focus 2): made by the web app's own buildBackup (schema 2, nested folder, a card pinned
+        // to all areas, ticks, a photo), and read back by the web with no notes.
+        val text = Fixtures.text("backup-web-v2.json")
+        val web = Fixtures.json("backup-web-v2.json")
+        val r = ok(text)
+        assertEquals(emptyList(), r.fixes)
+        // Equal field for field; a number compares by value (the web writes order 1, Kotlin's Double writes 1.0).
+        assertEquals(byValue(web["state"]!!), byValue(AppJson.encodeToJsonElement(AppState.serializer(), r.state)))
+        val url = web["photos"]!!.jsonObject["photo-1"]!!.jsonPrimitive.content
+        assertContentEquals(Base64.getDecoder().decode(url.substringAfter(",")), r.photos["photo-1"])
+    }
+
+    private fun byValue(e: kotlinx.serialization.json.JsonElement): Any? = when (e) {
+        is JsonObject -> e.mapValues { byValue(it.value) }
+        is kotlinx.serialization.json.JsonArray -> e.map(::byValue)
+        is JsonPrimitive -> if (e.isString) e.content else e.content.toDoubleOrNull() ?: e.content
+        else -> null
+    }
 }

@@ -11,9 +11,13 @@ class Photos(private val dir: File) {
     fun ids(): List<String> = (dir.listFiles { f -> f.name.endsWith(".jpg") } ?: emptyArray()).map { it.name.removeSuffix(".jpg") }
 
     /** Deletes photos that neither the live state nor any snapshot refers to. Returns how many. */
-    fun gc(live: AppState, snapshots: Snapshots): Int {
-        val used = photoIdsOf(live).toSet() + snapshots.list().flatMap { it.photoIds }
-        val unused = ids().filter { it !in used }
+    /**
+     * Deletes photos no state or snapshot uses. `live` is read here, at clean-up time, and a file written at or after
+     * `since` (ms) is kept too: a photo picked while this runs may not be in the state yet (final review, N0).
+     */
+    fun gc(live: () -> AppState, snapshots: Snapshots, since: Long): Int {
+        val used = snapshots.list().flatMap { it.photoIds }.toSet() + photoIdsOf(live())
+        val unused = ids().filter { it !in used && file(it).lastModified() < since }
         unused.forEach(::delete)
         return unused.size
     }

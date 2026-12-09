@@ -107,10 +107,11 @@ class AppStore(
         val snapshot = _state.value
         scope.launch {
             val run = withContext(jobs.io) {
-                // A missed snapshot is retried on the next day check; the document itself is safe.
+                // A missed snapshot waits for the next day (or the next start); the document itself is safe.
                 runCatching { jobs.snaps.dailyIfNeeded(encodeState(snapshot), photoIdsOf(snapshot), day, at) }
                 // Photos go only when no state or snapshot uses them: before the backup reads every photo.
-                runCatching { jobs.photos.gc(snapshot, jobs.snaps) }
+                // The live state, not `snapshot`: a photo set since the jobs started must not be deleted.
+                runCatching { jobs.photos.gc({ _state.value }, jobs.snaps, since = at.toEpochMilli() - 1000) }
                 runCatching {
                     val photos = if (snapshot.settings.autoBackup) jobs.photos.bytesFor(snapshot) else emptyMap()
                     runDailyBackup(jobs.backups, snapshot, photos, day, at, zone(), jobs.appVersion)

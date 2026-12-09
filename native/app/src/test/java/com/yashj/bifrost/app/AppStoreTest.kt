@@ -197,9 +197,23 @@ class AppStoreTest {
         assertEquals(null, s.state.value.settings.lastBackupAt)
     }
 
+    @Test fun `a photo set after the jobs started is kept`() = runTest {
+        // Final review: gc used the state captured before the jobs ran, so a photo set in between was deleted.
+        val jobs = jobs()
+        val s = store(daily = jobs)
+        val id = s.state.value.identities[0].id
+        s.onDayCheck() // the jobs are queued with the state as it is now
+        jobs.photos.put("picked", byteArrayOf(1, 2, 3))
+        jobs.photos.file("picked").setLastModified(1_000L) // even with an old file time, the live state keeps it
+        s.act { st -> st.copy(identities = st.identities.map { if (it.id == id) it.copy(photoId = "picked") else it }) }
+        advanceUntilIdle()
+        assertEquals(listOf("picked"), jobs.photos.ids())
+    }
+
     @Test fun `deletes photos that nothing uses before the daily backup reads them`() = runTest {
         val jobs = jobs()
         jobs.photos.put("replaced", byteArrayOf(1, 2, 3))
+        jobs.photos.file("replaced").setLastModified(1_000L) // an old photo, not one picked during the jobs
         store(daily = jobs).onDayCheck(); advanceUntilIdle()
         assertEquals(emptyList(), jobs.photos.ids())
     }

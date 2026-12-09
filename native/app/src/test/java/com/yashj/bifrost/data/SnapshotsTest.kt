@@ -117,7 +117,20 @@ class SnapshotsTest {
         val live = seedAt(now).let { s -> s.copy(identities = s.identities.mapIndexed { i, x -> if (i == 0) x.copy(photoId = "p0") else x }) }
         for (id in listOf("p0", "p1", "p2")) photos.put(id, byteArrayOf(1, 2, 3))
         sn.take("{}", SnapReason.PreImport, now, listOf("p1"))
-        assertEquals(1, photos.gc(live, sn))
+        assertEquals(1, photos.gc({ live }, sn, since = Long.MAX_VALUE))
         assertEquals(listOf("p0", "p1"), photos.ids().sorted())
+    }
+
+    @Test fun `a photo saved while gc runs is kept`() {
+        // Final review: gc read a copy of the state taken before the jobs started; a photo set in between was deleted.
+        val photos = Photos(tmp.root.resolve("photos").apply { mkdirs() })
+        val sn = Snapshots(tmp.root.resolve("snaps").apply { mkdirs() })
+        photos.put("old", byteArrayOf(1))
+        java.io.File(tmp.root.resolve("photos"), "old.jpg").setLastModified(1_000L)
+        val started = System.currentTimeMillis() - 1
+        val stale = seedAt(now) // no photos
+        // The user picks a photo just as gc reads the state; the state it reads does not have it yet.
+        assertEquals(1, photos.gc({ photos.put("new", byteArrayOf(2)); stale }, sn, since = started))
+        assertEquals(listOf("new"), photos.ids())
     }
 }
