@@ -31,3 +31,11 @@
 - 2026-12-09 | v0.7.2 smooth motion (Slice E Part A) measured on the M13 | TDD (inline) + phone probe | v0.7.2 | Home light baked into images, folder glass + glass panels + Priorities rows one look (no live blur, no moving overrides), calm zoom (no bloom/ghost; page grows out of the card), no React re-render on push/landing. M13 lost ms 3-8x lower than baseline (docs/perf/m13.md); still above the 2-slow-frame budget. 515 tests.
 - 2026-12-09 | v0.7.3 folder frost back (glow-plan steps 1-2) | TDD (inline) + phone probe | v0.7.3 | Yash compared v0.7.1 vs v0.7.2 on the phone and wanted only the frosted folders back (not the bloom). Frost is a small blurred canvas picture per colour (src/ui/frost.ts), no live blur; M13 numbers same as v0.7.2. 520 tests.
 - NEXT: glow-plan step 3 (native Compose spike) for animation smoothness, then steps 4-7 (.skill-plan/glow-plan.md)
+
+## 2026-12-09 glow-plan step 3: native test app built
+- native/ Compose app with glow cards, live-blur folders, classic slower zoom. On M13 the zoom loses 9–67 ms a move vs
+  116–266 on the web (docs/perf/m13.md). APK 1.6 MB. NEXT: step 4, Yash tries it side by side and picks.
+- 2026-12-10 | native app plan + skill map (.skill-plan/native-plan.md, native-map.md) | skill-plan | second opinion 5/5 accepted | waiting for Yash's OK
+- 2026-12-10 | native step 1 inventory + design | Claude directly + android-clean-architecture (3 sections) | docs/native/DESIGN.md | 56 port / 6 cut / 2 later; waiting for Yash to confirm cuts + 3 decisions
+- 2026-12-10 | Yash OK: cuts + font cap 1.15x + reminders/AI later + 'Bifrost Next' while building. NEXT: step 2 build plan
+- 2026-12-10 | native step 2 build plans | superpowers:writing-plans | docs/plans/native-00..04 (15+6+5+5+6 tasks, ~270 web tests to port) | self-review fixed popWhile, setOnHome shape, HOME_FULL copy, date line; waiting for Yash's review

@@ -36,7 +36,9 @@ export function paintFrost(ctx: CanvasRenderingContext2D, color: string, pics?: 
   ctx.filter = 'none'
   ctx.fillStyle = GLASS_BEHIND
   ctx.fillRect(0, 0, W, FRONT_H)
-  ctx.filter = `blur(${BLUR}px)`
+  // A canvas filter is in canvas pixels, not the scaled units: half size needs half the radius (v0.7.3 had it twice
+  // as strong, which washed the papers into the dark glass).
+  ctx.filter = `blur(${BLUR * S}px)`
   if (pics) {
     pics.forEach((c, i) => {
       ctx.fillStyle = c

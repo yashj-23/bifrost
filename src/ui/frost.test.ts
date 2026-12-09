@@ -34,7 +34,8 @@ test('paints the dark glass, then the three papers blurred, the coloured one on 
   expect(ops[0]).toMatch(/^rect #/)
   const papers = ops.filter((o) => o.startsWith('paper'))
   expect(papers).toHaveLength(3)
-  for (const p of papers) expect(p).toMatch(/blur\(\d+(\.\d+)?px\)$/)
+  // 10px like the old backdrop blur, at the picture's half size.
+  for (const p of papers) expect(p).toMatch(/blur\(5px\)$/)
   expect(papers.at(-1)).toContain('#3B82F6')
 })
 
