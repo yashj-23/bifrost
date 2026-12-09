@@ -60,16 +60,16 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.layer.CompositingStrategy as LayerStrategy
 
 val Ease = CubicBezierEasing(.3f, .9f, .3f, 1f)
-/** Yash (2026-12-09): 900/780 was "too smooth, too slow"; a bit faster. Web v0.7.x: 780 / 680. */
-const val PUSH_MS = 700
-const val POP_MS = 560
-const val BLOOM_MS = 900
+/** Yash: 900/780 was "too smooth, too slow" (2026-12-09), then 700/560 "a bit faster" (2026-12-10). Web v0.7.x: 780 / 680. */
+const val PUSH_MS = 600
+const val POP_MS = 480
+const val BLOOM_MS = 780
 /** Close A eases in and out (the open's ease-out, run backwards, jumped at the start). */
 val CloseEase = CubicBezierEasing(.4f, 0f, .2f, 1f)
 /** Close A: the card snapshot comes back over a longer stretch than on the open, so the landing is soft. */
 private const val CROSS_BACK = .6f
 /** The landing glow and settle after a close. */
-const val LAND_MS = 560
+const val LAND_MS = 480
 /** The card snapshot is gone and the page fully shown at this point of the zoom (web: offset .45). */
 private const val CROSS = .45f
 
