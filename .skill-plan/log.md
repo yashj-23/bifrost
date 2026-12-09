@@ -31,3 +31,7 @@
 - 2026-12-09 | v0.7.2 smooth motion (Slice E Part A) measured on the M13 | TDD (inline) + phone probe | v0.7.2 | Home light baked into images, folder glass + glass panels + Priorities rows one look (no live blur, no moving overrides), calm zoom (no bloom/ghost; page grows out of the card), no React re-render on push/landing. M13 lost ms 3-8x lower than baseline (docs/perf/m13.md); still above the 2-slow-frame budget. 515 tests.
 - 2026-12-09 | v0.7.3 folder frost back (glow-plan steps 1-2) | TDD (inline) + phone probe | v0.7.3 | Yash compared v0.7.1 vs v0.7.2 on the phone and wanted only the frosted folders back (not the bloom). Frost is a small blurred canvas picture per colour (src/ui/frost.ts), no live blur; M13 numbers same as v0.7.2. 520 tests.
 - NEXT: glow-plan step 3 (native Compose spike) for animation smoothness, then steps 4-7 (.skill-plan/glow-plan.md)
+
+## 2026-12-09 glow-plan step 3: native test app built
+- native/ Compose app with glow cards, live-blur folders, classic slower zoom. On M13 the zoom loses 9–67 ms a move vs
+  116–266 on the web (docs/perf/m13.md). APK 1.6 MB. NEXT: step 4, Yash tries it side by side and picks.
