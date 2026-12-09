@@ -1,0 +1,101 @@
+package com.yashj.bifrost.screens.streaks
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import com.yashj.bifrost.TestApp
+import com.yashj.bifrost.domain.AppState
+import com.yashj.bifrost.domain.StreakMode
+import com.yashj.bifrost.domain.allIdentityDays
+import com.yashj.bifrost.domain.identityDays
+import com.yashj.bifrost.domain.isTicked
+import com.yashj.bifrost.domain.streakStats
+import com.yashj.bifrost.domain.ticksOf
+import com.yashj.bifrost.domain.weekday
+import com.yashj.bifrost.nav.Section
+import com.yashj.bifrost.nav.SectionId
+import com.yashj.bifrost.nav.Streak
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+// Streaks, level 2 (web StreaksSection.test.tsx).
+class StreaksSectionTest {
+    @get:Rule val rule = createComposeRule()
+
+    private fun start(f: (AppState) -> AppState = { it }) = TestApp(rule, f).open(Section(SectionId.Streaks))
+
+    @Test fun gridsForIdentitiesThenRoutines() {
+        val app = start()
+        val names = app.s.identities.filter { !it.archived }.sortedBy { it.order }.map { it.name } +
+            app.s.routines.filter { !it.archived }.sortedBy { it.order }.map { it.name }
+        val shown = rule.onAllNodesWithContentDescription("Open ", substring = true).fetchSemanticsNodes()
+            .map { it.config[androidx.compose.ui.semantics.SemanticsProperties.ContentDescription].first().removePrefix("Open ") }
+        assertEquals(names, shown)
+    }
+
+    @Test fun cardShowsDayBestAndOfLast35FromStreakStats() {
+        val app = start()
+        val s = app.s
+        val today = app.store.today.value
+        val zone = app.store.zone()
+        val top = s.identities.filter { !it.archived }.sortedBy { it.order }.let { l -> l.firstOrNull { it.onHome } ?: l.first() }
+        val min = s.settings.streakMinTicks
+        val all = streakStats(allIdentityDays(s, top.id, today, zone), min, today)
+        val last = streakStats(identityDays(s, top.id, today, zone, 35), min, today)
+        rule.onNodeWithText("Day ${all.current} · best ${all.best} · ${last.counted} of last 35").assertIsDisplayed()
+    }
+
+    @Test fun switchToDotsPersists() {
+        val app = start()
+        rule.onNodeWithText("Flowers").performClick()
+        rule.waitForIdle()
+        assertEquals(StreakMode.Flowers, app.s.settings.streakMode)
+        rule.onNodeWithText("Dots").performClick()
+        rule.waitForIdle()
+        assertEquals(StreakMode.Dots, app.s.settings.streakMode)
+        rule.onNodeWithText("Brighter = more ticks · grey = slipped, never red").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test fun checkInFillsTodayIdentityAndRoutine() {
+        val app = start()
+        val i = app.s.identities.first { !it.archived }
+        val r = app.s.routines.first { !it.archived }
+        val today = app.store.today.value
+        rule.onNodeWithContentDescription("Check in ${i.name}").performScrollTo().performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(true, true, true, true), ticksOf(app.s, i.id, today))
+        rule.onNodeWithContentDescription("Checked in ${i.name}").assertIsNotEnabled()
+        rule.onNodeWithContentDescription("Check in ${r.name}").performScrollTo().performClick()
+        rule.waitForIdle()
+        assertTrue(isTicked(app.s, r.id, today))
+    }
+
+    // Review Focus: a routine on one of its days off has no Check in, only "Day off".
+    @Test fun dayOffRoutine() {
+        var name = ""
+        val app = start { s ->
+            val off = weekday("2026-12-10")
+            val r = s.routines.first()
+            name = r.name
+            s.copy(routines = s.routines.map { if (it.id == r.id) it.copy(days = (0..6).filter { d -> d != off }) else it })
+        }
+        rule.onNodeWithContentDescription("Check in $name").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Day off $name").performScrollTo().assertIsDisplayed()
+        assertTrue(app.s.routines.isNotEmpty())
+    }
+
+    @Test fun tappingGridOpensBigPage() {
+        val app = start()
+        val i = app.s.identities.first { !it.archived }
+        rule.onNodeWithContentDescription("Open ${i.name}").performScrollTo().performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(Section(SectionId.Streaks), Streak(i.id, false)), app.nav.stack)
+    }
+}

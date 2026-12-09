@@ -15,6 +15,7 @@ import com.yashj.bifrost.nav.Section
 import com.yashj.bifrost.nav.SectionId
 import com.yashj.bifrost.screens.identity.IdentityNew
 import com.yashj.bifrost.screens.identity.IdentityRead
+import com.yashj.bifrost.screens.streaks.StreaksSection
 import com.yashj.bifrost.screens.identity.IdentityEdit
 import com.yashj.bifrost.screens.identity.EditIdentitySheet
 import com.yashj.bifrost.screens.identity.ReadListSheet
@@ -67,6 +68,7 @@ private fun Page(store: AppStore, nav: Nav, r: Route) {
     when {
         r == Section(SectionId.Identity) -> IdentitySection(store, nav)
         r is IdentityPage -> IdentityScreen(store, nav, r.id)
+        r == Section(SectionId.Streaks) -> StreaksSection(store, nav)
         r is Section -> SectionPlaceholder(r.s, nav)
     }
 }
