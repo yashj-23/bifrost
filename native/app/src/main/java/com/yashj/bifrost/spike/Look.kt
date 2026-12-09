@@ -28,6 +28,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.animation.core.animateFloatAsState
@@ -104,9 +109,15 @@ fun Pool(a: Color, b: Color, modifier: Modifier) {
     }
 }
 
+/**
+ * The card's coloured shadow. It must sit OUTSIDE the card's cached layer: a layer clips to its own bounds, and a
+ * shadow drawn inside it was cut off at the card's edge (the hard brown/blue corners Yash saw, 2026-12-10).
+ */
+fun Modifier.glowShadow(a: Color): Modifier =
+    if (Exp.off("noshadow")) this else this.shadow(28.dp, CardShape, ambientColor = a, spotColor = a)
+
 /** The card face (.pgc.glow): a dark fill with 7% of its colour, light at the bottom, a rim that glows at the bottom. */
 fun Modifier.glowFace(a: Color, b: Color): Modifier = this
-    .then(if (Exp.off("noshadow")) Modifier else Modifier.shadow(28.dp, CardShape, ambientColor = a, spotColor = a))
     .clip(CardShape)
     .drawWithCache {
         val fill = Brush.verticalGradient(listOf(mix(a, Color(0xFF111116), .07f), Color(0xFF0E0E13)))
@@ -135,7 +146,7 @@ fun GlowCard(
     Box(Modifier.fillMaxWidth().graphicsLayer { scaleX = s; scaleY = s }) {
         Pool(a, b, Modifier.matchParentSize())
         Column(
-            face.fillMaxWidth().heightIn(min = minHeight).glowFace(a, b)
+            face.fillMaxWidth().heightIn(min = minHeight).glowShadow(a).cached().glowFace(a, b)
                 .clickable(source, indication = null, onClick = onClick)
                 .padding(horizontal = 20.dp, vertical = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -168,40 +179,59 @@ fun Papers(a: Color, modifier: Modifier) {
     }
 }
 
+/** How far the folder's soft coloured glow reaches below it (web: box-shadow 0 10px 24px colour 26%). */
+private val GLOW = 22.dp
+private val TabShape = RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp)
+
+/**
+ * A piece of frosted glass: the folder's papers, drawn again behind it and blurred live by the GPU, under a white
+ * sheen. `top` is where this piece sits in the folder, so the blurred papers line up with the real ones.
+ */
+@Composable
+private fun Frost(a: Color, folderW: Dp, top: Dp, shape: Shape, modifier: Modifier, content: @Composable BoxScope.() -> Unit = {}) {
+    Box(modifier.clip(shape).background(Bg)) {
+        Papers(
+            a,
+            Modifier.wrapContentSize(Alignment.TopStart, unbounded = true).offset(y = -top).requiredSize(folderW, 132.dp)
+                .then(if (Exp.off("noblur")) Modifier else Modifier.blur(10.dp, BlurredEdgeTreatment.Unbounded)),
+        )
+        // Whiter than v1 (Yash: "a bit more bright"): a sheen that is brighter at the top, like light on glass.
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color(0x3AFFFFFF), Color(0x22FFFFFF)))))
+        Box(Modifier.matchParentSize().border(1.dp, Brush.verticalGradient(listOf(Color(0x50FFFFFF), Color(0x14FFFFFF))), shape))
+        content()
+    }
+}
+
 @Composable
 fun GlassFolder(a: Color, count: String, name: String, line: String, onClick: () -> Unit, modifier: Modifier = Modifier, body: Modifier = Modifier) {
     val source = remember { MutableInteractionSource() }
     Column(modifier.clickable(source, indication = null, onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(body.fillMaxWidth().height(132.dp)) {
-            Papers(a, Modifier.matchParentSize())
-            // The tab of the front.
-            Box(
-                Modifier.offset(y = 39.dp).width(70.dp).height(10.dp)
-                    .background(mix(a, Color(0xFF1C1C1D), .18f), RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp))
-            )
-            Box(
-                Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(84.dp)
-                    .shadow(16.dp, FolderFront, ambientColor = a, spotColor = a)
-                    .clip(FolderFront)
-                    .background(Bg)
-            ) {
-                // The live frosted glass: the same papers, drawn again behind the front and blurred by the GPU.
-                Papers(
-                    a,
-                    Modifier.fillMaxWidth().wrapContentHeight(Alignment.Bottom, unbounded = true).height(132.dp)
-                        .then(if (Exp.off("noblur")) Modifier else Modifier.blur(10.dp, BlurredEdgeTreatment.Unbounded)),
-                )
-                Box(Modifier.fillMaxSize().background(Color(0x16FFFFFF)).border(1.dp, Color(0x14FFFFFF), FolderFront))
-                Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x38FFFFFF)))
+        // The body is one cached picture, with room below for the glow so nothing is cut off at its edge.
+        BoxWithConstraints(body.fillMaxWidth().height(132.dp + GLOW)) {
+            val w = maxWidth
+            // The soft glow of the folder's colour under its front.
+            Canvas(Modifier.matchParentSize()) {
+                // Sized to fade to nothing INSIDE this box (it is a cached layer, which clips): half the width across,
+                // and from under the front down to the box's bottom edge.
+                val c = Offset(size.width / 2, 132.dp.toPx() - 16.dp.toPx())
+                val r = size.width * .5f
+                scale(1f, (size.height - c.y) / r, c) {
+                    drawCircle(Brush.radialGradient(0f to a.copy(alpha = .42f), .5f to a.copy(alpha = .16f), 1f to Color.Transparent, center = c, radius = r), r, c)
+                }
+            }
+            Papers(a, Modifier.fillMaxWidth().height(132.dp))
+            // The tab of the front, frosted like the front (it was a solid block).
+            Frost(a, w, 39.dp, TabShape, Modifier.offset(y = 39.dp).width(w * .44f).height(16.dp))
+            Frost(a, w, 48.dp, FolderFront, Modifier.offset(y = 48.dp).fillMaxWidth().height(84.dp)) {
                 Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.Bottom) {
                     Box(Modifier.size(16.dp).border(1.6.dp, Ink, RoundedCornerShape(4.dp)))
                     Spacer(Modifier.weight(1f))
-                    BasicText(count, style = txt(12, FontWeight.SemiBold, Color(0xCCFFFFFF)))
+                    BasicText(count, style = txt(12, FontWeight.SemiBold, Color(0xE6FFFFFF)))
                 }
             }
         }
-        BasicText(name, Modifier.padding(top = 10.dp), style = txt(16, FontWeight.SemiBold))
-        BasicText(line, Modifier.padding(top = 4.dp).width(150.dp), style = txt(12, color = Mut))
+        BasicText(name, Modifier.offset(y = -GLOW + 10.dp), style = txt(16, FontWeight.SemiBold))
+        BasicText(line, Modifier.offset(y = -GLOW + 10.dp).padding(top = 4.dp).width(150.dp), style = txt(12, color = Mut))
     }
 }
 

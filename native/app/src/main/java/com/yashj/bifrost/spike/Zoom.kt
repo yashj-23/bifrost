@@ -54,6 +54,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.layer.CompositingStrategy as LayerStrategy
 
 val Ease = CubicBezierEasing(.3f, .9f, .3f, 1f)
@@ -65,6 +68,8 @@ const val BLOOM_MS = 900
 val CloseEase = CubicBezierEasing(.4f, 0f, .2f, 1f)
 /** Close A: the card snapshot comes back over a longer stretch than on the open, so the landing is soft. */
 private const val CROSS_BACK = .6f
+/** The landing glow and settle after a close. */
+const val LAND_MS = 560
 /** The card snapshot is gone and the page fully shown at this point of the zoom (web: offset .45). */
 private const val CROSS = .45f
 
@@ -95,6 +100,9 @@ class Nav {
     val colors = mutableMapOf<String, Pair<Color, Color>>()
     val ghosts = mutableMapOf<String, GraphicsLayer>()
     var busy = false
+    /** The card the last close landed on, and how far its landing (glow ring + settle) has run. */
+    var landKey by mutableStateOf<String?>(null)
+    val land = Animatable(1f)
     /** Which close Yash is trying: "A" folds back into the card, "B" drops the page away. */
     var closeStyle by mutableStateOf("A")
     var onMove: (String) -> Unit = {}
@@ -148,6 +156,12 @@ fun App(nav: Nav) {
             if (nav.closeStyle == "B") e.out.animateTo(1f, tween(POP_MS, easing = CloseEase))
             else e.p.animateTo(0f, tween(POP_MS, easing = CloseEase))
             nav.stack.remove(e); nav.busy = false
+            // The landing: the card settles and a ring of its colours glows out of its edge.
+            if (e.key != null && !Exp.off("noland")) {
+                nav.landKey = e.key
+                nav.land.snapTo(0f)
+                nav.land.animateTo(1f, tween(LAND_MS, easing = CubicBezierEasing(.2f, .7f, .3f, 1f)))
+            }
         }
     }
     nav.open = ::open
@@ -164,22 +178,69 @@ fun App(nav: Nav) {
                 }
             }
         }
-        // The light bloom out of the tapped card: one soft disc, drawn once and only scaled and faded.
+        // The bloom out of the tapped card: a bright core and one light of each of its colours drifting apart.
+        // Each is one soft disc drawn once, then only moved, scaled and faded, and added onto the screen (Screen
+        // blending) so the colours glow instead of darkening (Yash: brighter, esp. the purple Identity).
         bloomAt?.let { (at, c) ->
-            val px = with(LocalDensity.current) { 140.dp.toPx() }
-            Canvas(
-                Modifier.size(140.dp).graphicsLayer {
-                    val p = bloom.value
-                    translationX = at.x - px / 2
-                    translationY = at.y - px / 2
-                    val s = if (p < .35f) .4f + (3f - .4f) * (p / .35f) else 3f + (5.5f - 3f) * ((p - .35f) / .65f)
-                    scaleX = s; scaleY = s
-                    alpha = if (p < .35f) .95f * (p / .35f) else .95f * (1f - (p - .35f) / .65f)
-                }
-            ) {
-                drawCircle(Brush.radialGradient(0f to c.first, .55f to c.second.copy(alpha = .5f), 1f to Color.Transparent))
-            }
+            val p = { bloom.value }
+            Orb(at, lift(c.first, .45f), p, dx = 0f, dy = 0f, from = .4f, to = 6f, peak = 1f)
+            Orb(at, lift(c.first, .2f), p, dx = -110f, dy = -150f, from = .6f, to = 4.6f, peak = .9f)
+            Orb(at, lift(c.second, .2f), p, dx = 120f, dy = 130f, from = .6f, to = 4.6f, peak = .9f)
         }
+        val landKey = nav.landKey
+        val landRect = landKey?.let { nav.cards[it] }
+        val landColors = landKey?.let { nav.colors[it] }
+        if (landRect != null && landColors != null && nav.land.value < 1f) LandRing(landRect, landColors, nav)
+    }
+}
+
+/** A colour lifted toward white, so dark colours (the Identity purple) still glow on a dark screen. */
+private fun lift(c: Color, t: Float) = mix(Color.White, c, t)
+
+/** One light of the bloom: grows from `from` to `to` times 140 dp, drifts by (dx, dy) dp, peaks at a third. */
+@Composable
+private fun Orb(at: Offset, c: Color, p: () -> Float, dx: Float, dy: Float, from: Float, to: Float, peak: Float) {
+    val d = LocalDensity.current
+    val px = with(d) { 140.dp.toPx() }
+    val dxp = with(d) { dx.dp.toPx() }
+    val dyp = with(d) { dy.dp.toPx() }
+    Canvas(
+        Modifier.size(140.dp).graphicsLayer {
+            val v = p()
+            val drift = 1f - (1f - v) * (1f - v)
+            translationX = at.x - px / 2 + dxp * drift
+            translationY = at.y - px / 2 + dyp * drift
+            val s = from + (to - from) * drift
+            scaleX = s; scaleY = s
+            alpha = if (v < .3f) peak * (v / .3f) else peak * (1f - (v - .3f) / .7f)
+            blendMode = BlendMode.Screen
+        }
+    ) {
+        drawCircle(Brush.radialGradient(0f to c, .45f to c.copy(alpha = .45f), 1f to Color.Transparent))
+    }
+}
+
+/** The landing after a close: a ring of the card's colours glows out of its edge and fades. */
+@Composable
+private fun LandRing(r: Rect, c: Pair<Color, Color>, nav: Nav) {
+    val d = LocalDensity.current
+    Canvas(
+        Modifier.size(with(d) { r.width.toDp() }, with(d) { r.height.toDp() }).graphicsLayer {
+            val v = nav.land.value
+            translationX = r.left; translationY = r.top
+            val s = 1f + .05f * v
+            scaleX = s; scaleY = s
+            alpha = (1f - v) * .95f
+            blendMode = BlendMode.Screen
+        }
+    ) {
+        val rad = CornerRadius(30.dp.toPx())
+        val brush = Brush.verticalGradient(listOf(lift(c.second, .5f), lift(c.first, .7f)))
+        // A soft halo (wide faint strokes) under a thin bright line.
+        for ((w, a) in listOf(14f to .12f, 8f to .22f, 4f to .4f)) {
+            drawRoundRect(brush, cornerRadius = rad, style = Stroke(w.dp.toPx()), alpha = a)
+        }
+        drawRoundRect(brush, cornerRadius = rad, style = Stroke(1.5.dp.toPx()))
     }
 }
 
@@ -216,14 +277,18 @@ private fun Level(nav: Nav, e: Entry, above: Entry?, content: @Composable () -> 
             }
             .drawWithContent {
                 drawContent()
-                val r = e.key?.let { nav.cards[it] } ?: return@drawWithContent
+                if (e.key?.let { nav.cards[it] } == null) return@drawWithContent
                 val ghost = nav.ghosts[e.key] ?: return@drawWithContent
                 val p = e.p.value
                 val cross = if (e.closing) CROSS_BACK else CROSS
                 if (e.out.value > 0f || p >= cross || ghost.size.width == 0) return@drawWithContent
-                val g = Geo(r, p, size.width, size.height)
                 ghost.alpha = 1f - p / cross
-                scale(size.width / ghost.size.width, g.innerH / ghost.size.height, Offset.Zero) { drawLayer(ghost) }
+                // (Tried: blurring the snapshot so the card comes into focus as it lands. On the M13 it cost 15-30 ms an
+                // open and caused odd 150-300 ms stalls on close; a live blur of the whole page cost 60-270 ms. Left out.)
+                // Same scale both ways, from the top: stretching it to the clip's height turned the Identity rings into tall
+                // ovals as it landed (Yash, 2026-12-10). It meets the clip exactly when the zoom reaches the card.
+                val k = size.width / ghost.size.width
+                scale(k, k, Offset.Zero) { drawLayer(ghost) }
             }
     ) {
         Box(
@@ -252,6 +317,8 @@ fun Modifier.ghost(nav: Nav, key: String): Modifier {
     val layer = rememberGraphicsLayer()
     layer.compositingStrategy = LayerStrategy.Offscreen
     nav.ghosts[key] = layer
+    // No settle (scaling the card) on landing: the card is inside Home's cached layer, so moving it re-rendered all
+    // of Home every frame (+50 ms lost a close on the M13). The ring above it does the landing instead.
     return this.drawWithContent {
         layer.record { this@drawWithContent.drawContent() }
         drawContent()

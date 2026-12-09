@@ -92,7 +92,7 @@ fun HomeScreen(nav: Nav) {
                 s.a, s.b,
                 minHeight = when (s.id) { "overview" -> 128.dp; "playbook" -> 150.dp; else -> 176.dp },
                 onClick = { nav.open(Screen.Section(s.id), key) },
-                face = Modifier.track(nav, key, s.a, s.b).ghost(nav, key).cached(),
+                face = Modifier.track(nav, key, s.a, s.b).ghost(nav, key),
             ) { CardBody(s) }
         }
         // Test switch: which close animation to try.
@@ -190,7 +190,7 @@ fun SectionScreen(nav: Nav, id: String) {
             return@Column
         }
         for (row in folders.chunked(2)) {
-            Row(Modifier.fillMaxWidth().padding(bottom = 22.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 for (f in row) {
                     val key = "folder-${f.id}"
                     GlassFolder(
