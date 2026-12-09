@@ -61,20 +61,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-val Bg = Color(0xFF060608)
-val Ink = Color(0xFFF4F4F6)
-val Ink2 = Color(0xFFD9DAE0)
-val Mut = Color(0xFF8E8F99)
-
-/** CSS color-mix(in srgb, a t%, b). */
-fun mix(a: Color, b: Color, t: Float): Color =
-    Color(b.red + (a.red - b.red) * t, b.green + (a.green - b.green) * t, b.blue + (a.blue - b.blue) * t, 1f)
-
-fun txt(size: Int, weight: FontWeight = FontWeight.Normal, color: Color = Ink, align: TextAlign = TextAlign.Center) =
-    TextStyle(fontSize = size.sp, fontWeight = weight, color = color, textAlign = align)
-
-val CardShape = RoundedCornerShape(30.dp)
-
 /**
  * Keeps what is drawn inside as one finished picture (a GPU layer) that is only redrawn when its content changes.
  * Fading, scaling or moving it then costs one texture draw, like Chrome's composited layers. Without it, Android
@@ -234,13 +220,4 @@ fun GlassFolder(a: Color, count: String, name: String, line: String, onClick: ()
         BasicText(name, Modifier.offset(y = -GLOW + 10.dp), style = txt(16, FontWeight.SemiBold))
         BasicText(line, Modifier.offset(y = -GLOW + 10.dp).padding(top = 4.dp).width(150.dp), style = txt(12, color = Mut))
     }
-}
-
-/** A round back button. */
-@Composable
-fun BackButton(onClick: () -> Unit) {
-    Box(
-        Modifier.size(44.dp).clip(CircleShape).background(Color(0xFF1D1E25)).clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) { BasicText("‹", style = txt(26, FontWeight.Medium)) }
 }

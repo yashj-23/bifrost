@@ -74,6 +74,11 @@ class AppStore(
         _ui.update { it.copy(toasts = it.toasts + Toast(id, text, wrapped)) }
     }
 
+    /** For notices that repeat while typing ("Cut to 100 characters"): one in the queue at a time (web Field.tsx). */
+    fun toastOnce(text: String) {
+        if (_ui.value.toasts.none { it.text == text }) toast(text)
+    }
+
     fun dismissToast(id: Long) = _ui.update { u -> u.copy(toasts = u.toasts.filter { it.id != id }) }
 
     fun openSheet(sheet: Sheet) = _ui.update { it.copy(sheet = sheet) }

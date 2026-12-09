@@ -1,0 +1,32 @@
+package com.yashj.bifrost.ui
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+enum class IconName { Plus, Check, Back, Arrow }
+
+/** The few line icons the kit needs (web Icon.tsx: 24-unit box, 2.2 stroke, round ends). */
+@Composable
+fun Icon(name: IconName, color: Color = Ink, size: Dp = 20.dp, modifier: Modifier = Modifier) {
+    Canvas(modifier.size(size)) {
+        val u = this.size.width / 24f
+        fun p(vararg xy: Float) = Path().apply { moveTo(xy[0] * u, xy[1] * u); for (i in 2 until xy.size step 2) lineTo(xy[i] * u, xy[i + 1] * u) }
+        val stroke = Stroke(2.2f * u, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        when (name) {
+            IconName.Plus -> { drawLine(color, Offset(12 * u, 5 * u), Offset(12 * u, 19 * u), 2.2f * u, StrokeCap.Round); drawLine(color, Offset(5 * u, 12 * u), Offset(19 * u, 12 * u), 2.2f * u, StrokeCap.Round) }
+            IconName.Check -> drawPath(p(5f, 12.5f, 10f, 17.5f, 19f, 7f), color, style = stroke)
+            IconName.Back -> drawPath(p(15f, 5f, 8f, 12f, 15f, 19f), color, style = stroke)
+            IconName.Arrow -> { drawPath(p(5f, 12f, 19f, 12f), color, style = stroke); drawPath(p(13f, 6f, 19f, 12f, 13f, 18f), color, style = stroke) }
+        }
+    }
+}

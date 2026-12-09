@@ -88,6 +88,15 @@ class AppStoreTest {
         assertFalse(s.ui.value.saveFailed)
     }
 
+    @Test fun `toastOnce queues a text only if it is not already queued`() = runTest {
+        val s = store()
+        s.toastOnce("Cut to 100 characters"); s.toastOnce("Cut to 100 characters")
+        assertEquals(listOf("Cut to 100 characters"), s.ui.value.toasts.map { it.text })
+        s.dismissToast(s.ui.value.toasts[0].id)
+        s.toastOnce("Cut to 100 characters")
+        assertEquals(1, s.ui.value.toasts.size)
+    }
+
     @Test fun `toasts get their own ids and can be dismissed`() = runTest {
         val s = store()
         s.toast("Saved"); s.toast("Saved")

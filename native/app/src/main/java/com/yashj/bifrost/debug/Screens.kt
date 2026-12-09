@@ -164,27 +164,15 @@ private fun CardBody(s: Sec) {
 }
 
 @Composable
-private fun Header(kicker: String, title: String, onBack: () -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        BackButton(onBack)
-        Column(Modifier.padding(start = 14.dp)) {
-            BasicText(kicker, style = txt(13, color = Mut, align = TextAlign.Start))
-            BasicText(title, style = txt(28, FontWeight.Bold, align = TextAlign.Start))
-        }
-    }
-}
-
-@Composable
 fun SectionScreen(nav: Nav, id: String) {
     val s = SECTIONS.first { it.id == id }
     Column(
         Modifier.fillMaxSize()
             .background(Brush.verticalGradient(listOf(mix(s.a, Color(0xFF0B0B0E), .06f), Bg)))
             .verticalScroll(rememberScrollState())
-            .statusBarsPadding()
             .padding(horizontal = 16.dp),
     ) {
-        Header(s.kicker, s.title) { nav.pop() }
+        TopBar(s.kicker, s.title, onBack = { nav.pop() }, edge = 2.dp)
         BasicText(s.sub, Modifier.padding(top = 14.dp, bottom = 22.dp), style = txt(14, color = Mut, align = TextAlign.Start))
         val folders = FOLDERS[id]
         if (folders == null) {
@@ -214,10 +202,9 @@ fun FolderScreen(nav: Nav, r: Folder) {
     Column(
         Modifier.fillMaxSize()
             .background(Brush.verticalGradient(listOf(mix(f.a, Color(0xFF0B0B0E), .06f), Bg)))
-            .statusBarsPadding()
             .padding(horizontal = 12.dp),
     ) {
-        Header("Playbook folder", f.name) { nav.pop() }
+        TopBar("Playbook folder", f.name, onBack = { nav.pop() }, edge = 2.dp)
         Box(
             Modifier.padding(top = 16.dp, bottom = 16.dp).fillMaxWidth().height(52.dp).clip(RoundedCornerShape(26.dp)).background(Color(0xFF1D1E25)).padding(horizontal = 16.dp),
             contentAlignment = Alignment.CenterStart,

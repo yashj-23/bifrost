@@ -20,6 +20,7 @@ import com.yashj.bifrost.domain.dayKey
 import com.yashj.bifrost.debug.demo
 import com.yashj.bifrost.nav.App
 import com.yashj.bifrost.nav.Nav
+import com.yashj.bifrost.ui.ProvideFontCap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -55,7 +56,7 @@ class MainActivity : ComponentActivity() {
         }
         nav.minimise = { moveTaskToBack(true) }
         intent.getStringExtra("close")?.let { nav.closeStyle = it }
-        setContent { App(nav) }
+        setContent { ProvideFontCap { App(nav) } }
         val runs = intent.getIntExtra("demo", 0)
         if (runs > 0) lifecycleScope.launch { demo(nav, runs) }
         if (intent.getBooleanExtra("backup", false)) lifecycleScope.launch(Dispatchers.IO) {
