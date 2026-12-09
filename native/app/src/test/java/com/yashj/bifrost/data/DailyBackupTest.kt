@@ -19,21 +19,11 @@ class DailyBackupTest {
     private val version = "0.1.1"
     private fun name(day: String) = "bifrost-$day.json"
 
-    private class FakeDir : BackupDir {
-        val files = sortedMapOf<String, ByteArray>()
-        val writes = mutableListOf<String>()
-        val deletes = mutableListOf<String>()
-        var failWrite = false; var failList = false; var failDelete = false
-        override fun write(name: String, bytes: ByteArray) { if (failWrite) error("disk full"); writes += name; files[name] = bytes }
-        override fun list(): List<String> { if (failList) error("no permission"); return files.keys.toList() }
-        override fun delete(name: String) { if (failDelete) error("locked"); deletes += name; files.remove(name) }
-    }
-
     private fun run(dir: BackupDir, state: com.yashj.bifrost.domain.AppState = seedAt(now), photos: Map<String, ByteArray> = emptyMap()) =
         runDailyBackup(dir, state, photos, today, now, UTC, version)
 
     @Test fun `writes today's file`() {
-        val dir = FakeDir()
+        val dir = FakeBackupDir()
         val state = seedAt(now)
         val png = byteArrayOf(0x89.toByte(), 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a)
         assertEquals(BackupRun.Written, run(dir, state, mapOf("p1" to png)))
@@ -46,7 +36,7 @@ class DailyBackupTest {
     }
 
     @Test fun `same day twice is skipped`() {
-        val dir = FakeDir()
+        val dir = FakeBackupDir()
         val state = seedAt(now)
         assertEquals(BackupRun.Written, run(dir, state))
         // The store records lastBackupAt after a good write; the second run sees it.
@@ -56,7 +46,7 @@ class DailyBackupTest {
     }
 
     @Test fun `a file cut short earlier today is written again`() {
-        val dir = FakeDir()
+        val dir = FakeBackupDir()
         dir.files[name(today)] = """{"app":"bifr""".toByteArray()
         assertEquals(BackupRun.Written, run(dir))
         assertTrue(dir.files[name(today)]!!.decodeToString().startsWith("""{"app":"bifrost""""))
@@ -64,11 +54,11 @@ class DailyBackupTest {
 
     @Test fun `a backup recorded yesterday does not skip today`() {
         val s = seedAt(now)
-        assertEquals(BackupRun.Written, run(FakeDir(), s.copy(settings = s.settings.copy(lastBackupAt = iso(at(2026, 12, 6, 9))))))
+        assertEquals(BackupRun.Written, run(FakeBackupDir(), s.copy(settings = s.settings.copy(lastBackupAt = iso(at(2026, 12, 6, 9))))))
     }
 
     @Test fun `keeps 7 newest`() {
-        val dir = FakeDir()
+        val dir = FakeBackupDir()
         val old = List(9) { addDays(today, it - 9) }
         for (d in old) dir.files[name(d)] = "{}".toByteArray()
         assertEquals(BackupRun.Written, run(dir))
@@ -76,7 +66,7 @@ class DailyBackupTest {
     }
 
     @Test fun `never deletes unrelated files`() {
-        val dir = FakeDir()
+        val dir = FakeBackupDir()
         for (i in 1..9) dir.files[name(addDays(today, -i))] = "{}".toByteArray()
         for (n in listOf("notes.txt", "bifrost-2020-01-01.json.bak", "bifrost-2020-01-01 (1).json")) dir.files[n] = "x".toByteArray()
         assertEquals(BackupRun.Written, run(dir))
@@ -86,7 +76,7 @@ class DailyBackupTest {
     }
 
     @Test fun `never deletes today's file even when newer-dated files exist`() {
-        val dir = FakeDir()
+        val dir = FakeBackupDir()
         for (i in 1..8) dir.files[name(addDays(today, i))] = "{}".toByteArray()
         assertEquals(BackupRun.Written, run(dir))
         assertTrue(name(today) in dir.files)
@@ -94,7 +84,7 @@ class DailyBackupTest {
     }
 
     @Test fun `off when autoBackup false is skipped`() {
-        val dir = FakeDir()
+        val dir = FakeBackupDir()
         val s = seedAt(now)
         assertEquals(BackupRun.Skipped, run(dir, s.copy(settings = s.settings.copy(autoBackup = false))))
         assertEquals(emptyList(), dir.writes)
@@ -102,20 +92,20 @@ class DailyBackupTest {
     }
 
     @Test fun `write throws gives Failed and deletes nothing`() {
-        val dir = FakeDir().apply { failWrite = true }
+        val dir = FakeBackupDir().apply { failWrite = true }
         for (i in 1..9) dir.files[name(addDays(today, -i))] = "{}".toByteArray()
         assertEquals(BackupRun.Failed, run(dir))
         assertEquals(emptyList(), dir.deletes)
     }
 
     @Test fun `list throws - today's file is still written`() {
-        val dir = FakeDir().apply { failList = true }
+        val dir = FakeBackupDir().apply { failList = true }
         assertEquals(BackupRun.Written, run(dir))
         assertTrue(name(today) in dir.files)
     }
 
     @Test fun `a failed clean-up still counts as written`() {
-        val dir = FakeDir().apply { failDelete = true }
+        val dir = FakeBackupDir().apply { failDelete = true }
         for (i in 1..9) dir.files[name(addDays(today, -i))] = "{}".toByteArray()
         assertEquals(BackupRun.Written, run(dir))
         assertTrue(name(today) in dir.files)

@@ -18,6 +18,14 @@ const val DEBOUNCE_MS = 250L
 const val IDLE_MS = 700L
 private val BACKOFF_MS = longArrayOf(1000, 2000, 4000)
 
+/** What the store needs from a saver. */
+interface SaveSink {
+    val pending: Boolean
+    fun schedule()
+    fun important()
+    suspend fun flush()
+}
+
 class Saver(
     private val scope: CoroutineScope,
     private val latest: () -> AppState,
@@ -27,7 +35,7 @@ class Saver(
     private val onFail: (Int) -> Unit,
     /** Called after the first good write that follows failures. */
     private val onOk: () -> Unit,
-) {
+) : SaveSink {
     /** The app's form: encodes and writes to `store` on the IO threads, so a big document never stalls the UI. */
     constructor(
         scope: CoroutineScope,
@@ -44,10 +52,10 @@ class Saver(
     private var debounce: Job? = null
     private var retry: Job? = null
 
-    val pending: Boolean get() = dirty || inFlight != null
+    override val pending: Boolean get() = dirty || inFlight != null
 
     /** A normal change: writes 250 ms after the last one. */
-    fun schedule() {
+    override fun schedule() {
         dirty = true
         debounce?.cancel()
         debounce = scope.launch {
@@ -58,13 +66,13 @@ class Saver(
     }
 
     /** An important change (tick, done, import): writes 700 ms later, after the reward animation. */
-    fun important() {
+    override fun important() {
         dirty = true
         scope.launch { delay(IDLE_MS); runUnlessBackingOff() }
     }
 
     /** Writes now if anything is unsaved (app to background). Skips any pending backoff. */
-    suspend fun flush() {
+    override suspend fun flush() {
         debounce?.cancel(); debounce = null
         retry?.cancel(); retry = null
         inFlight?.join()
