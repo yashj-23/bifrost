@@ -52,6 +52,8 @@ fun Field(
     onSubmit: (() -> Unit)? = null,
     submitLabel: String = "Add",
     submitIcon: IconName = IconName.Plus,
+    /** More than 1: a text area that wraps (web textarea rows). */
+    lines: Int = 1,
 ) {
     var tfv by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
     // The owner changed the text (cleared after a submit): follow it, caret at the end.
@@ -74,7 +76,8 @@ fun Field(
                 modifier = Modifier.fillMaxWidth().testTag("field").semantics { contentDescription = placeholder },
                 textStyle = txt(16, align = TextAlign.Start),
                 cursorBrush = SolidColor(accent),
-                singleLine = true,
+                singleLine = lines == 1,
+                minLines = lines,
                 keyboardOptions = KeyboardOptions(imeAction = if (onSubmit != null) ImeAction.Done else ImeAction.Default),
                 keyboardActions = KeyboardActions(onDone = { onSubmit?.invoke() }),
             )

@@ -10,7 +10,15 @@ import androidx.compose.ui.Modifier
 import com.yashj.bifrost.data.Photos
 import com.yashj.bifrost.nav.App
 import com.yashj.bifrost.nav.Nav
+import com.yashj.bifrost.nav.Route
 import com.yashj.bifrost.nav.Section
+import com.yashj.bifrost.nav.SectionId
+import com.yashj.bifrost.screens.identity.IdentityNew
+import com.yashj.bifrost.screens.identity.IdentitySection
+import com.yashj.bifrost.screens.identity.NewIdentitySheet
+import com.yashj.bifrost.ui.LocalBursts
+import com.yashj.bifrost.ui.LocalPhotos
+import androidx.compose.runtime.CompositionLocalProvider
 import com.yashj.bifrost.screens.home.HomeScreen
 import com.yashj.bifrost.screens.home.SectionPlaceholder
 import com.yashj.bifrost.screens.home.homeModel
@@ -35,12 +43,32 @@ fun Root(store: AppStore, nav: Nav, photos: Photos?, bursts: Bursts) {
     nav.closeSheet = store::closeSheet
     ProvideFontCap {
         Box(Modifier.fillMaxSize()) {
-            App(nav, home = { HomeRoot(store, nav, photos) }) { r ->
-                if (r is Section) SectionPlaceholder(r.s, nav) // the other pages land with N1–N3
+            CompositionLocalProvider(LocalPhotos provides photos, LocalBursts provides bursts) {
+                App(nav, home = { HomeRoot(store, nav, photos) }) { r -> Page(store, nav, r) }
+                val ui by store.ui.collectAsState()
+                Sheets(store, ui.sheet)
             }
             BurstLayer(bursts)
             val ui by store.ui.collectAsState()
             ToastHost(ui.toast, store::dismissToast)
         }
+    }
+}
+
+/** The page for a route; the sections still to come (N2, N3) show their placeholder. */
+@Composable
+private fun Page(store: AppStore, nav: Nav, r: Route) {
+    when {
+        r == Section(SectionId.Identity) -> IdentitySection(store, nav)
+        r is Section -> SectionPlaceholder(r.s, nav)
+    }
+}
+
+/** The open sheet, if any (one at a time). */
+@Composable
+private fun Sheets(store: AppStore, sheet: Sheet?) {
+    when (sheet) {
+        IdentityNew -> NewIdentitySheet(store)
+        else -> {}
     }
 }

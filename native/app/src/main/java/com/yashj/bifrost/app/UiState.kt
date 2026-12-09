@@ -1,7 +1,7 @@
 package com.yashj.bifrost.app
 
 /** A bottom sheet. Each slice adds its own. */
-sealed interface Sheet
+interface Sheet
 
 data class ToastAction(val label: String, val run: () -> Unit)
 

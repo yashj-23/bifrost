@@ -149,7 +149,7 @@ private val FolderFront = RoundedCornerShape(20.dp)
 
 /** The three sheets peeking out of a folder: white, a light tint, and the folder's colour on top. */
 @Composable
-fun Papers(a: Color, modifier: Modifier) {
+fun Papers(a: Color, modifier: Modifier, middle: Boolean = true) {
     Canvas(modifier) {
         val w = size.width
         val h = 92.dp.toPx()
@@ -161,7 +161,7 @@ fun Papers(a: Color, modifier: Modifier) {
             }
         }
         sheet(.12f * w, 0f, .48f * w, -7f, Color(0xFFECECEF))
-        sheet(.30f * w, (-6).dp.toPx(), .40f * w, -1f, mix(a, Color.White, .5f))
+        if (middle) sheet(.30f * w, (-6).dp.toPx(), .40f * w, -1f, mix(a, Color.White, .5f))
         sheet(.41f * w, 4.dp.toPx(), .48f * w, 6f, a)
     }
 }
@@ -190,7 +190,11 @@ private fun Frost(a: Color, folderW: Dp, top: Dp, shape: Shape, modifier: Modifi
 }
 
 @Composable
-fun GlassFolder(a: Color, count: String, name: String, line: String, onClick: () -> Unit, modifier: Modifier = Modifier, body: Modifier = Modifier) {
+fun GlassFolder(
+    a: Color, count: String, name: String, line: String, onClick: () -> Unit, modifier: Modifier = Modifier, body: Modifier = Modifier,
+    /** Identity photos (colour, photo id) shown as round papers in place of the middle sheet (web GlassFolder pics). */
+    pics: List<Pair<Color, String?>>? = null,
+) {
     val source = remember { MutableInteractionSource() }
     Column(modifier.clickable(source, indication = null, onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
         // The body is one cached picture, with room below for the glow so nothing is cut off at its edge.
@@ -206,7 +210,13 @@ fun GlassFolder(a: Color, count: String, name: String, line: String, onClick: ()
                     drawCircle(Brush.radialGradient(0f to a.copy(alpha = .42f), .5f to a.copy(alpha = .16f), 1f to Color.Transparent, center = c, radius = r), r, c)
                 }
             }
-            Papers(a, Modifier.fillMaxWidth().height(132.dp))
+            Papers(a, Modifier.fillMaxWidth().height(132.dp), middle = pics == null)
+            if (pics != null) {
+                val photos = LocalPhotos.current
+                pics.forEachIndexed { i, (c, id) ->
+                    Photo(id, c, photos, Modifier.offset(x = w * (.16f + i * .30f), y = 10.dp).size(62.dp))
+                }
+            }
             // The tab of the front, frosted like the front (it was a solid block).
             Frost(a, w, 39.dp, TabShape, Modifier.offset(y = 39.dp).width(w * .44f).height(16.dp))
             Frost(a, w, 48.dp, FolderFront, Modifier.offset(y = 48.dp).fillMaxWidth().height(84.dp)) {

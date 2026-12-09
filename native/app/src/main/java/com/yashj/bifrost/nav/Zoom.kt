@@ -58,6 +58,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import kotlinx.coroutines.launch
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.BlurEffect
@@ -205,6 +206,8 @@ private fun Level(nav: Nav, e: Entry, above: Entry?, content: @Composable () -> 
                 awaitPointerEventScope { while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() } }
             })
             .then(if (above == null && e.route != null) Modifier.testTag("top").pinchToClose(nav) else Modifier)
+            // A covered screen is hidden from TalkBack too, so it reads only the page on top.
+            .then(if (above == null) Modifier else Modifier.clearAndSetSemantics {})
             .graphicsLayer {
                 if (nav.reduced) { clip = false; return@graphicsLayer } // crossfade only
                 val o = e.out.value
