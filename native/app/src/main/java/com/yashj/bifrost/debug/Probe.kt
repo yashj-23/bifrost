@@ -1,49 +1,27 @@
-package com.yashj.bifrost.spike
+package com.yashj.bifrost.debug
 
-import android.os.Bundle
+import com.yashj.bifrost.nav.*
 import android.os.Handler
 import android.os.HandlerThread
 import android.os.SystemClock
 import android.util.Log
 import android.view.FrameMetrics
 import android.view.Window
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
-class MainActivity : ComponentActivity() {
-    private val nav = Nav()
-    private val probe = Probe()
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        Exp.flags = intent.getStringExtra("x") ?: "" // TEMP EXPERIMENT (phone probe)
-        probe.attach(window)
-        nav.onMove = probe::start
-        intent.getStringExtra("close")?.let { nav.closeStyle = it }
-        setContent { App(nav) }
-        val runs = intent.getIntExtra("demo", 0)
-        if (runs > 0) lifecycleScope.launch { demo(runs) }
+/** The phone probe: the same moves as tests/phone/motion.phone.ts, `runs` times, each logged by the Probe. */
+suspend fun demo(nav: Nav, runs: Int) {
+    delay(2500)
+    repeat(runs) {
+        suspend fun step(go: () -> Unit) { go(); delay(2200) }
+        step { nav.open(Screen.Section("overview"), "card-overview") }
+        step { nav.back() }
+        step { nav.open(Screen.Section("playbook"), "card-playbook") }
+        step { nav.open(Screen.Folder("playbook", "env"), "folder-env") }
+        step { nav.back() }
+        step { nav.back() }
     }
-
-    /** The phone probe: the same five moves as tests/phone/motion.phone.ts, `runs` times, each logged by the Probe. */
-    private suspend fun demo(runs: Int) {
-        delay(2500)
-        repeat(runs) {
-            suspend fun step(go: () -> Unit) { go(); delay(2200) }
-            step { nav.open(Screen.Section("overview"), "card-overview") }
-            step { nav.back() }
-            step { nav.open(Screen.Section("playbook"), "card-playbook") }
-            step { nav.open(Screen.Folder("playbook", "env"), "folder-env") }
-            step { nav.back() }
-            step { nav.back() }
-        }
-        Log.i(TAG, "DONE")
-    }
+    Log.i(TAG, "DONE")
 }
 
 const val TAG = "SPIKE"

@@ -1,4 +1,4 @@
-package com.yashj.bifrost.spike
+package com.yashj.bifrost.nav
 
 // The classic zoom (web v0.7.1, Yash's pick M2 "light bloom"), a little slower: the tapped card grows into the page,
 // a soft disc of its colours blooms out of it, and the screen underneath sinks to 95% and dims. Back reverses it.
@@ -10,6 +10,11 @@ package com.yashj.bifrost.spike
 //   page fades in, so the card itself seems to swell into the page.
 // Compose's own sharedBounds did the same look but cost ~3x the GPU time on the M13 (29 of 78 frames late vs 5 of 98).
 
+import com.yashj.bifrost.ui.*
+import com.yashj.bifrost.debug.FolderScreen
+import com.yashj.bifrost.debug.SectionScreen
+import com.yashj.bifrost.debug.HomeScreen
+import com.yashj.bifrost.debug.Exp
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing

@@ -1,7 +1,9 @@
-package com.yashj.bifrost.spike
+package com.yashj.bifrost.debug
 
 // Home, the section pages and a folder page, with the same content as Yash's phone (docs/perf/look-compare).
 
+import com.yashj.bifrost.ui.*
+import com.yashj.bifrost.nav.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
