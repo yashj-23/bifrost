@@ -1,6 +1,7 @@
 // A frosted glass folder (prototype folder()): papers peek out of the top, the front holds the icon and count.
 import type { Id } from '../domain/types'
 import { cssVars } from './cssVars'
+import { frostUrl } from './frost'
 import { Icon, type IconName } from './Icon'
 import { Photo } from './PhotoRing'
 import './GlassFolder.css'
@@ -30,8 +31,9 @@ export interface GlassFolderProps {
 }
 
 export function GlassFolder({ color, icon, count, name, line, onOpen, pics, nav, onPrepare, onMenu }: GlassFolderProps) {
+  const frost = frostUrl(color, pics?.map((p) => p.color))
   return (
-    <button type="button" className="fd" style={cssVars({ '--a': color })} data-nav={nav}
+    <button type="button" className="fd" style={cssVars(frost ? { '--a': color, '--frost': frost } : { '--a': color })} data-nav={nav}
       onPointerDown={onPrepare}
       onClick={(e) => onOpen(e.currentTarget)}
       onContextMenu={

@@ -241,14 +241,22 @@ test('tokens and base carry the prototype values', () => {
   expect(baseCss).toMatch(/prefers-reduced-motion/)
 })
 
-// v0.8 (docs/perf/m13.md): the folder glass is one look at all times, a tint of its colour, with no live blur and
-// no fade, so nothing repaints when a zoom lands (that repaint stalled the M13 for 100-300 ms).
-test('the glass folder front is a tint of its colour, never a live blur, and never changes when a zoom lands', () => {
+// v0.8 (docs/perf/m13.md): the folder glass is one look at all times, with no live blur and no fade, so nothing
+// repaints when a zoom lands (that repaint stalled the M13 for 100-300 ms). v0.8.1: the frost is back as a picture
+// (--frost, frost.ts) over the tint, which shows alone where there is no picture.
+test('the glass folder front is its frosted papers as a picture over a tint, never a live blur', () => {
   const front = glassCss.match(/\.fd \.front\{([^}]*)\}/)
   expect(front![1]).toMatch(/background-color:color-mix\(in srgb,var\(--a\) \d+%,#[0-9a-f]{6}\)/i)
+  expect(front![1]).toContain('var(--frost)')
   expect(front![1]).not.toContain('backdrop-filter')
   expect(front![1]).not.toContain('transition')
   expect(glassCss).not.toMatch(/\.(moving|prep) \.fd/)
+})
+
+test('GlassFolder hands its frost picture to the front', () => {
+  const { container } = render(<GlassFolder color="#3B82F6" icon="book" count="1/3" name="Study" line="x" onOpen={() => {}} />)
+  // jsdom has no 2D canvas: no picture, so the folder falls back to the tint.
+  expect((container.querySelector('.fd') as HTMLElement).style.getPropertyValue('--frost')).toBe('')
 })
 
 // v0.8: no style may change when a layer starts or stops moving (.prep, .moving): each change repainted a whole page
