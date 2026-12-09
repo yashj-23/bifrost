@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.yashj.bifrost.data.Photos
+import com.yashj.bifrost.nav.SectionId
 import com.yashj.bifrost.ui.DotGrid
 import com.yashj.bifrost.ui.Geist
 import com.yashj.bifrost.ui.Ink
@@ -53,7 +54,7 @@ import com.yashj.bifrost.ui.txt
 @Composable
 fun OverviewBody(m: HomeModel) {
     BasicText(
-        "Overview",
+        lookOf(SectionId.Overview).title,
         style = TextStyle(fontFamily = Geist, fontSize = 46.sp, fontWeight = FontWeight.Bold, letterSpacing = (-2).sp, brush = Brush.verticalGradient(listOf(Color.White, Color.White, Color(0xFF9AA3B2)))),
     )
     Row(Modifier.padding(top = 11.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

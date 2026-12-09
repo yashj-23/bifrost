@@ -11,6 +11,8 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 val Ease = CubicBezierEasing(.3f, .9f, .3f, 1f)
@@ -30,8 +32,8 @@ const val PINCH_CLOSE_BELOW = .88f
 private const val SPRING_MS = 300
 
 /** One level of the stack: its route (null = Home), the card it grew from, and how far it has grown (0 = card, 1 = full). */
-class Entry(val route: Route?, val key: String?) {
-    val p = Animatable(if (key == null) 1f else 0f)
+class Entry(val route: Route?, val key: String?, start: Float = if (key == null) 1f else 0f) {
+    val p = Animatable(start)
     /** Close B: 0 = in place, 1 = dropped away. */
     val out = Animatable(0f)
     var closing = false
@@ -49,8 +51,12 @@ class Nav {
     val cards = mutableMapOf<String, Rect>()
     val colors = mutableMapOf<String, Pair<Color, Color>>()
     val ghosts = mutableMapOf<String, GraphicsLayer>()
-    var busy = false
-        private set
+    /** What each tracked card opens, so a tap during a close can open it (the closing page still covers it). */
+    val routes = mutableMapOf<String, Route>()
+    /** A zoom is running (opening or closing). Moves no longer wait for it: they turn it around. */
+    val busy: Boolean get() = moving != null
+    /** The running move, cancelled when the next move takes over. */
+    private var moving: Job? = null
     /** The card the last close landed on, and how far its landing (glow ring) has run. */
     var landKey by mutableStateOf<String?>(null)
     val land = Animatable(1f)
@@ -73,11 +79,27 @@ class Nav {
     private fun pushMs() = if (reduced) FADE_MS else PUSH_MS
     private fun popMs() = if (reduced) FADE_MS else POP_MS
 
-    /** Opens `r` out of the card `fromKey`. Ignored while moving, or when the level is wrong. */
+    /**
+     * Opens `r` out of the card `fromKey`. A tap during a close of the same page turns the close around; a tap on
+     * another card during a close lets the close end at once and opens that card. Ignored while a page is opening,
+     * and when the level is wrong.
+     */
     fun push(r: Route, fromKey: String) {
         val scope = scope ?: return
-        if (busy || !canPush(stack, r)) return
-        busy = true
+        val top = entries.last()
+        if (top.route != null && top.closing) {
+            if (top.route == r && top.key == fromKey && top.out.value == 0f) {
+                // Quick out-and-in: grow the same page back from where it is.
+                top.closing = false
+                onMove("open $fromKey")
+                move(scope) { top.p.animateTo(1f, tween(pushMs(), easing = Ease)) }
+                return
+            }
+            moving?.cancel()
+            entries.remove(top)
+            moving = null
+        } else if (busy) return
+        if (!canPush(stack, r)) return
         if (!reduced && cards[fromKey] != null && colors[fromKey] != null) {
             bloomFrom = fromKey
             scope.launch { bloom.snapTo(0f); bloom.animateTo(1f, tween(BLOOM_MS, easing = CubicBezierEasing(.2f, .8f, .3f, 1f))) }
@@ -85,10 +107,21 @@ class Nav {
         onMove("open $fromKey")
         val e = Entry(r, fromKey)
         entries.add(e)
-        scope.launch { e.p.animateTo(1f, tween(pushMs(), easing = Ease)); busy = false }
+        move(scope) { e.p.animateTo(1f, tween(pushMs(), easing = Ease)) }
     }
 
-    /** Closes the top level back into its card. Ignored while moving or at Home. */
+    /** Runs one zoom as the current move; the move ends (busy goes false) however it stops. */
+    private fun move(scope: CoroutineScope, block: suspend () -> Unit) {
+        moving?.cancel()
+        lateinit var job: Job
+        job = scope.launch(start = CoroutineStart.LAZY) {
+            try { block() } finally { if (moving === job) moving = null }
+        }
+        moving = job
+        job.start()
+    }
+
+    /** Closes the top level back into its card. Back during the opening zoom turns it around from where it is. */
     fun pop() = popWhile(count = 1) { true }
 
     /** Closes every top level that matches: the hidden ones go at once, the visible top zooms into the lowest one's card. */
@@ -96,32 +129,43 @@ class Nav {
 
     private fun popWhile(count: Int, pred: (Route) -> Boolean) {
         val scope = scope ?: return
-        if (busy) return
+        val last = entries.last()
+        if (last.closing) return // already on its way out
         val gone = entries.drop(1).reversed().takeWhile { it.route != null && pred(it.route) }.take(count)
         if (gone.isEmpty()) return
-        busy = true
         val top = gone.first()
         val target = gone.last().key
         // The levels between the top and the target vanish without a move.
         entries.removeAll(gone.drop(1).toSet())
-        val e = if (target == top.key) top else Entry(top.route, target).also { moved ->
-            scope.launch { moved.p.snapTo(top.p.value) }
+        val e = if (target == top.key) top else Entry(top.route, target, start = top.p.value).also { moved ->
             entries[entries.indexOf(top)] = moved
         }
         onMove("close ${e.route}")
         e.closing = true
-        scope.launch {
-            if (closeStyle == "B" && !reduced) e.out.animateTo(1f, tween(popMs(), easing = CloseEase))
-            else e.p.animateTo(0f, tween(popMs(), easing = CloseEase))
+        // Fully open: the chosen close. Mid-open: fold straight back into the card from where it is.
+        val dropAway = closeStyle == "B" && !reduced && e.p.value >= 1f
+        move(scope) {
+            if (dropAway) e.out.animateTo(1f, tween(popMs(), easing = CloseEase))
+            else e.p.animateTo(0f, tween((popMs() * e.p.value).toInt().coerceAtLeast(FADE_MS), easing = CloseEase))
             entries.remove(e)
-            busy = false
             // The landing: a ring of the card's colours glows out of its edge.
             if (e.key != null && !reduced) {
                 landKey = e.key
-                land.snapTo(0f)
-                land.animateTo(1f, tween(LAND_MS, easing = CubicBezierEasing(.2f, .7f, .3f, 1f)))
+                scope.launch {
+                    land.snapTo(0f)
+                    land.animateTo(1f, tween(LAND_MS, easing = CubicBezierEasing(.2f, .7f, .3f, 1f)))
+                }
             }
         }
+    }
+
+    /** A tap at `at` (root pixels) while the top page is closing: the card under it, if any, opens now. */
+    fun tapDuringClose(at: androidx.compose.ui.geometry.Offset): Boolean {
+        val top = entries.last()
+        if (top.route == null || !top.closing) return false
+        val key = cards.entries.firstOrNull { (k, r) -> r.contains(at) && routes[k] != null }?.key ?: return false
+        push(routes.getValue(key), key)
+        return true
     }
 
     /** The Android back button. */

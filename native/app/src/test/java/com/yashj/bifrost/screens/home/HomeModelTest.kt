@@ -62,4 +62,9 @@ class HomeModelTest {
         assertEquals(m.home.size, m.grids.size)
         assertTrue(m.grids.all { it.days.size == 28 })
     }
+
+    @Test fun `the first section is called Compass`() {
+        // Yash (2026-12-10): "Overview" is renamed "Compass" on screen; inside, it stays the overview section.
+        assertEquals("Compass", lookOf(com.yashj.bifrost.nav.SectionId.Overview).title)
+    }
 }

@@ -97,7 +97,27 @@ fun App(nav: Nav, home: @Composable () -> Unit, page: @Composable (Route) -> Uni
     nav.scope = rememberCoroutineScope()
     BackHandler { nav.back() }
 
-    Box(Modifier.fillMaxSize().background(Bg)) {
+    Box(
+        Modifier.fillMaxSize().background(Bg)
+            // While a page closes it still covers the card under it: a tap there opens that card at once (Yash: quick
+            // in-and-out without waiting for the zoom). Seen first (Initial pass), before the closing page gets it.
+            .pointerInput(nav) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    if (nav.entries.last().closing) {
+                        down.consume()
+                        if (nav.tapDuringClose(down.position)) {
+                            // Swallow the rest of this touch so the new page doesn't also take it as a tap.
+                            while (true) {
+                                val ev = awaitPointerEvent(PointerEventPass.Initial)
+                                ev.changes.forEach { it.consume() }
+                                if (ev.changes.none { it.pressed }) break
+                            }
+                        }
+                    }
+                }
+            },
+    ) {
         for ((i, e) in nav.entries.withIndex()) key(e) {
             Level(nav, e, above = nav.entries.getOrNull(i + 1)) {
                 val r = e.route
@@ -263,9 +283,10 @@ private fun Modifier.pinchToClose(nav: Nav): Modifier = pointerInput(nav) {
 }
 
 /** Remembers where a card is and what colours it has, for the zoom and the bloom. */
-fun Modifier.track(nav: Nav, key: String, a: Color, b: Color): Modifier = this.onGloballyPositioned {
+fun Modifier.track(nav: Nav, key: String, a: Color, b: Color, opens: Route? = null): Modifier = this.onGloballyPositioned {
     nav.cards[key] = it.boundsInRoot()
     nav.colors[key] = a to b
+    if (opens != null) nav.routes[key] = opens
 }
 
 /** Keeps a recorded copy of the card's drawing, the snapshot that swells into the page. */

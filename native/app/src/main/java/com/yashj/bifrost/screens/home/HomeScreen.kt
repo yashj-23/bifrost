@@ -62,7 +62,7 @@ fun HomeScreen(m: HomeModel, nav: Nav, photos: Photos?) {
                 look.a, look.b,
                 minHeight = look.minHeight.dp,
                 onClick = { nav.push(route, key) },
-                face = Modifier.testTag("card-$key").track(nav, key, look.a, look.b).ghost(nav, key),
+                face = Modifier.testTag("card-$key").track(nav, key, look.a, look.b, opens = route).ghost(nav, key),
             ) {
                 when (look.id) {
                     SectionId.Overview -> OverviewBody(m)

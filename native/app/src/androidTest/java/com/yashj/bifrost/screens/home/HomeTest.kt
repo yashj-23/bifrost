@@ -46,6 +46,7 @@ class HomeTest {
     @Test fun seedShows5CardsWithSeedNames() {
         start()
         rule.onNodeWithText("Bifrost").assertIsDisplayed() // the title, before scrolling down
+        rule.onNodeWithText("Compass").assertIsDisplayed()
         for (k in listOf("overview", "identity", "todo", "streaks", "playbook")) rule.onNodeWithTag("card-$k").performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("Study").performScrollTo().assertIsDisplayed()
     }

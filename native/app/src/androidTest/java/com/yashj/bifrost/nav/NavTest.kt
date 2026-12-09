@@ -78,4 +78,42 @@ class NavTest {
         rule.waitForIdle()
         assertEquals(listOf<Route>(Section(SectionId.Playbook)), nav.stack)
     }
+
+    // Yash (2026-12-10): back during the 0.6 s zoom was ignored, so a quick in-and-out needed a second press.
+
+    @Test fun backDuringOpenClosesWithoutWaiting() {
+        rule.mainClock.autoAdvance = false
+        start()
+        open(Section(SectionId.Identity), "identity")
+        rule.mainClock.advanceTimeBy(200) // a third of the way in
+        back()
+        rule.mainClock.advanceTimeBy(POP_MS + 300L)
+        assertEquals(emptyList<Route>(), nav.stack)
+        back() // nothing is stuck: at Home, back minimises
+        assertEquals(1, minimised)
+    }
+
+    @Test fun tappingTheSameCardDuringCloseOpensItAgain() {
+        rule.mainClock.autoAdvance = false
+        start()
+        open(Section(SectionId.Identity), "identity")
+        rule.mainClock.advanceTimeBy(PUSH_MS + 300L)
+        back()
+        rule.mainClock.advanceTimeBy(150)
+        open(Section(SectionId.Identity), "identity")
+        rule.mainClock.advanceTimeBy(PUSH_MS + 300L)
+        assertEquals(listOf<Route>(Section(SectionId.Identity)), nav.stack)
+    }
+
+    @Test fun tappingAnotherCardDuringCloseOpensThatOne() {
+        rule.mainClock.autoAdvance = false
+        start()
+        open(Section(SectionId.Identity), "identity")
+        rule.mainClock.advanceTimeBy(PUSH_MS + 300L)
+        back()
+        rule.mainClock.advanceTimeBy(150)
+        open(Section(SectionId.Todo), "todo")
+        rule.mainClock.advanceTimeBy(PUSH_MS + 300L)
+        assertEquals(listOf<Route>(Section(SectionId.Todo)), nav.stack)
+    }
 }
