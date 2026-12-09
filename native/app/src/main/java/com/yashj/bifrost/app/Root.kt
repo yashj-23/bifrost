@@ -16,6 +16,10 @@ import com.yashj.bifrost.nav.SectionId
 import com.yashj.bifrost.screens.identity.IdentityNew
 import com.yashj.bifrost.screens.identity.IdentityRead
 import com.yashj.bifrost.screens.streaks.StreaksSection
+import com.yashj.bifrost.screens.streaks.BigStreak
+import com.yashj.bifrost.screens.todo.RoutineEdit
+import com.yashj.bifrost.screens.todo.RoutineSheet
+import com.yashj.bifrost.nav.Streak
 import com.yashj.bifrost.screens.identity.IdentityEdit
 import com.yashj.bifrost.screens.identity.EditIdentitySheet
 import com.yashj.bifrost.screens.identity.ReadListSheet
@@ -69,6 +73,7 @@ private fun Page(store: AppStore, nav: Nav, r: Route) {
         r == Section(SectionId.Identity) -> IdentitySection(store, nav)
         r is IdentityPage -> IdentityScreen(store, nav, r.id)
         r == Section(SectionId.Streaks) -> StreaksSection(store, nav)
+        r is Streak -> BigStreak(store, nav, r.id, r.isRoutine)
         r is Section -> SectionPlaceholder(r.s, nav)
     }
 }
@@ -80,6 +85,7 @@ private fun Sheets(store: AppStore, nav: Nav, sheet: Sheet?) {
         IdentityNew -> NewIdentitySheet(store)
         is IdentityRead -> ReadListSheet(store, sheet)
         is IdentityEdit -> EditIdentitySheet(store, nav, sheet)
+        is RoutineEdit -> RoutineSheet(store, nav, sheet)
         else -> {}
     }
 }
