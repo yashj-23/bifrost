@@ -93,7 +93,7 @@ fun HomeScreen(nav: Nav) {
             GlowCard(
                 s.a, s.b,
                 minHeight = when (s.id) { "overview" -> 128.dp; "playbook" -> 150.dp; else -> 176.dp },
-                onClick = { nav.open(Screen.Section(s.id), key) },
+                onClick = { nav.push(Section(SectionId.entries.first { it.key == s.id }), key) },
                 face = Modifier.track(nav, key, s.a, s.b).ghost(nav, key),
             ) { CardBody(s) }
         }
@@ -184,7 +184,7 @@ fun SectionScreen(nav: Nav, id: String) {
             .statusBarsPadding()
             .padding(horizontal = 16.dp),
     ) {
-        Header(s.kicker, s.title) { nav.back() }
+        Header(s.kicker, s.title) { nav.pop() }
         BasicText(s.sub, Modifier.padding(top = 14.dp, bottom = 22.dp), style = txt(14, color = Mut, align = TextAlign.Start))
         val folders = FOLDERS[id]
         if (folders == null) {
@@ -197,7 +197,7 @@ fun SectionScreen(nav: Nav, id: String) {
                     val key = "folder-${f.id}"
                     GlassFolder(
                         f.a, f.count, f.name, f.line,
-                        onClick = { nav.open(Screen.Folder(id, f.id), key) },
+                        onClick = { nav.push(Folder(f.id), key) },
                         modifier = Modifier.weight(1f),
                         body = Modifier.track(nav, key, f.a, mix(f.a, Color.White, .4f)).ghost(nav, key).cached(),
                     )
@@ -209,15 +209,15 @@ fun SectionScreen(nav: Nav, id: String) {
 }
 
 @Composable
-fun FolderScreen(nav: Nav, screen: Screen.Folder) {
-    val f = FOLDERS.getValue(screen.section).first { it.id == screen.id }
+fun FolderScreen(nav: Nav, r: Folder) {
+    val f = FOLDERS.values.flatten().first { it.id == r.id }
     Column(
         Modifier.fillMaxSize()
             .background(Brush.verticalGradient(listOf(mix(f.a, Color(0xFF0B0B0E), .06f), Bg)))
             .statusBarsPadding()
             .padding(horizontal = 12.dp),
     ) {
-        Header("Playbook folder", f.name) { nav.back() }
+        Header("Playbook folder", f.name) { nav.pop() }
         Box(
             Modifier.padding(top = 16.dp, bottom = 16.dp).fillMaxWidth().height(52.dp).clip(RoundedCornerShape(26.dp)).background(Color(0xFF1D1E25)).padding(horizontal = 16.dp),
             contentAlignment = Alignment.CenterStart,

@@ -14,12 +14,12 @@ suspend fun demo(nav: Nav, runs: Int) {
     delay(2500)
     repeat(runs) {
         suspend fun step(go: () -> Unit) { go(); delay(2200) }
-        step { nav.open(Screen.Section("overview"), "card-overview") }
-        step { nav.back() }
-        step { nav.open(Screen.Section("playbook"), "card-playbook") }
-        step { nav.open(Screen.Folder("playbook", "env"), "folder-env") }
-        step { nav.back() }
-        step { nav.back() }
+        step { nav.push(Section(SectionId.Overview), "card-overview") }
+        step { nav.pop() }
+        step { nav.push(Section(SectionId.Playbook), "card-playbook") }
+        step { nav.push(Folder("env"), "folder-env") }
+        step { nav.pop() }
+        step { nav.pop() }
     }
     Log.i(TAG, "DONE")
 }

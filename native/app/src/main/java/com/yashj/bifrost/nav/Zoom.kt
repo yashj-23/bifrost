@@ -52,6 +52,9 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -64,55 +67,16 @@ import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.layer.CompositingStrategy as LayerStrategy
 
-val Ease = CubicBezierEasing(.3f, .9f, .3f, 1f)
-/** Yash: 900/780 was "too smooth, too slow" (2026-12-09), then 700/560 "a bit faster" (2026-12-10). Web v0.7.x: 780 / 680. */
-const val PUSH_MS = 600
-const val POP_MS = 480
-const val BLOOM_MS = 780
-/** Close A eases in and out (the open's ease-out, run backwards, jumped at the start). */
-val CloseEase = CubicBezierEasing(.4f, 0f, .2f, 1f)
 /** Close A: the card snapshot comes back over a longer stretch than on the open, so the landing is soft. */
 private const val CROSS_BACK = .6f
-/** The landing glow and settle after a close. */
-const val LAND_MS = 480
 /** The card snapshot is gone and the page fully shown at this point of the zoom (web: offset .45). */
 private const val CROSS = .45f
-
-sealed interface Screen {
-    data object Home : Screen
-    data class Section(val id: String) : Screen
-    data class Folder(val section: String, val id: String) : Screen
-}
-
-/** One level of the stack: the screen, the card it grew from, and how far it has grown (0 = card, 1 = full). */
-class Entry(val screen: Screen, val key: String?) {
-    val p = Animatable(if (key == null) 1f else 0f)
-    /** Close B: 0 = in place, 1 = dropped away. */
-    val out = Animatable(0f)
-    var closing = false
-}
 
 /** How far the level above covers this one: 1 = fully covering, 0 = gone. */
 private fun cover(above: Entry?): Float = when {
     above == null -> 0f
     above.out.value > 0f -> 1f - above.out.value
     else -> above.p.value
-}
-
-class Nav {
-    val stack = mutableStateListOf(Entry(Screen.Home, null))
-    val cards = mutableMapOf<String, Rect>()
-    val colors = mutableMapOf<String, Pair<Color, Color>>()
-    val ghosts = mutableMapOf<String, GraphicsLayer>()
-    var busy = false
-    /** The card the last close landed on, and how far its landing (glow ring + settle) has run. */
-    var landKey by mutableStateOf<String?>(null)
-    val land = Animatable(1f)
-    /** Which close Yash is trying: "A" folds back into the card, "B" drops the page away. */
-    var closeStyle by mutableStateOf("A")
-    var onMove: (String) -> Unit = {}
-    var open: (Screen, String) -> Unit = { _, _ -> }
-    var back: () -> Unit = {}
 }
 
 /** Where the growing page is at p: its clip in screen pixels, and the scale of its content. */
@@ -133,61 +97,29 @@ private class Clip(val h: Float, val r: Float) : Shape {
 
 @Composable
 fun App(nav: Nav) {
-    val scope = rememberCoroutineScope()
-    val bloom = remember { Animatable(0f) }
-    var bloomAt by remember { mutableStateOf<Pair<Offset, Pair<Color, Color>>?>(null) }
-
-    fun open(to: Screen, key: String) {
-        if (nav.busy) return
-        nav.busy = true
-        val r = nav.cards[key]
-        val c = nav.colors[key]
-        if (r != null && c != null && !Exp.off("nobloom")) {
-            bloomAt = r.center to c
-            scope.launch { bloom.snapTo(0f); bloom.animateTo(1f, tween(BLOOM_MS, easing = CubicBezierEasing(.2f, .8f, .3f, 1f))) }
-        }
-        nav.onMove("open $key")
-        val e = Entry(to, key)
-        nav.stack.add(e)
-        scope.launch { e.p.animateTo(1f, tween(PUSH_MS, easing = Ease)); nav.busy = false }
-    }
-    fun back() {
-        if (nav.busy || nav.stack.size <= 1) return
-        nav.busy = true
-        val e = nav.stack.last()
-        nav.onMove("close ${e.screen}")
-        e.closing = true
-        scope.launch {
-            if (nav.closeStyle == "B") e.out.animateTo(1f, tween(POP_MS, easing = CloseEase))
-            else e.p.animateTo(0f, tween(POP_MS, easing = CloseEase))
-            nav.stack.remove(e); nav.busy = false
-            // The landing: the card settles and a ring of its colours glows out of its edge.
-            if (e.key != null && !Exp.off("noland")) {
-                nav.landKey = e.key
-                nav.land.snapTo(0f)
-                nav.land.animateTo(1f, tween(LAND_MS, easing = CubicBezierEasing(.2f, .7f, .3f, 1f)))
-            }
-        }
-    }
-    nav.open = ::open
-    nav.back = ::back
-    BackHandler(enabled = nav.stack.size > 1) { back() }
+    nav.scope = rememberCoroutineScope()
+    BackHandler { nav.back() }
 
     Box(Modifier.fillMaxSize().background(Bg)) {
-        for ((i, e) in nav.stack.withIndex()) key(e) {
-            Level(nav, e, above = nav.stack.getOrNull(i + 1)) {
-                when (val s = e.screen) {
-                    Screen.Home -> HomeScreen(nav)
-                    is Screen.Section -> SectionScreen(nav, s.id)
-                    is Screen.Folder -> FolderScreen(nav, s)
+        for ((i, e) in nav.entries.withIndex()) key(e) {
+            Level(nav, e, above = nav.entries.getOrNull(i + 1)) {
+                when (val r = e.route) {
+                    null -> HomeScreen(nav)
+                    is Section -> SectionScreen(nav, r.s.key)
+                    is Folder -> FolderScreen(nav, r)
+                    else -> Unit // the pages arrive with their slices (N1–N3)
                 }
             }
         }
         // The bloom out of the tapped card: a bright core and one light of each of its colours drifting apart.
         // Each is one soft disc drawn once, then only moved, scaled and faded, and added onto the screen (Screen
         // blending) so the colours glow instead of darkening (Yash: brighter, esp. the purple Identity).
-        bloomAt?.let { (at, c) ->
-            val p = { bloom.value }
+        val bloomRect = nav.bloomFrom?.let { nav.cards[it] }
+        val bloomColors = nav.bloomFrom?.let { nav.colors[it] }
+        if (bloomRect != null && bloomColors != null && !Exp.off("nobloom")) {
+            val at = bloomRect.center
+            val c = bloomColors
+            val p = { nav.bloom.value }
             Orb(at, lift(c.first, .45f), p, dx = 0f, dy = 0f, from = .4f, to = 6f, peak = 1f)
             Orb(at, lift(c.first, .2f), p, dx = -110f, dy = -150f, from = .6f, to = 4.6f, peak = .9f)
             Orb(at, lift(c.second, .2f), p, dx = 120f, dy = 130f, from = .6f, to = 4.6f, peak = .9f)
@@ -195,7 +127,7 @@ fun App(nav: Nav) {
         val landKey = nav.landKey
         val landRect = landKey?.let { nav.cards[it] }
         val landColors = landKey?.let { nav.colors[it] }
-        if (landRect != null && landColors != null && nav.land.value < 1f) LandRing(landRect, landColors, nav)
+        if (landRect != null && landColors != null && nav.land.value < 1f && !Exp.off("noland")) LandRing(landRect, landColors, nav)
     }
 }
 
@@ -259,7 +191,9 @@ private fun Level(nav: Nav, e: Entry, above: Entry?, content: @Composable () -> 
             .then(if (above == null) Modifier else Modifier.pointerInput(Unit) {
                 awaitPointerEventScope { while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() } }
             })
+            .then(if (above == null && e.route != null) Modifier.testTag("top").pinchToClose(nav) else Modifier)
             .graphicsLayer {
+                if (nav.reduced) { clip = false; return@graphicsLayer } // crossfade only
                 val o = e.out.value
                 if (o > 0f) {
                     // Close B: the page drops back and away in place, and the screen below rises to meet you.
@@ -282,7 +216,7 @@ private fun Level(nav: Nav, e: Entry, above: Entry?, content: @Composable () -> 
             }
             .drawWithContent {
                 drawContent()
-                if (e.key?.let { nav.cards[it] } == null) return@drawWithContent
+                if (nav.reduced || e.key?.let { nav.cards[it] } == null) return@drawWithContent
                 val ghost = nav.ghosts[e.key] ?: return@drawWithContent
                 val p = e.p.value
                 val cross = if (e.closing) CROSS_BACK else CROSS
@@ -307,6 +241,31 @@ private fun Level(nav: Nav, e: Entry, above: Entry?, content: @Composable () -> 
                 scaleX = s; scaleY = s
             }
         ) { content() }
+    }
+}
+
+/**
+ * Two fingers closing on the top level shrink it toward its card (Nav.pinch); letting go below 0.88 closes it.
+ * One finger is left alone, so lists still scroll. (A custom gesture, not `transformable`: that one reports no
+ * release, and the release is what decides close or spring back.)
+ */
+private fun Modifier.pinchToClose(nav: Nav): Modifier = pointerInput(nav) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false)
+        var d0 = 0f
+        var scale = 1f
+        var pinching = false
+        while (true) {
+            val ev = awaitPointerEvent(PointerEventPass.Initial)
+            val down = ev.changes.filter { it.pressed }
+            if (down.size >= 2) {
+                val d = (down[0].position - down[1].position).getDistance()
+                if (!pinching) { pinching = true; d0 = d }
+                else if (d0 > 0f) { scale = (d / d0).coerceIn(PINCH_MIN, 1f); nav.pinch(scale) }
+                ev.changes.forEach { it.consume() }
+            } else if (pinching || down.isEmpty()) break
+        }
+        if (pinching) nav.pinchEnd(scale)
     }
 }
 

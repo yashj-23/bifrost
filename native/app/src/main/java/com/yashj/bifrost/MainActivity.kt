@@ -1,6 +1,7 @@
 package com.yashj.bifrost
 
 import android.os.Bundle
+import android.provider.Settings
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -33,6 +34,11 @@ class MainActivity : ComponentActivity() {
     private val nav = Nav()
     private val probe = Probe()
 
+    override fun onResume() {
+        super.onResume()
+        nav.reduced = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -47,6 +53,7 @@ class MainActivity : ComponentActivity() {
             delay(3000)
             Log.i(TAG, "sounds ${File(cacheDir, "sounds").list()?.sorted()}")
         }
+        nav.minimise = { moveTaskToBack(true) }
         intent.getStringExtra("close")?.let { nav.closeStyle = it }
         setContent { App(nav) }
         val runs = intent.getIntExtra("demo", 0)
