@@ -37,3 +37,5 @@
   116–266 on the web (docs/perf/m13.md). APK 1.6 MB. NEXT: step 4, Yash tries it side by side and picks.
 - 2026-12-10 | native app plan + skill map (.skill-plan/native-plan.md, native-map.md) | skill-plan | second opinion 5/5 accepted | waiting for Yash's OK
 - 2026-12-10 | native step 1 inventory + design | Claude directly + android-clean-architecture (3 sections) | docs/native/DESIGN.md | 56 port / 6 cut / 2 later; waiting for Yash to confirm cuts + 3 decisions
+- 2026-12-10 | Yash OK: cuts + font cap 1.15x + reminders/AI later + 'Bifrost Next' while building. NEXT: step 2 build plan
+- 2026-12-10 | native step 2 build plans | superpowers:writing-plans | docs/plans/native-00..04 (15+6+5+5+6 tasks, ~270 web tests to port) | self-review fixed popWhile, setOnHome shape, HOME_FULL copy, date line; waiting for Yash's review

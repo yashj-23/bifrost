@@ -1,6 +1,6 @@
 # Bifrost native: feature inventory and design
 
-Version 1 · 2026-12-10 · step 1 of `.skill-plan/native-plan.md` · status: **waiting for Yash to confirm the cuts (§2)**
+Version 1 · 2026-12-10 · step 1 of `.skill-plan/native-plan.md` · status: **approved by Yash 2026-12-10 (cuts and the 3 decisions in §2, as recommended)**
 
 **What this is.** Bifrost web v0.7.3 (React + Capacitor) rebuilt as a native Android app in Kotlin + Jetpack Compose.
 
@@ -267,8 +267,8 @@ feel/     sounds + haptics
 
 | Slice | Contents |
 |---|---|
-| N0 Foundation | model + JSON + migrations + repair; all domain rules with tests; FileDocStore + snapshots + daily backup; AppStore; the nav stack; look kit; Home with live data; sounds + haptics |
+| N0 Foundation | model + JSON + migrations + repair; all domain rules with tests; FileDocStore + snapshots + daily backup; AppStore; the nav stack; look kit (with the 1.15× font cap); Home with live data; sounds + haptics |
 | N1 Identity + Streaks | §1.4 and §1.6 |
 | N2 To-do | §1.5 |
 | N3 Overview + Playbook | §1.3 and §1.7 |
-| N4 Settings + safety | §1.8 (restore, recovery, save banner, intro, font cap) |
+| N4 Settings + safety | §1.8 (restore, recovery, save banner, intro, big-text check on the phone) |
