@@ -31,3 +31,8 @@ data class Cell(val day: DayKey, val weekday: Int)
 
 /** The last `n` days (oldest first, ending today), each with its weekday, for the calendar grids. */
 fun monthCells(today: DayKey, n: Int = 31): List<Cell> = lastNDays(today, n).map { Cell(it, weekday(it)) }
+
+private val ISO = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(java.time.ZoneOffset.UTC)
+
+/** Like JS `toISOString()`: UTC, always 3 digits of milliseconds. */
+fun iso(at: Instant): String = ISO.format(at)

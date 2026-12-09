@@ -84,4 +84,9 @@ class DatesTest {
         assertEquals("2026-12-07", dayKey(i, utc, 4))
         assertEquals("2026-12-08", dayKey(i, ZoneId.of("Asia/Kolkata"), 4)) // 05:00 next day there
     }
+
+    @Test fun `iso has the JS toISOString shape`() {
+        assertEquals("2026-12-07T09:00:00.000Z", iso(Instant.parse("2026-12-07T09:00:00Z")))
+        assertEquals("2026-12-07T09:00:00.123Z", iso(Instant.parse("2026-12-07T09:00:00.123456789Z")))
+    }
 }
