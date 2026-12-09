@@ -31,3 +31,11 @@ fun minimalState(): AppState = AppState(
     checkins = emptyMap(), priorities = emptyList(), folders = emptyList(), cards = emptyList(), dump = emptyList(),
     dailyPlan = emptyList(), pinSeen = emptyMap(), ritual = Ritual(null, null, emptyList()), settings = DEFAULT_SETTINGS,
 )
+
+val UTC: java.time.ZoneId = java.time.ZoneOffset.UTC
+
+/** Local (UTC) time, like JS `new Date(y, m0, d, h)` in the web tests. */
+fun at(y: Int, m: Int, d: Int, h: Int, min: Int = 0): java.time.Instant =
+    java.time.LocalDateTime.of(y, m, d, h, min).atZone(UTC).toInstant()
+
+fun seedAt(now: java.time.Instant): AppState = createSeed(now, UTC)
