@@ -55,13 +55,16 @@ fun photoBrush(a: Color, w: Float, h: Float): List<Brush> = listOf(
     Brush.radialGradient(listOf(Color(0x30FFFFFF), Color.Transparent), Offset(w * .75f, h * .2f), w * .5f),
 )
 
+/** Decoded photos by id (at most 512 px each), so a photo seen on Home, a folder and its page is read once. */
+private object PhotoCache : android.util.LruCache<String, ImageBitmap>(12)
+
 /** The identity photo, round; its colour gradient while there is none (or while it loads). */
 @Composable
 fun Photo(photoId: String?, color: Color, photos: Photos?, modifier: Modifier = Modifier) {
-    val bmp by produceState<ImageBitmap?>(null, photoId, photos) {
-        value = if (photoId == null || photos == null) null else withContext(Dispatchers.IO) {
+    val bmp by produceState(photoId?.let { PhotoCache[it] }, photoId, photos) {
+        value = if (photoId == null || photos == null) null else PhotoCache[photoId] ?: withContext(Dispatchers.IO) {
             runCatching { BitmapFactory.decodeFile(photos.file(photoId).path)?.asImageBitmap() }.getOrNull()
-        }
+        }?.also { PhotoCache.put(photoId, it) }
     }
     Box(modifier.clip(CircleShape).background(Color(0xFF0C0C12))) {
         val b = bmp

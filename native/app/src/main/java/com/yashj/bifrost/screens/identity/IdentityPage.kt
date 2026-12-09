@@ -1,5 +1,18 @@
 package com.yashj.bifrost.screens.identity
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.yashj.bifrost.ui.Icon
+import com.yashj.bifrost.ui.IconName
+import kotlinx.coroutines.launch
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -105,6 +118,7 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
         Column(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.size(210.dp)) {
                 PhotoRing(ticks, color, i.photoId, LocalPhotos.current, Modifier.size(210.dp), width = 9f, inset = 26.dp)
+                PhotoButtons(store, id, hasPhoto = i.photoId != null)
                 val at = listOf(Alignment.TopEnd to Offset(14f, 4f), Alignment.BottomEnd to Offset(14f, -4f), Alignment.BottomStart to Offset(-18f, -4f), Alignment.TopStart to Offset(-14f, 4f))
                 for ((k, n) in TICK_NAMES.withIndex()) {
                     val (al, o) = at[k]
@@ -160,4 +174,29 @@ fun Modifier.glowFromBelow(c: Color): Modifier = this.drawBehind {
     scale(1f, size.height * .85f / rx, center) {
         drawCircle(Brush.radialGradient(0f to c, .62f to Color.Transparent, center = center, radius = rx), rx, center)
     }
+}
+
+/** The camera (pick a photo) and, with a photo, the remove button, on the ring (web .pr label / .rm). */
+@Composable
+private fun BoxScope.PhotoButtons(store: AppStore, id: Id, hasPhoto: Boolean) {
+    val photos = LocalPhotos.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null && photos != null) scope.launch { usePickedPhoto(store, photos, id) { context.contentResolver.openInputStream(uri) } }
+    }
+    Glass(Modifier.align(Alignment.BottomEnd).offset((-30).dp, (-30).dp).size(44.dp), "Add your photo") {
+        pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+    }
+    if (hasPhoto) Glass(Modifier.align(Alignment.BottomStart).offset(30.dp, (-30).dp).size(36.dp), "Remove photo", IconName.X, 16.dp) { removePhoto(store, id) }
+}
+
+/** A round frosted button (web .glass). */
+@Composable
+private fun Glass(modifier: Modifier, label: String, icon: IconName = IconName.Cam, size: androidx.compose.ui.unit.Dp = 20.dp, onClick: () -> Unit) {
+    Box(
+        modifier.clip(CircleShape).background(Color(0x59202028)).border(1.dp, Color(0x2EFFFFFF), CircleShape)
+            .semantics { contentDescription = label }.clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { Icon(icon, size = size) }
 }
