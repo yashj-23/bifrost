@@ -1,7 +1,7 @@
 // The layer stack (TECH-DESIGN §6): Home, then at most a section (L2), then a page (L3); folders nest deeper. push() zooms a page
 // out of the tapped card, pop() zooms it back into the same card (found again by data-nav) and bounces it.
 // While anything moves, taps on push/pop are ignored and the moving layers carry `.moving` (no blur).
-import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from 'react'
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore, type ReactNode } from 'react'
 import type { Feedback } from '../feedback/feedback'
 import { silentFeedback } from '../feedback/silent'
 import { useApp } from '../store/store'
@@ -20,7 +20,7 @@ type Source = { el: HTMLElement; key: string }
 const nav = {
   sources: [] as Source[],
   /** A push waiting for its layer to be in the DOM (the Stack's layout effect runs the zoom). */
-  pending: null as null | { from: HTMLElement; rect: DOMRect; accent: string; accent2: string; face: string },
+  pending: null as null | { from: HTMLElement; rect: DOMRect; accent: string; accent2: string },
   prepared: null as Route | null,
   /** views[0] = Home's view; layers[n] = the layer at level n. */
   views: [] as (HTMLElement | null)[],
@@ -68,7 +68,7 @@ export function push(route: Route, from: Element): void {
   const el = from as HTMLElement
   nav.sources[ui.stack.length] = { el, key: navKey(route) }
   const cs = getComputedStyle(el)
-  nav.pending = { from: el, rect: el.getBoundingClientRect(), accent: cs.getPropertyValue('--a').trim(), accent2: cs.getPropertyValue('--b').trim(), face: cs.getPropertyValue('--face').trim() }
+  nav.pending = { from: el, rect: el.getBoundingClientRect(), accent: cs.getPropertyValue('--a').trim(), accent2: cs.getPropertyValue('--b').trim() }
   setUi({ stack: [...ui.stack, route] as StackT, moving: true })
   if (nav.prepared) setPrepared(null)
   nav.feedback.play('open')
@@ -98,18 +98,15 @@ export function pop(): void {
   // A card that is no longer on screen (its area was archived) measures as 0×0 at the top-left: close without a zoom.
   const found = src ? refind(src, under) : null
   const card = found?.isConnected ? found : null
-  if (card) card.style.visibility = 'hidden'
-  else if (under) release(under)
+  // v0.8: the card stays visible; the page shrinks into it and fades, showing it again.
+  if (!card && under) release(under)
   const anims = layer && under && card ? zoomOut(card, layer, under) : []
   void settled(anims).then(() => {
     const now = useApp.getState()
     useApp.getState().setUi({ stack: now.ui.stack.slice(0, level - 1) as StackT, moving: false })
     nav.sources.length = level - 1
     if (!src) return
-    src.el.style.visibility = ''
-    const back = refind(src, nav.views[level - 1] ?? null)
-    back.style.visibility = ''
-    bounce(back)
+    bounce(refind(src, nav.views[level - 1] ?? null))
   })
 }
 
@@ -127,6 +124,15 @@ export function prepare(route: Route): void {
   if (nav.prepared && navKey(nav.prepared) === navKey(route)) return
   setPrepared(route)
 }
+
+/** A page, rendered again only when its route changes: a push or a landing re-renders the Stack, and the page was
+ * already built on pointerdown (M13: re-rendering it on the tap cost 80+ ms of script, docs/perf/m13.md). */
+const Page = memo(
+  function Page({ route, render }: { route: Route; render: (route: Route) => ReactNode }) {
+    return render(route)
+  },
+  (a, b) => a.render === b.render && JSON.stringify(a.route) === JSON.stringify(b.route),
+)
 
 export interface StackProps {
   home: ReactNode
@@ -167,11 +173,8 @@ export function Stack({ home, render }: StackProps) {
     if (layer) {
       layer.style.setProperty('--a', p.accent || DEFAULT_ACCENT)
       layer.style.setProperty('--b', p.accent2 || p.accent || DEFAULT_ACCENT)
-      // A baked Home card (PageCard bake): its ghost grows from the same image, not live gradients (m13.md).
-      if (p.face) layer.style.setProperty('--face', p.face)
-      layer.classList.toggle('bkg', !!p.face)
     }
-    p.from.style.visibility = 'hidden'
+    // v0.8: the card stays put under the page that grows out of it (no ghost covers its place any more).
     const anims = layer && under ? zoomIn(p.rect, layer, under) : []
     void settled(anims).then(() => setUi({ moving: false }))
   }, [stack, setUi])
@@ -182,13 +185,13 @@ export function Stack({ home, render }: StackProps) {
   // One keyed list, so the pre-rendered layer becomes the pushed one without being rebuilt.
   const layers = stack.map((route, i) => (
     <Layer key={`${i + 1}:${navKey(route)}`} level={i + 1} covered={i + 1 < level} deep={i + 1 < level - 1} moving={isMoving(i + 1)}>
-      {render(route)}
+      <Page route={route} render={render} />
     </Layer>
   ))
   if (prepared !== null && fits(prepared, level)) {
     layers.push(
       <Layer key={`${preparedLevel}:${navKey(prepared)}`} level={preparedLevel} hidden>
-        {render(prepared)}
+        <Page route={prepared} render={render} />
       </Layer>,
     )
   }

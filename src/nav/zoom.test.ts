@@ -1,4 +1,4 @@
-// The v0.2.1 zoom (Yash's pick M2 "light bloom"): see zoom.ts.
+// The zoom: see zoom.ts (v0.8: the calm zoom, no bloom or ghost).
 import { underAt, zoomIn, zoomOut } from './zoom'
 
 let calls: { el: Element; kf: Keyframe[]; opts?: KeyframeAnimationOptions }[]
@@ -32,19 +32,18 @@ function setup() {
 
 const rect = (x: number, y: number, w: number, h: number) => ({ left: x, top: y, width: w, height: h, right: x + w, bottom: y + h, x, y, toJSON() {} }) as DOMRect
 
-test('zoomIn: a light bloom and the ghost grow out of the card, both removed when they land', async () => {
-  const { layer, under } = setup()
-  zoomIn(rect(12, 300, 366, 200), layer, under)
-  const bloom = layer.querySelector<HTMLElement>('.bloom')!
-  expect(bloom).not.toBeNull()
-  expect(bloom.style.left).toBe(`${12 + 183 - 70}px`)
-  expect(layer.querySelector('.ghost')).not.toBeNull()
-  expect(calls.find((c) => c.el === under)?.kf.at(-1)).toEqual({ transform: 'scale(.95)', opacity: 0.25 })
-  for (const c of calls) for (const k of c.kf) for (const p of Object.keys(k)) expect(['transform', 'opacity', 'offset']).toContain(p)
-  finish.forEach((f) => f())
-  await new Promise((r) => setTimeout(r))
+test('zoomIn (v0.8 calm zoom): the page itself grows out of the card as one layer; no bloom, no ghost', () => {
+  const { layer, under, view } = setup()
+  layer.getBoundingClientRect = () => rect(0, 0, 400, 800)
+  zoomIn(rect(12, 300, 200, 100), layer, under)
   expect(layer.querySelector('.bloom')).toBeNull()
   expect(layer.querySelector('.ghost')).toBeNull()
+  const kf = calls.find((c) => c.el === view)!.kf
+  expect(kf[0]).toEqual({ opacity: 0.004, transform: 'translate(12px, 300px) scale(0.5)' })
+  expect(kf.at(-1)).toEqual({ opacity: 1, transform: 'none' })
+  expect(view.style.transformOrigin).toBe('0px 0px')
+  expect(calls.find((c) => c.el === under)?.kf.at(-1)).toEqual({ transform: 'scale(.95)', opacity: 0.25 })
+  for (const c of calls) for (const k of c.kf) for (const p of Object.keys(k)) expect(['transform', 'opacity', 'offset']).toContain(p)
 })
 
 test('zoomOut starts from where the pinch left the page, as a 0 0-origin transform', () => {
@@ -57,7 +56,7 @@ test('zoomOut starts from where the pinch left the page, as a 0 0-origin transfo
   const first = calls.find((c) => c.el === view)!.kf[0]
   expect(first).toMatchObject({ transform: 'translate(20px, 40px) scale(0.8)', opacity: 1 })
   expect(view.style.transformOrigin).toBe('0px 0px')
-  expect(calls.find((c) => c.el.classList.contains('ghost'))!.kf[0]).toEqual({ transform: 'translate(20px, 40px) scale(0.8)' })
+  expect(layer.querySelector('.ghost')).toBeNull()
 })
 
 test('zoomOut takes the layer underneath from its live pinch state and lets go of the inline style', () => {

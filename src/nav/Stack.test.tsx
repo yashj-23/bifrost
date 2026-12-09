@@ -103,7 +103,7 @@ test('zoom animates only transform and opacity', async () => {
   act(() => pop())
   await waitFor(() => expect(stackLength()).toBe(0))
 
-  expect(calls.length).toBeGreaterThanOrEqual(6)
+  expect(calls.length).toBeGreaterThanOrEqual(5) // in: page + Home; out: page + Home + the card's bounce
   const keys = new Set(calls.flatMap((c) => c.keyframes.flatMap((k) => Object.keys(k))))
   for (const k of keys) expect(['transform', 'opacity', 'offset', 'easing']).toContain(k)
   expect(keys).toContain('transform')
@@ -248,7 +248,7 @@ test('a page layer carries the card colour as --a, never :root', async () => {
   expect(document.documentElement.style.getPropertyValue('--a')).toBe('')
 })
 
-test('pop measures the card after the shrunk layer underneath is let go, so the ghost lands on the real card', async () => {
+test('pop measures the card after the shrunk layer underneath is let go, so the page lands on the real card', async () => {
   // Live (not cancelled) animations per element; Home's view is held at scale(.92) by zoomIn's fill-forwards.
   const live = new Map<Element, Set<Animation>>()
   Element.prototype.animate = function (this: Element, keyframes: Keyframe[] | PropertyIndexedKeyframes | null) {
@@ -286,8 +286,8 @@ test('pop measures the card after the shrunk layer underneath is let go, so the 
     calls = []
     act(() => pop())
     await waitFor(() => expect(stackLength()).toBe(0))
-    const ghost = calls.find((c) => c.el.classList.contains('ghost'))
-    expect(ghost?.keyframes.at(-1)).toEqual({ transform: 'translate(40px, 400px) scale(0.5, 0.125)' })
+    const page = calls.find((c) => c.el.classList.contains('view') && c.keyframes.length === 3)
+    expect(page?.keyframes.at(-1)).toEqual({ transform: 'translate(40px, 400px) scale(0.5, 0.125)', opacity: 0 })
   } finally {
     Element.prototype.getBoundingClientRect = getRect
     delete (Element.prototype as Partial<Element>).getAnimations

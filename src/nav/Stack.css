@@ -1,9 +1,6 @@
-/* The zoom stack fills the screen; each .layer (base.css) holds the card's ghost and the page's .view. */
+/* The zoom stack fills the screen; each .layer (base.css) holds the page's .view. */
 .zstack{position:absolute;inset:0}
-.layer>.ghost{position:absolute;inset:0;transform-origin:0 0;pointer-events:none}
-.layer>.ghost.glow{box-shadow:none} /* v0.2.2: no full-screen blurred shadow while it grows */
-/* v0.2.1 (M2): the light bloom out of the tapped card, and the page's rounded corners while it is pinched. */
-.layer>.bloom{position:absolute;width:140px;height:140px;border-radius:50%;pointer-events:none;opacity:0;z-index:0;background:radial-gradient(closest-side,var(--a),color-mix(in srgb,var(--b) 50%,transparent) 55%,transparent)}
+/* The page's rounded corners while it is pinched. */
 .view.pinching{border-radius:34px;box-shadow:0 0 0 1px #ffffff14}
 /* v0.5.2: the pre-rendered page is see-through and untouchable rather than visibility:hidden, and its view is its own
    layer (will-change), so a slow phone draws it on pointerdown instead of in the zoom's first frames. The push
@@ -12,4 +9,3 @@
 .layer>.view{will-change:opacity} /* v0.8: always its own layer; dropping it on landing repainted the page (M13) */
 /* Two or more levels under the top page: nothing of it shows, so the GPU skips it. */
 .layer.deep,.view.deep{visibility:hidden}
-.layer.bkg>.ghost{background:var(--face) border-box 0 0/100% 100% no-repeat} /* baked Home card: see PageCard.css .bk */

@@ -251,6 +251,18 @@ test('the glass folder front is a tint of its colour, never a live blur, and nev
   expect(glassCss).not.toMatch(/\.(moving|prep) \.fd/)
 })
 
+// v0.8: no style may change when a layer starts or stops moving (.prep, .moving): each change repainted a whole page
+// on the M13 at the tap and again when the zoom landed. Glass panels and Priorities rows are one flat look.
+test('nothing looks different while a page is prepared or moving, and panels use no live blur', () => {
+  const all = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? all(`${dir}/${e.name}`) : e.name.endsWith('.css') ? [`${dir}/${e.name}`] : []))
+  for (const f of all('src')) expect(readFileSync(f, 'utf8'), f).not.toMatch(/\.(moving|prep) \./)
+  const base = readFileSync('src/styles/base.css', 'utf8')
+  const cards = readFileSync('src/screens/cards/cards.css', 'utf8')
+  expect(base.match(/\.glass\{([^}]*)\}/)![1]).not.toContain('backdrop-filter')
+  expect(cards.match(/\.prow\{([^}]*)\}/)![1]).not.toContain('backdrop-filter')
+})
+
 // The CSS minifier keeps only the LAST of backdrop-filter / -webkit-backdrop-filter.
 // With the webkit one last, Chrome on Android got no blur at all. The minifier adds
 // the prefix itself, so source CSS must never write it.

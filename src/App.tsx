@@ -48,6 +48,10 @@ const fixedLine = (n: number) => `We fixed ${n} small ${n === 1 ? 'problem' : 'p
 /** Load results whose repair notice was already shown (StrictMode runs effects twice). */
 const noticed = new WeakSet<LoadResult>()
 
+/** One element for the app's life: React then skips Home when a push or a landing re-renders App (M13: the tap
+ * re-rendered all of Home, docs/perf/m13.md). Home reads the store itself. */
+const HOME_PAGE = <Home />
+
 export default function App({ load, db = null, now = realNow }: AppProps) {
   const [feedback] = useState(makeFeedback)
   const [recovered, setRecovered] = useState(false)
@@ -105,7 +109,7 @@ export default function App({ load, db = null, now = realNow }: AppProps) {
   return (
     <FeedbackProvider value={feedback}>
       <GlyphDefs />
-      <Stack home={<Home />} render={screenFor} />
+      <Stack home={HOME_PAGE} render={screenFor} />
       <div inert={!home}>
         {/* A tap is Dump it (quick capture into the brain dump); holding + opens Settings. */}
         <Fab onTap={() => setUi({ sheet: { kind: 'dump' } })} onHold={() => setUi({ sheet: { kind: 'settings' } })} />
