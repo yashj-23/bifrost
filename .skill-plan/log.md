@@ -35,3 +35,5 @@
 ## 2026-12-09 glow-plan step 3: native test app built
 - native/ Compose app with glow cards, live-blur folders, classic slower zoom. On M13 the zoom loses 9–67 ms a move vs
   116–266 on the web (docs/perf/m13.md). APK 1.6 MB. NEXT: step 4, Yash tries it side by side and picks.
+- 2026-12-10 | native app plan + skill map (.skill-plan/native-plan.md, native-map.md) | skill-plan | second opinion 5/5 accepted | waiting for Yash's OK
+- 2026-12-10 | native step 1 inventory + design | Claude directly + android-clean-architecture (3 sections) | docs/native/DESIGN.md | 56 port / 6 cut / 2 later; waiting for Yash to confirm cuts + 3 decisions
