@@ -1,0 +1,46 @@
+package com.yashj.bifrost.app
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import com.yashj.bifrost.data.Photos
+import com.yashj.bifrost.nav.App
+import com.yashj.bifrost.nav.Nav
+import com.yashj.bifrost.nav.Section
+import com.yashj.bifrost.screens.home.HomeScreen
+import com.yashj.bifrost.screens.home.SectionPlaceholder
+import com.yashj.bifrost.screens.home.homeModel
+import com.yashj.bifrost.ui.BurstLayer
+import com.yashj.bifrost.ui.Bursts
+import com.yashj.bifrost.ui.ProvideFontCap
+import com.yashj.bifrost.ui.ToastHost
+
+/** Home with the store's live data: the model is worked out again only when the document or the day changes. */
+@Composable
+fun HomeRoot(store: AppStore, nav: Nav, photos: Photos?) {
+    val s by store.state.collectAsState()
+    val today by store.today.collectAsState()
+    val m = remember(s, today) { homeModel(s, today, store.zone()) }
+    HomeScreen(m, nav, photos)
+}
+
+/** The whole app: the zoom stack, then the confetti and the toast over everything. */
+@Composable
+fun Root(store: AppStore, nav: Nav, photos: Photos?, bursts: Bursts) {
+    nav.sheetOpen = { store.ui.value.sheet != null }
+    nav.closeSheet = store::closeSheet
+    ProvideFontCap {
+        Box(Modifier.fillMaxSize()) {
+            App(nav, home = { HomeRoot(store, nav, photos) }) { r ->
+                if (r is Section) SectionPlaceholder(r.s, nav) // the other pages land with N1–N3
+            }
+            BurstLayer(bursts)
+            val ui by store.ui.collectAsState()
+            ToastHost(ui.toast, store::dismissToast)
+        }
+    }
+}

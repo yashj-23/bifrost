@@ -2,42 +2,48 @@ package com.yashj.bifrost
 
 import android.os.Bundle
 import android.provider.Settings
-import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import com.yashj.bifrost.app.BifrostApp
+import com.yashj.bifrost.app.Boot
+import com.yashj.bifrost.app.Root
 import com.yashj.bifrost.debug.Exp
-import com.yashj.bifrost.feel.Moment
-import com.yashj.bifrost.feel.androidFeel
 import com.yashj.bifrost.debug.Probe
-import com.yashj.bifrost.debug.TAG
-import com.yashj.bifrost.data.MediaStoreBackupDir
-import com.yashj.bifrost.data.runDailyBackup
-import com.yashj.bifrost.domain.createSeed
-import com.yashj.bifrost.domain.dayKey
 import com.yashj.bifrost.debug.demo
-import com.yashj.bifrost.nav.App
+import com.yashj.bifrost.feel.Moment
 import com.yashj.bifrost.nav.Nav
+import com.yashj.bifrost.ui.Bg
+import com.yashj.bifrost.ui.Bursts
 import com.yashj.bifrost.ui.ProvideFontCap
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
+import com.yashj.bifrost.ui.txt
 import kotlinx.coroutines.launch
-import java.io.File
-import java.time.Instant
-import java.time.ZoneId
 
-// Bifrost Next. Until N0 Task 15 it still shows the approved test app's screens; the probe extras keep working:
-// --ei demo N (run the move list N times), --es x <flags> (switch effects off), --es close A|B,
-// --ez backup true (write today's backup of a seed state to Documents/Bifrost; N0 Task 10 phone check).
+// Bifrost Next. Loads the saved document, then shows Home. Probe extras: --ei demo N (run the move list N times),
+// --es x <flags> (switch effects off), --es close A|B.
 class MainActivity : ComponentActivity() {
     private val nav = Nav()
     private val probe = Probe()
+    private val bursts = Bursts()
+    private var boot by mutableStateOf<Boot?>(null)
 
     override fun onResume() {
         super.onResume()
-        nav.reduced = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        val off = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        nav.reduced = off
+        bursts.reduced = off
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -45,27 +51,34 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         Exp.flags = intent.getStringExtra("x") ?: ""
         probe.attach(window)
-        val feel = androidFeel(this, (application as BifrostApp).scope)
-        nav.onMove = { move ->
-            probe.start(move)
-            feel.play(if (move.startsWith("open")) Moment.Open else Moment.Close)
-        }
-        lifecycleScope.launch {
-            delay(3000)
-            Log.i(TAG, "sounds ${File(cacheDir, "sounds").list()?.sorted()}")
-        }
         nav.minimise = { moveTaskToBack(true) }
         intent.getStringExtra("close")?.let { nav.closeStyle = it }
-        setContent { ProvideFontCap { App(nav) } }
-        val runs = intent.getIntExtra("demo", 0)
-        if (runs > 0) lifecycleScope.launch { demo(nav, runs) }
-        if (intent.getBooleanExtra("backup", false)) lifecycleScope.launch(Dispatchers.IO) {
-            val now = Instant.now()
-            val zone = ZoneId.systemDefault()
-            val dir = MediaStoreBackupDir(this@MainActivity)
-            val today = dayKey(now, zone, 4)
-            val run = runDailyBackup(dir, createSeed(now, zone), emptyMap(), today, now, zone, "0.8.0-next")
-            Log.i(TAG, "backup $run ${dir.list()}")
+        val app = application as BifrostApp
+        setContent {
+            when (val b = boot) {
+                is Boot.Ready -> Root(b.store, nav, b.photos, bursts)
+                is Boot.Newer -> Plain("This data was saved by a newer Bifrost (version ${b.version}). Update the app to open it.")
+                Boot.Broken -> Plain("Bifrost couldn't read its saved data. It is kept safe, untouched. Restoring it comes in a later update.")
+                null -> Box(Modifier.fillMaxSize().background(Bg))
+            }
+        }
+        lifecycleScope.launch {
+            val b = app.boot()
+            if (b is Boot.Ready) {
+                nav.onMove = { move ->
+                    probe.start(move)
+                    b.store.feel.play(if (move.startsWith("open")) Moment.Open else Moment.Close)
+                }
+                lifecycle.addObserver(b.clock)
+            }
+            boot = b
+            val runs = intent.getIntExtra("demo", 0)
+            if (runs > 0 && b is Boot.Ready) demo(nav, runs)
         }
     }
+}
+
+@androidx.compose.runtime.Composable
+private fun Plain(text: String) = ProvideFontCap {
+    Box(Modifier.fillMaxSize().background(Bg).padding(32.dp), contentAlignment = Alignment.Center) { BasicText(text, style = txt(16)) }
 }

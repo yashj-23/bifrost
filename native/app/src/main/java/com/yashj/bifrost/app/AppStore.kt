@@ -36,7 +36,7 @@ class AppStore(
     private val saver: SaveSink,
     val feel: Feel,
     private val clock: () -> Instant,
-    private val zone: () -> ZoneId,
+    val zone: () -> ZoneId,
     private val scope: CoroutineScope,
     private val daily: DailyJobs? = null,
 ) {

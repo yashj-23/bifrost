@@ -11,9 +11,6 @@ package com.yashj.bifrost.nav
 // Compose's own sharedBounds did the same look but cost ~3x the GPU time on the M13 (29 of 78 frames late vs 5 of 98).
 
 import com.yashj.bifrost.ui.*
-import com.yashj.bifrost.debug.FolderScreen
-import com.yashj.bifrost.debug.SectionScreen
-import com.yashj.bifrost.debug.HomeScreen
 import com.yashj.bifrost.debug.Exp
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -96,19 +93,15 @@ private class Clip(val h: Float, val r: Float) : Shape {
 }
 
 @Composable
-fun App(nav: Nav) {
+fun App(nav: Nav, home: @Composable () -> Unit, page: @Composable (Route) -> Unit) {
     nav.scope = rememberCoroutineScope()
     BackHandler { nav.back() }
 
     Box(Modifier.fillMaxSize().background(Bg)) {
         for ((i, e) in nav.entries.withIndex()) key(e) {
             Level(nav, e, above = nav.entries.getOrNull(i + 1)) {
-                when (val r = e.route) {
-                    null -> HomeScreen(nav)
-                    is Section -> SectionScreen(nav, r.s.key)
-                    is Folder -> FolderScreen(nav, r)
-                    else -> Unit // the pages arrive with their slices (N1–N3)
-                }
+                val r = e.route
+                if (r == null) home() else page(r)
             }
         }
         // The bloom out of the tapped card: a bright core and one light of each of its colours drifting apart.

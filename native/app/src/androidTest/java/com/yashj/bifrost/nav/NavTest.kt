@@ -23,7 +23,7 @@ class NavTest {
         nav.sheetOpen = { sheet }
         nav.closeSheet = { sheet = false; sheetCloses++ }
         nav.minimise = { minimised++ }
-        rule.setContent { App(nav) }
+        rule.setContent { App(nav, home = {}, page = {}) }
         rule.waitForIdle()
     }
 
