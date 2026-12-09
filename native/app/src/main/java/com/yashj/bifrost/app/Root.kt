@@ -15,6 +15,8 @@ import com.yashj.bifrost.nav.Section
 import com.yashj.bifrost.nav.SectionId
 import com.yashj.bifrost.screens.identity.IdentityNew
 import com.yashj.bifrost.screens.identity.IdentityRead
+import com.yashj.bifrost.screens.identity.IdentityEdit
+import com.yashj.bifrost.screens.identity.EditIdentitySheet
 import com.yashj.bifrost.screens.identity.ReadListSheet
 import com.yashj.bifrost.nav.IdentityPage
 import com.yashj.bifrost.screens.identity.IdentityScreen
@@ -50,7 +52,7 @@ fun Root(store: AppStore, nav: Nav, photos: Photos?, bursts: Bursts) {
             CompositionLocalProvider(LocalPhotos provides photos, LocalBursts provides bursts) {
                 App(nav, home = { HomeRoot(store, nav, photos) }) { r -> Page(store, nav, r) }
                 val ui by store.ui.collectAsState()
-                Sheets(store, ui.sheet)
+                Sheets(store, nav, ui.sheet)
             }
             BurstLayer(bursts)
             val ui by store.ui.collectAsState()
@@ -71,10 +73,11 @@ private fun Page(store: AppStore, nav: Nav, r: Route) {
 
 /** The open sheet, if any (one at a time). */
 @Composable
-private fun Sheets(store: AppStore, sheet: Sheet?) {
+private fun Sheets(store: AppStore, nav: Nav, sheet: Sheet?) {
     when (sheet) {
         IdentityNew -> NewIdentitySheet(store)
         is IdentityRead -> ReadListSheet(store, sheet)
+        is IdentityEdit -> EditIdentitySheet(store, nav, sheet)
         else -> {}
     }
 }

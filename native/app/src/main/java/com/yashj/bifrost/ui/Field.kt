@@ -54,6 +54,8 @@ fun Field(
     submitIcon: IconName = IconName.Plus,
     /** More than 1: a text area that wraps (web textarea rows). */
     lines: Int = 1,
+    /** What TalkBack (and tests) call the field; the placeholder by default (web aria-label). */
+    label: String = placeholder,
 ) {
     var tfv by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
     // The owner changed the text (cleared after a submit): follow it, caret at the end.
@@ -73,7 +75,7 @@ fun Field(
                     if (r.cut) onCutToast("Cut to $max characters")
                     if (r.text != value) onChange(r.text)
                 },
-                modifier = Modifier.fillMaxWidth().testTag("field").semantics { contentDescription = placeholder },
+                modifier = Modifier.fillMaxWidth().testTag("field").semantics { contentDescription = label },
                 textStyle = txt(16, align = TextAlign.Start),
                 cursorBrush = SolidColor(accent),
                 singleLine = lines == 1,

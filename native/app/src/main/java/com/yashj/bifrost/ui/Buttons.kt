@@ -1,6 +1,19 @@
 package com.yashj.bifrost.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
@@ -43,3 +56,19 @@ fun GhostButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifie
 @Composable
 fun Label(text: String, modifier: Modifier = Modifier) =
     BasicText(text, modifier.padding(top = 14.dp, bottom = 6.dp), style = txt(13, FontWeight.Bold, Mut, androidx.compose.ui.text.style.TextAlign.Start))
+
+/** An on/off switch with its label (web .snd checkbox, role switch). */
+@Composable
+fun Toggle(label: String, on: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier, color: Color = Sky) {
+    val knob by animateFloatAsState(if (on) 1f else 0f, tween(250), label = "toggle")
+    Row(
+        modifier.fillMaxWidth().heightIn(min = 52.dp).semantics(mergeDescendants = true) { contentDescription = label }
+            .toggleable(on, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BasicText(label, Modifier.weight(1f), style = txt(15, FontWeight.SemiBold, align = TextAlign.Start))
+        Box(Modifier.size(50.dp, 30.dp).clip(RoundedCornerShape(15.dp)).background(lerp(Card2, color, knob)).padding(3.dp)) {
+            Box(Modifier.offset(x = 20.dp * knob).size(24.dp).clip(CircleShape).background(Color.White))
+        }
+    }
+}
