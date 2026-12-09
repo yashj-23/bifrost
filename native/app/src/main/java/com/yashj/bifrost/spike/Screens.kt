@@ -3,6 +3,7 @@ package com.yashj.bifrost.spike
 // Home, the section pages and a folder page, with the same content as Yash's phone (docs/perf/look-compare).
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -94,6 +95,14 @@ fun HomeScreen(nav: Nav) {
                 face = Modifier.track(nav, key, s.a, s.b).ghost(nav, key).cached(),
             ) { CardBody(s) }
         }
+        // Test switch: which close animation to try.
+        BasicText(
+            "Close animation: ${nav.closeStyle}  (tap to switch)",
+            Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0xFF1D1E25))
+                .clickable { nav.closeStyle = if (nav.closeStyle == "A") "B" else "A" }
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            style = txt(13, FontWeight.Medium, Ink2),
+        )
         Spacer(Modifier.height(80.dp))
     }
 }

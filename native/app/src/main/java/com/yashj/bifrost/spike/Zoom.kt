@@ -57,10 +57,14 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.graphics.layer.CompositingStrategy as LayerStrategy
 
 val Ease = CubicBezierEasing(.3f, .9f, .3f, 1f)
-/** Yash (2026-12-09): "make it a bit slow so it looks much smoother". Web v0.7.x: 780 / 680. */
-const val PUSH_MS = 900
-const val POP_MS = 780
-const val BLOOM_MS = 1100
+/** Yash (2026-12-09): 900/780 was "too smooth, too slow"; a bit faster. Web v0.7.x: 780 / 680. */
+const val PUSH_MS = 700
+const val POP_MS = 560
+const val BLOOM_MS = 900
+/** Close A eases in and out (the open's ease-out, run backwards, jumped at the start). */
+val CloseEase = CubicBezierEasing(.4f, 0f, .2f, 1f)
+/** Close A: the card snapshot comes back over a longer stretch than on the open, so the landing is soft. */
+private const val CROSS_BACK = .6f
 /** The card snapshot is gone and the page fully shown at this point of the zoom (web: offset .45). */
 private const val CROSS = .45f
 
@@ -73,6 +77,16 @@ sealed interface Screen {
 /** One level of the stack: the screen, the card it grew from, and how far it has grown (0 = card, 1 = full). */
 class Entry(val screen: Screen, val key: String?) {
     val p = Animatable(if (key == null) 1f else 0f)
+    /** Close B: 0 = in place, 1 = dropped away. */
+    val out = Animatable(0f)
+    var closing = false
+}
+
+/** How far the level above covers this one: 1 = fully covering, 0 = gone. */
+private fun cover(above: Entry?): Float = when {
+    above == null -> 0f
+    above.out.value > 0f -> 1f - above.out.value
+    else -> above.p.value
 }
 
 class Nav {
@@ -81,6 +95,8 @@ class Nav {
     val colors = mutableMapOf<String, Pair<Color, Color>>()
     val ghosts = mutableMapOf<String, GraphicsLayer>()
     var busy = false
+    /** Which close Yash is trying: "A" folds back into the card, "B" drops the page away. */
+    var closeStyle by mutableStateOf("A")
     var onMove: (String) -> Unit = {}
     var open: (Screen, String) -> Unit = { _, _ -> }
     var back: () -> Unit = {}
@@ -127,7 +143,12 @@ fun App(nav: Nav) {
         nav.busy = true
         val e = nav.stack.last()
         nav.onMove("close ${e.screen}")
-        scope.launch { e.p.animateTo(0f, tween(POP_MS, easing = Ease)); nav.stack.remove(e); nav.busy = false }
+        e.closing = true
+        scope.launch {
+            if (nav.closeStyle == "B") e.out.animateTo(1f, tween(POP_MS, easing = CloseEase))
+            else e.p.animateTo(0f, tween(POP_MS, easing = CloseEase))
+            nav.stack.remove(e); nav.busy = false
+        }
     }
     nav.open = ::open
     nav.back = ::back
@@ -173,6 +194,16 @@ private fun Level(nav: Nav, e: Entry, above: Entry?, content: @Composable () -> 
                 awaitPointerEventScope { while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() } }
             })
             .graphicsLayer {
+                val o = e.out.value
+                if (o > 0f) {
+                    // Close B: the page drops back and away in place, and the screen below rises to meet you.
+                    clip = false
+                    transformOrigin = TransformOrigin(.5f, .35f)
+                    val s = 1f - .1f * o
+                    scaleX = s; scaleY = s
+                    translationY = o * 48.dp.toPx()
+                    return@graphicsLayer
+                }
                 val r = e.key?.let { nav.cards[it] }
                 val p = e.p.value
                 if (r == null || p >= 1f) { clip = false; return@graphicsLayer }
@@ -188,17 +219,19 @@ private fun Level(nav: Nav, e: Entry, above: Entry?, content: @Composable () -> 
                 val r = e.key?.let { nav.cards[it] } ?: return@drawWithContent
                 val ghost = nav.ghosts[e.key] ?: return@drawWithContent
                 val p = e.p.value
-                if (p >= CROSS || ghost.size.width == 0) return@drawWithContent
+                val cross = if (e.closing) CROSS_BACK else CROSS
+                if (e.out.value > 0f || p >= cross || ghost.size.width == 0) return@drawWithContent
                 val g = Geo(r, p, size.width, size.height)
-                ghost.alpha = 1f - p / CROSS
+                ghost.alpha = 1f - p / cross
                 scale(size.width / ghost.size.width, g.innerH / ghost.size.height, Offset.Zero) { drawLayer(ghost) }
             }
     ) {
         Box(
             Modifier.fillMaxSize().graphicsLayer {
                 compositingStrategy = CompositingStrategy.Offscreen
-                val q = above?.p?.value ?: 0f
-                val own = if (e.key == null) 1f else (e.p.value / CROSS).coerceIn(0f, 1f)
+                val q = cover(above)
+                val cross = if (e.closing) CROSS_BACK else CROSS
+                val own = if (e.key == null) 1f else (e.p.value / cross).coerceIn(0f, 1f) * (1f - e.out.value)
                 alpha = if (q >= 1f) 0f else own * (1f - .75f * q)
                 val s = 1f - .05f * q
                 scaleX = s; scaleY = s

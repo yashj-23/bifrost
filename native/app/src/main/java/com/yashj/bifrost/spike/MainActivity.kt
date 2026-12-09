@@ -24,6 +24,7 @@ class MainActivity : ComponentActivity() {
         Exp.flags = intent.getStringExtra("x") ?: "" // TEMP EXPERIMENT (phone probe)
         probe.attach(window)
         nav.onMove = probe::start
+        intent.getStringExtra("close")?.let { nav.closeStyle = it }
         setContent { App(nav) }
         val runs = intent.getIntExtra("demo", 0)
         if (runs > 0) lifecycleScope.launch { demo(runs) }
