@@ -1,0 +1,86 @@
+package com.yashj.bifrost.feel
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.SoundPool
+import android.os.Handler
+import android.os.Looper
+import android.os.VibrationEffect
+import android.os.VibratorManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import java.io.File
+import java.util.concurrent.ConcurrentHashMap
+
+/** Bump when Synth changes, so the cached WAVs are made again. */
+private const val SOUND_VERSION = 1
+private const val RATE = 44100
+private const val SWELL_MS = 900
+
+/**
+ * SoundPool playing the kit from `cacheDir/sounds`. The WAVs are rendered once, in the background, on first start;
+ * a sound asked for before it is loaded is skipped (never waited for).
+ */
+class SoundPoolPlayer(context: Context, scope: CoroutineScope) : SoundPlayer {
+    private val pool = SoundPool.Builder()
+        .setMaxStreams(6)
+        .setAudioAttributes(
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build(),
+        )
+        .build()
+    private val ready = ConcurrentHashMap<String, Int>()
+    private val loading = ConcurrentHashMap<Int, String>()
+    private val main = Handler(Looper.getMainLooper())
+
+    init {
+        pool.setOnLoadCompleteListener { _, id, status -> loading.remove(id)?.let { if (status == 0) ready[it] = id } }
+        val dir = File(context.cacheDir, "sounds")
+        scope.launch(Dispatchers.IO) {
+            dir.mkdirs()
+            val wanted = SoundName.entries.map { it.name } + "Swell"
+            for (name in wanted) {
+                val file = File(dir, "$name-v$SOUND_VERSION.wav")
+                if (!file.exists()) {
+                    val pcm = if (name == "Swell") Synth.swell(SWELL_MS, RATE) else Synth.render(SoundName.valueOf(name), RATE)
+                    val tmp = File(dir, "${file.name}.tmp")
+                    tmp.writeBytes(Synth.wav(pcm, RATE))
+                    tmp.renameTo(file)
+                }
+                loading[pool.load(file.path, 1)] = name
+            }
+            dir.listFiles { f -> !f.name.endsWith("-v$SOUND_VERSION.wav") }?.forEach { it.delete() }
+        }
+    }
+
+    override fun play(name: SoundName) {
+        ready[name.name]?.let { pool.play(it, 1f, 1f, 1, 0, 1f) }
+    }
+
+    override fun swell(): () -> Unit {
+        val id = ready["Swell"] ?: return {}
+        val stream = pool.play(id, 1f, 1f, 2, 0, 1f)
+        if (stream == 0) return {}
+        return {
+            // A 120 ms fade, as the web's linearRamp to 0, so letting go never clicks.
+            for (step in 1..4) main.postDelayed({ pool.setVolume(stream, 1f - step / 4f, 1f - step / 4f) }, step * 30L)
+            main.postDelayed({ pool.stop(stream) }, 130)
+        }
+    }
+}
+
+class VibratorHaptics(context: Context) : Haptics {
+    private val vibrator = context.getSystemService(VibratorManager::class.java).defaultVibrator
+
+    override fun pattern(ms: LongArray): () -> Unit {
+        // Android's waveform starts with a wait: 0, then the web's on/off pattern.
+        vibrator.vibrate(VibrationEffect.createWaveform(longArrayOf(0) + ms, -1))
+        return { vibrator.cancel() }
+    }
+}
+
+fun androidFeel(context: Context, scope: CoroutineScope): Feel =
+    FeelCore(SoundPoolPlayer(context.applicationContext, scope), VibratorHaptics(context.applicationContext))

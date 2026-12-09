@@ -6,7 +6,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
+import com.yashj.bifrost.app.BifrostApp
 import com.yashj.bifrost.debug.Exp
+import com.yashj.bifrost.feel.Moment
+import com.yashj.bifrost.feel.androidFeel
 import com.yashj.bifrost.debug.Probe
 import com.yashj.bifrost.debug.TAG
 import com.yashj.bifrost.data.MediaStoreBackupDir
@@ -17,7 +20,9 @@ import com.yashj.bifrost.debug.demo
 import com.yashj.bifrost.nav.App
 import com.yashj.bifrost.nav.Nav
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.io.File
 import java.time.Instant
 import java.time.ZoneId
 
@@ -33,7 +38,15 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         Exp.flags = intent.getStringExtra("x") ?: ""
         probe.attach(window)
-        nav.onMove = probe::start
+        val feel = androidFeel(this, (application as BifrostApp).scope)
+        nav.onMove = { move ->
+            probe.start(move)
+            feel.play(if (move.startsWith("open")) Moment.Open else Moment.Close)
+        }
+        lifecycleScope.launch {
+            delay(3000)
+            Log.i(TAG, "sounds ${File(cacheDir, "sounds").list()?.sorted()}")
+        }
         intent.getStringExtra("close")?.let { nav.closeStyle = it }
         setContent { App(nav) }
         val runs = intent.getIntExtra("demo", 0)
