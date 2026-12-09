@@ -15,5 +15,5 @@ for p in glob.glob(sys.argv[1]+'/*.xml'):
     s=open(p).read(); m=re.search(r'tests="(\d+)" failures="(\d+)"',s)
     if m: t+=int(m[1]); f+=int(m[2])
     for m in re.finditer(r'<testcase name="([^"]+)"[^>]*>\s*<failure[^>]*>([^\n]{0,240})',s): print('FAIL',m[1],'::',m[2])
-print(f'tests {t}, failures {f}')
+print(f'tests {t}, failures {f}'); sys.exit(1 if f or not t else 0)
 PY

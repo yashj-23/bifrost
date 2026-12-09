@@ -1,0 +1,117 @@
+package com.yashj.bifrost.screens.identity
+
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
+import com.yashj.bifrost.TestApp
+import com.yashj.bifrost.domain.NewIdentity
+import com.yashj.bifrost.domain.createIdentity
+import com.yashj.bifrost.domain.ticksOf
+import com.yashj.bifrost.feel.Moment
+import com.yashj.bifrost.nav.IdentityPage
+import com.yashj.bifrost.nav.Section
+import com.yashj.bifrost.nav.SectionId
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+// An identity, level 3 (web IdentityPage.test.tsx).
+class IdentityPageTest {
+    @get:Rule val rule = createComposeRule()
+
+    private fun open(name: String, f: (com.yashj.bifrost.domain.AppState) -> com.yashj.bifrost.domain.AppState = { it }): Pair<TestApp, String> {
+        val app = TestApp(rule, f)
+        val id = app.s.identities.first { it.name == name }.id
+        app.open(Section(SectionId.Identity), IdentityPage(id))
+        return app to id
+    }
+
+    private fun tile(name: String) = rule.onNodeWithContentDescription("$name:", substring = true)
+
+    private fun hold(name: String, ms: Long = 700) {
+        tile(name).performScrollTo().performTouchInput { down(center); advanceEventTime(ms); up() }
+        rule.mainClock.advanceTimeBy(ms)
+        rule.waitForIdle()
+    }
+
+    @Test fun pageShowsHeaderIamDayAndTiles() {
+        val (app, id) = open("Independent Engineer")
+        val i = app.s.identities.first { it.id == id }
+        rule.onNodeWithText("Coding · identity").assertIsDisplayed()
+        rule.onNodeWithText(i.iam).assertIsDisplayed()
+        rule.onNodeWithText("Day 0 · best 0", substring = true).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(i.lists.behavior[0], substring = true).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test fun holdTile650msTicksToday() {
+        val (app, id) = open("Independent Engineer")
+        hold("Choice")
+        assertEquals(listOf(false, true, false, false), ticksOf(app.s, id, app.today))
+        assertTrue(Moment.On in app.feel.played)
+        rule.onNodeWithText("Day 1 · best 1", substring = true).performScrollTo().assertIsDisplayed()
+    }
+
+    @Test fun holdAgainUnticks() {
+        val (app, id) = open("Independent Engineer")
+        hold("Thought"); hold("Thought")
+        assertEquals(listOf(false, false, false, false), ticksOf(app.s, id, app.today))
+        assertTrue(Moment.Off in app.feel.played)
+    }
+
+    @Test fun shortPressDoesNotTick() {
+        val (app, id) = open("Independent Engineer")
+        hold("Thought", ms = 300)
+        assertEquals(listOf(false, false, false, false), ticksOf(app.s, id, app.today))
+        assertEquals(app.feel.holds, app.feel.stops) // the hold sound stopped
+    }
+
+    @Test fun doubleTapOpensFullList() {
+        val (app, id) = open("Independent Engineer")
+        val lines = app.s.identities.first { it.id == id }.lists.behavior
+        tile("Behavior").performScrollTo().performTouchInput { click(center); advanceEventTime(120); click(center) }
+        rule.waitForIdle()
+        rule.onNodeWithText("Behaviors").assertIsDisplayed()
+        for (l in lines) rule.onNodeWithText(l).assertIsDisplayed()
+    }
+
+    @Test fun fourthTickShowsFullFlowerLine() {
+        val (app, _) = open("Independent Engineer")
+        for (n in listOf("Thought", "Choice", "Behavior")) hold(n)
+        assertFalse(app.store.ui.value.toasts.any { it.text == FULL_FLOWER })
+        hold("Feeling")
+        assertTrue(app.store.ui.value.toasts.any { it.text == FULL_FLOWER })
+        assertTrue(Moment.Done in app.feel.played)
+    }
+
+    // Review Focus 2: an identity created today: earlier days are "not started" (faint), never slipped; Day 0.
+    @Test fun newIdentityMonthIsFaintBeforeStart() {
+        open("New One") { s ->
+            val area = s.areas.first().id
+            createIdentity(s, NewIdentity("New One", "", area, null), java.time.Instant.parse("2026-12-10T09:00:00Z"))
+        }
+        rule.onNodeWithText("Day 0 · best 0", substring = true).performScrollTo().assertIsDisplayed()
+        val cal = rule.onNode(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf("Last 31 days")))
+        val desc = cal.fetchSemanticsNode().config[SemanticsProperties.StateDescription]
+        assertTrue(desc, "Wed 9 Dec · not started" in desc)
+        assertFalse(desc, "Slipped" in desc.substringBefore("Thu 10 Dec"))
+    }
+
+    // Review Focus 4: holding a tile, then scrolling away mid-hold, cancels it: no tick, and the hold sound stops.
+    @Test fun scrollCancelsHold() {
+        val (app, id) = open("Independent Engineer")
+        tile("Thought").performScrollTo().performTouchInput {
+            down(center); advanceEventTime(100); moveBy(androidx.compose.ui.geometry.Offset(0f, -150f)); advanceEventTime(700); up()
+        }
+        rule.mainClock.advanceTimeBy(800); rule.waitForIdle()
+        assertEquals(listOf(false, false, false, false), ticksOf(app.s, id, app.today))
+        assertEquals(app.feel.holds, app.feel.stops)
+    }
+}

@@ -15,9 +15,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.yashj.bifrost.domain.DayLevel
 
-/** A day is drawn faint when it is before the start or not active (web DotGrid faint()). */
-private fun faint(d: DayLevel) = d.beforeStart || !d.active
-
 /**
  * The streak grid (web DotGrid.tsx, .mg / .hcal): 7 to a row, one cell per day in 5 shades of the colour, the last
  * (today) ringed. One Canvas, so a grid of 35 days is one draw.

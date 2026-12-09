@@ -30,6 +30,7 @@ import com.yashj.bifrost.ui.Bursts
 import com.yashj.bifrost.ui.ProvideFontCap
 import com.yashj.bifrost.ui.txt
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.drop
 
 // Bifrost Next. Loads the saved document, then shows Home. Probe extras: --ei demo N (run the move list N times),
 // --es x <flags> (switch effects off), --es close A|B.
@@ -70,6 +71,8 @@ class MainActivity : ComponentActivity() {
                     b.store.feel.play(if (move.startsWith("open")) Moment.Open else Moment.Close)
                 }
                 lifecycle.addObserver(b.clock)
+                // Every change of the document (a tick, an edit) is timed too, as "act".
+                launch { b.store.state.drop(1).collect { probe.start("act") } }
             }
             boot = b
             val runs = intent.getIntExtra("demo", 0)

@@ -14,6 +14,10 @@ import com.yashj.bifrost.nav.Route
 import com.yashj.bifrost.nav.Section
 import com.yashj.bifrost.nav.SectionId
 import com.yashj.bifrost.screens.identity.IdentityNew
+import com.yashj.bifrost.screens.identity.IdentityRead
+import com.yashj.bifrost.screens.identity.ReadListSheet
+import com.yashj.bifrost.nav.IdentityPage
+import com.yashj.bifrost.screens.identity.IdentityScreen
 import com.yashj.bifrost.screens.identity.IdentitySection
 import com.yashj.bifrost.screens.identity.NewIdentitySheet
 import com.yashj.bifrost.ui.LocalBursts
@@ -60,6 +64,7 @@ fun Root(store: AppStore, nav: Nav, photos: Photos?, bursts: Bursts) {
 private fun Page(store: AppStore, nav: Nav, r: Route) {
     when {
         r == Section(SectionId.Identity) -> IdentitySection(store, nav)
+        r is IdentityPage -> IdentityScreen(store, nav, r.id)
         r is Section -> SectionPlaceholder(r.s, nav)
     }
 }
@@ -69,6 +74,7 @@ private fun Page(store: AppStore, nav: Nav, r: Route) {
 private fun Sheets(store: AppStore, sheet: Sheet?) {
     when (sheet) {
         IdentityNew -> NewIdentitySheet(store)
+        is IdentityRead -> ReadListSheet(store, sheet)
         else -> {}
     }
 }

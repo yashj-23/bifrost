@@ -1,0 +1,163 @@
+package com.yashj.bifrost.screens.identity
+
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.yashj.bifrost.app.AppStore
+import com.yashj.bifrost.domain.Id
+import com.yashj.bifrost.domain.allIdentityDays
+import com.yashj.bifrost.domain.identityDays
+import com.yashj.bifrost.domain.streakStats
+import com.yashj.bifrost.domain.ticksOf
+import com.yashj.bifrost.domain.tileLines
+import com.yashj.bifrost.domain.toggleTick
+import com.yashj.bifrost.feel.Moment
+import com.yashj.bifrost.nav.Nav
+import com.yashj.bifrost.screens.PageFrame
+import com.yashj.bifrost.ui.Card
+import com.yashj.bifrost.ui.Chip
+import com.yashj.bifrost.ui.FlowerCalendar
+import com.yashj.bifrost.ui.LocalBursts
+import com.yashj.bifrost.ui.LocalPhotos
+import com.yashj.bifrost.ui.Mut
+import com.yashj.bifrost.ui.PhotoRing
+import com.yashj.bifrost.ui.TickTile
+import com.yashj.bifrost.ui.hex
+import com.yashj.bifrost.ui.txt
+
+val TICK_NAMES = listOf("Thought", "Choice", "Behavior", "Feeling")
+const val FULL_FLOWER = "All 4 ticks. Today is a full flower."
+private val MONTHS = listOf("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+
+/**
+ * An identity, level 3 (web IdentityPage.tsx, APP-GUIDE §6b), top to bottom: the header, chips for the other
+ * identities of the area (a tap swaps the page with a crossfade, same depth), the photo ring with today's 4 ticks,
+ * the "I am" sentence, the month of flowers with Day N, tonight's 4 hold tiles, and the way into the lists (Edit).
+ */
+@Composable
+fun IdentityScreen(store: AppStore, nav: Nav, id: Id) {
+    var shown by rememberSaveable { mutableStateOf(id) }
+    Crossfade(shown, animationSpec = tween(250), label = "identity") { cur -> IdentityBody(store, nav, cur) { shown = it } }
+}
+
+@Composable
+private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Unit) {
+    val s by store.state.collectAsState()
+    val today by store.today.collectAsState()
+    val i = s.identities.firstOrNull { it.id == id } ?: return
+    val zone = store.zone()
+    val area = s.areas.firstOrNull { it.id == i.areaId && !it.archived }
+    val siblings = if (area == null) emptyList() else s.identities.filter { it.areaId == area.id && !it.archived }.sortedBy { it.order }
+    val ticks = ticksOf(s, id, today)
+    val stats = remember(s, today) { streakStats(allIdentityDays(s, id, today, zone), s.settings.streakMinTicks, today) }
+    val days = remember(s, today) { identityDays(s, id, today, zone) }
+    val lines = tileLines(i)
+    val color = hex(i.color)
+    val bursts = LocalBursts.current
+    var todayAt by remember { mutableStateOf<Offset?>(null) }
+
+    fun tick(k: Int) {
+        val on = !ticks[k]
+        store.act(important = true) { st -> toggleTick(st, id, k, today) }
+        if (!on) { store.feel.play(Moment.Off); return }
+        todayAt?.let { bursts.fire(it, color) }
+        if (ticks.count { it } == 3) { store.feel.play(Moment.Done); store.toast(FULL_FLOWER) } else store.feel.play(Moment.On)
+    }
+
+    PageFrame(color, "${area?.name ?: "Other"} · identity", i.name, onBack = { nav.pop() }) {
+        if (siblings.size >= 2) {
+            FlowRow(Modifier.padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (o in siblings) Chip(o.name.substringBefore(' '), o.id == id, { if (o.id != id) onSwitch(o.id) }, color = hex(o.color))
+            }
+        }
+        Column(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(210.dp)) {
+                PhotoRing(ticks, color, i.photoId, LocalPhotos.current, Modifier.size(210.dp), width = 9f, inset = 26.dp)
+                val at = listOf(Alignment.TopEnd to Offset(14f, 4f), Alignment.BottomEnd to Offset(14f, -4f), Alignment.BottomStart to Offset(-18f, -4f), Alignment.TopStart to Offset(-14f, 4f))
+                for ((k, n) in TICK_NAMES.withIndex()) {
+                    val (al, o) = at[k]
+                    BasicText(n, Modifier.align(al).offset(o.x.dp, o.y.dp), style = txt(12, FontWeight.SemiBold, if (ticks[k]) color else Mut))
+                }
+            }
+            if (i.iam.isNotBlank()) BasicText(i.iam, Modifier.padding(top = 12.dp).widthIn(max = 300.dp), style = txt(16, color = Color(0xD0FFFFFF)))
+        }
+        // The month (web .month.glow): the colour glows up from below the card.
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Card)
+                .glowFromBelow(color.copy(alpha = .7f))
+                .padding(start = 14.dp, end = 14.dp, top = 16.dp, bottom = 14.dp),
+        ) {
+            Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 10.dp), verticalAlignment = Alignment.Bottom) {
+                BasicText(MONTHS[today.substring(5, 7).toInt() - 1], Modifier.weight(1f), style = txt(15, FontWeight.Bold, align = TextAlign.Start))
+                BasicText("Day ${stats.current} · best ${stats.best}", style = txt(13, color = Mut))
+            }
+            FlowerCalendar(days, color, today, onToday = { todayAt = it })
+        }
+        BasicText("Tonight's check-in · hold to tick · double-tap to read all", Modifier.padding(start = 6.dp, top = 8.dp), style = txt(12.5f, FontWeight.SemiBold, Mut, TextAlign.Start))
+        for (row in 0..1) {
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (k in row * 2..row * 2 + 1) {
+                    TickTile(
+                        TICK_NAMES[k], lines[k], (LISTS[k].second(i).count { it.isNotBlank() } - 1).coerceAtLeast(0), ticks[k], color,
+                        hold = store.feel::hold, onHold = { tick(k) },
+                        onDoubleTap = { store.feel.play(Moment.Open); store.openSheet(IdentityRead(id, k)) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+        }
+        // The way into the lists (web .cue).
+        Row(
+            Modifier.padding(top = 8.dp).fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(22.dp)).background(Color(0x08FFFFFF))
+                .clickable { store.openSheet(IdentityEdit(id)) }.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                BasicText("Thoughts, choices, behaviors", style = txt(14.5f, FontWeight.SemiBold, align = TextAlign.Start))
+                BasicText("Read or edit everything for this identity", style = txt(12.5f, color = Mut, align = TextAlign.Start))
+            }
+            BasicText("Edit", Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0x12FFFFFF)).padding(horizontal = 12.dp, vertical = 8.dp), style = txt(13, FontWeight.SemiBold))
+        }
+    }
+}
+
+/** Web .glow: radial-gradient(115% 85% at 50% 125%, colour, transparent 62%), drawn behind the content. */
+fun Modifier.glowFromBelow(c: Color): Modifier = this.drawBehind {
+    val center = Offset(size.width / 2, size.height * 1.25f)
+    val rx = size.width * 1.15f
+    scale(1f, size.height * .85f / rx, center) {
+        drawCircle(Brush.radialGradient(0f to c, .62f to Color.Transparent, center = center, radius = rx), rx, center)
+    }
+}
