@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+
 package com.yashj.bifrost.ui
 
 // The look, copied from the web app's CSS (PageCard.css, GlassFolder.css, tokens.css): glow cards and glass folders.
@@ -7,6 +9,7 @@ import com.yashj.bifrost.debug.Exp
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -194,9 +197,14 @@ fun GlassFolder(
     a: Color, count: String, name: String, line: String, onClick: () -> Unit, modifier: Modifier = Modifier, body: Modifier = Modifier,
     /** Identity photos (colour, photo id) shown as round papers in place of the middle sheet (web GlassFolder pics). */
     pics: List<Pair<Color, String?>>? = null,
+    /** A long press: the folder's menu (web onMenu). */
+    onLongClick: (() -> Unit)? = null,
 ) {
     val source = remember { MutableInteractionSource() }
-    Column(modifier.clickable(source, indication = null, onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(
+        modifier.combinedClickable(source, indication = null, onLongClickLabel = if (onLongClick != null) "Folder menu" else null, onLongClick = onLongClick, onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         // The body is one cached picture, with room below for the glow so nothing is cut off at its edge.
         BoxWithConstraints(body.fillMaxWidth().height(132.dp + GLOW)) {
             val w = maxWidth
@@ -228,17 +236,18 @@ fun GlassFolder(
             }
         }
         BasicText(name, Modifier.offset(y = -GLOW + 10.dp), style = txt(16, FontWeight.SemiBold))
-        BasicText(line, Modifier.offset(y = -GLOW + 10.dp).padding(top = 4.dp).width(150.dp), style = txt(12, color = Mut))
+        BasicText(line, Modifier.offset(y = -GLOW + 10.dp).padding(top = 4.dp).width(150.dp), style = txt(12, color = Mut), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 
 /** The dashed "New …" folder (web .fd.new). */
 @Composable
-fun NewFolder(label: String, modifier: Modifier, onClick: () -> Unit) {
+fun NewFolder(label: String, modifier: Modifier, sub: String? = null, onClick: () -> Unit) {
     Column(modifier.clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.padding(top = 48.dp).fillMaxWidth().height(84.dp).border(1.5.dp, Color(0x22FFFFFF), RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
             Icon(IconName.Plus)
         }
         BasicText(label, Modifier.padding(top = 10.dp), style = txt(16, FontWeight.SemiBold))
+        if (sub != null) BasicText(sub, Modifier.padding(top = 2.dp), style = txt(13, color = Mut))
     }
 }

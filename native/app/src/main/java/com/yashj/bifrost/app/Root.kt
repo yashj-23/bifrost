@@ -56,12 +56,15 @@ fun HomeRoot(store: AppStore, nav: Nav, photos: Photos?) {
 fun Root(store: AppStore, nav: Nav, photos: Photos?, bursts: Bursts) {
     nav.sheetOpen = { store.ui.value.sheet != null }
     nav.closeSheet = store::closeSheet
+    nav.overlayOpen = { store.ui.value.player != null }
+    nav.closeOverlay = { store.feel.play(com.yashj.bifrost.feel.Moment.Close); store.closePlayer() }
     ProvideFontCap {
         Box(Modifier.fillMaxSize()) {
             CompositionLocalProvider(LocalPhotos provides photos, LocalBursts provides bursts) {
                 App(nav, home = { HomeRoot(store, nav, photos) }) { r -> Page(store, nav, r) }
                 val ui by store.ui.collectAsState()
                 Sheets(store, nav, ui.sheet)
+                ui.player?.let { com.yashj.bifrost.screens.player.Player(store, it) }
             }
             BurstLayer(bursts)
             val ui by store.ui.collectAsState()
@@ -77,7 +80,12 @@ private fun Page(store: AppStore, nav: Nav, r: Route) {
         r == Section(SectionId.Identity) -> IdentitySection(store, nav)
         r is IdentityPage -> IdentityScreen(store, nav, r.id)
         r == Section(SectionId.Streaks) -> StreaksSection(store, nav)
+        r == Section(SectionId.Overview) -> com.yashj.bifrost.screens.cards.OverviewSection(store, nav)
+        r == Section(SectionId.Playbook) -> com.yashj.bifrost.screens.cards.PlaybookSection(store, nav)
         r == Section(SectionId.Todo) -> com.yashj.bifrost.screens.todo.TodoSection(store, nav)
+        r is com.yashj.bifrost.nav.Folder -> com.yashj.bifrost.screens.cards.CardsPage(store, nav, r.id)
+        r == com.yashj.bifrost.nav.Notes -> com.yashj.bifrost.screens.cards.NotesPage(store, nav)
+        r == com.yashj.bifrost.nav.Priorities -> com.yashj.bifrost.screens.cards.PrioritiesPage(store, nav)
         r == com.yashj.bifrost.nav.Routines -> com.yashj.bifrost.screens.todo.RoutinesPage(store, nav)
         r is com.yashj.bifrost.nav.Area -> com.yashj.bifrost.screens.todo.AreaPage(store, nav, r.id)
         r is Streak -> BigStreak(store, nav, r.id, r.isRoutine)
@@ -97,6 +105,13 @@ private fun Sheets(store: AppStore, nav: Nav, sheet: Sheet?) {
         is com.yashj.bifrost.screens.todo.AreaEdit -> com.yashj.bifrost.screens.todo.EditAreaSheet(store, nav, sheet)
         com.yashj.bifrost.screens.todo.SortIt -> com.yashj.bifrost.screens.todo.SortSheet(store)
         DumpIt -> com.yashj.bifrost.screens.home.DumpItSheet(store)
+        is com.yashj.bifrost.screens.cards.PriorityRemove -> com.yashj.bifrost.screens.cards.PriorityRemoveSheet(store, sheet)
+        is com.yashj.bifrost.screens.cards.FolderEdit -> com.yashj.bifrost.screens.cards.FolderEditSheet(store, nav, sheet)
+        is com.yashj.bifrost.screens.cards.CardEdit -> com.yashj.bifrost.screens.cards.CardSheet(store, sheet)
+        com.yashj.bifrost.screens.cards.OverviewAdd -> com.yashj.bifrost.screens.cards.OverviewAddSheet(store)
+        com.yashj.bifrost.screens.cards.NoteNew -> com.yashj.bifrost.screens.cards.NoteNewSheet(store)
+        is com.yashj.bifrost.screens.cards.FolderNew -> com.yashj.bifrost.screens.cards.FolderNewSheet(store, sheet)
+        is com.yashj.bifrost.screens.cards.FolderMenu -> com.yashj.bifrost.screens.cards.FolderMenuSheet(store, nav, sheet)
         is com.yashj.bifrost.screens.todo.StepMenu -> com.yashj.bifrost.screens.todo.StepMenuSheet(store, sheet)
         else -> {}
     }
