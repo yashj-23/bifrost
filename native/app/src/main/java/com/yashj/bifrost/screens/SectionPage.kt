@@ -24,12 +24,12 @@ import com.yashj.bifrost.ui.txt
 
 /** A zoomed-in page: its colour's faint wash at the top, the top bar, an optional intro line, then the content, scrolling. */
 @Composable
-fun PageFrame(color: Color, small: String, title: String, onBack: () -> Unit, intro: String? = null, content: @Composable ColumnScope.() -> Unit) {
+fun PageFrame(color: Color, small: String, title: String, onBack: () -> Unit, intro: String? = null, right: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
     Column(
         Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(mix(color, Color(0xFF0B0B0E), .06f), Bg)))
             .verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
     ) {
-        TopBar(small, title, onBack = onBack, edge = 2.dp)
+        TopBar(small, title, onBack = onBack, edge = 2.dp, right = right)
         if (intro != null) BasicText(intro, Modifier.padding(top = 2.dp, bottom = 18.dp), style = txt(14, color = Mut, align = TextAlign.Start))
         content()
         Spacer(Modifier.height(80.dp))

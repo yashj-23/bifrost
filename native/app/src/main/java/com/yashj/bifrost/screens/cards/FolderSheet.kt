@@ -49,3 +49,41 @@ fun FolderNewSheet(store: AppStore, sheet: FolderNew) {
         }
     }
 }
+
+/**
+ * Edit folder (web FolderSheet.tsx): rename, recolour, Delete (asks once). Deleting takes the folder's whole tree, pops
+ * every open page of it, and toasts "Folder deleted" with Undo.
+ */
+@Composable
+fun FolderEditSheet(store: AppStore, nav: com.yashj.bifrost.nav.Nav, sheet: FolderEdit) {
+    val folder = remember { store.state.value.folders.firstOrNull { it.id == sheet.id } } ?: return
+    var name by remember { mutableStateOf(folder.name) }
+    var color by remember { mutableStateOf(folder.color) }
+    var confirming by remember { mutableStateOf(false) }
+    fun save() {
+        if (name.isBlank()) return
+        store.act(important = true) { com.yashj.bifrost.domain.editFolder(it, folder.id, com.yashj.bifrost.domain.FolderPatch(name, color)) }
+        store.closeSheet()
+    }
+    fun delete() {
+        val gone = com.yashj.bifrost.domain.withDescendants(store.state.value, folder.id).toSet()
+        store.closeSheet()
+        nav.popWhile { it is com.yashj.bifrost.nav.Folder && it.id in gone }
+        store.feel.play(com.yashj.bifrost.feel.Moment.Off)
+        store.actUndoable("Folder deleted") { com.yashj.bifrost.domain.removeFolderWithUndo(it, folder.id) }
+    }
+    com.yashj.bifrost.ui.Sheet(onClose = store::closeSheet, title = "Edit folder") {
+        Label("Name")
+        Field(name, LIMITS.NAME, { name = it }, store::toastOnce, "e.g. Ideas", accent = hex(color), label = "Folder name")
+        Label("Colour")
+        Swatches(color, { color = it })
+        GhostButton(
+            if (confirming) "Delete ${folder.name} and everything in it?" else "Delete folder",
+            { if (confirming) delete() else confirming = true }, Modifier.fillMaxWidth().padding(top = 14.dp), color = Danger,
+        )
+        Row(Modifier.fillMaxWidth().padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            GhostButton("Cancel", store::closeSheet, Modifier.weight(1f))
+            SolidButton("Save", ::save, Modifier.weight(1f), enabled = name.isNotBlank())
+        }
+    }
+}
