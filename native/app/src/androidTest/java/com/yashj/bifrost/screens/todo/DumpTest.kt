@@ -147,12 +147,4 @@ class DumpTest {
         assertTrue(app.store.ui.value.toasts.any { it.text == "In your brain dump" })
     }
 
-    @Test fun fabHoldSaysSettingsComeNext() {
-        val app = TestApp(rule)
-        rule.onNodeWithContentDescription("Quick capture. Hold for settings").performTouchInput { down(center); advanceEventTime(800); up() }
-        rule.mainClock.advanceTimeBy(800)
-        rule.waitForIdle()
-        assertTrue(app.store.ui.value.toasts.any { it.text == "Settings come in the next build" })
-        assertNull(app.store.ui.value.sheet)
-    }
 }

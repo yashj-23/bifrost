@@ -48,13 +48,18 @@ fun HomeRoot(store: AppStore, nav: Nav, photos: Photos?) {
     val s by store.state.collectShown()
     val today by store.today.collectShown()
     val m = remember(s, today) { homeModel(s, today, store.zone()) }
-    HomeScreen(m, nav, photos, onCapture = { store.feel.play(Moment.Open); store.openSheet(DumpIt) }, onSettings = { store.feel.play(Moment.HoldStart); store.toast("Settings come in the next build") })
+    HomeScreen(m, nav, photos, onCapture = { store.feel.play(Moment.Open); store.openSheet(DumpIt) }, onSettings = { store.feel.play(Moment.Open); store.openSheet(com.yashj.bifrost.screens.settings.Settings) })
 }
 
 /** The whole app: the zoom stack, then the confetti and the toast over everything. */
 @Composable
 fun Root(store: AppStore, nav: Nav, photos: Photos?, bursts: Bursts) {
     nav.sheetOpen = { store.ui.value.sheet != null }
+    // The Settings switches reach the sounds and buzzes as soon as they change.
+    val settings = store.state.collectAsState().value.settings
+    androidx.compose.runtime.LaunchedEffect(settings.sound, settings.volume, settings.vibration) {
+        store.feel.prefs(com.yashj.bifrost.feel.FeelPrefs(settings.sound, settings.volume.toFloat(), settings.vibration))
+    }
     nav.closeSheet = store::closeSheet
     ProvideFontCap {
         Box(Modifier.fillMaxSize()) {
@@ -102,6 +107,7 @@ private fun Sheets(store: AppStore, nav: Nav, sheet: Sheet?) {
         is com.yashj.bifrost.screens.todo.AreaEdit -> com.yashj.bifrost.screens.todo.EditAreaSheet(store, nav, sheet)
         com.yashj.bifrost.screens.todo.SortIt -> com.yashj.bifrost.screens.todo.SortSheet(store)
         DumpIt -> com.yashj.bifrost.screens.home.DumpItSheet(store)
+        com.yashj.bifrost.screens.settings.Settings -> com.yashj.bifrost.screens.settings.SettingsSheet(store)
         is com.yashj.bifrost.screens.cards.PriorityRemove -> com.yashj.bifrost.screens.cards.PriorityRemoveSheet(store, sheet)
         is com.yashj.bifrost.screens.cards.FolderEdit -> com.yashj.bifrost.screens.cards.FolderEditSheet(store, nav, sheet)
         is com.yashj.bifrost.screens.cards.CardEdit -> com.yashj.bifrost.screens.cards.CardSheet(store, sheet)

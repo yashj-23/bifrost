@@ -56,17 +56,17 @@ class SoundPoolPlayer(context: Context, scope: CoroutineScope) : SoundPlayer {
         }
     }
 
-    override fun play(name: SoundName) {
-        ready[name.name]?.let { pool.play(it, 1f, 1f, 1, 0, 1f) }
+    override fun play(name: SoundName, volume: Float) {
+        ready[name.name]?.let { pool.play(it, volume, volume, 1, 0, 1f) }
     }
 
-    override fun swell(): () -> Unit {
+    override fun swell(volume: Float): () -> Unit {
         val id = ready["Swell"] ?: return {}
-        val stream = pool.play(id, 1f, 1f, 2, 0, 1f)
+        val stream = pool.play(id, volume, volume, 2, 0, 1f)
         if (stream == 0) return {}
         return {
             // A 120 ms fade, as the web's linearRamp to 0, so letting go never clicks.
-            for (step in 1..4) main.postDelayed({ pool.setVolume(stream, 1f - step / 4f, 1f - step / 4f) }, step * 30L)
+            for (step in 1..4) main.postDelayed({ val v = volume * (1f - step / 4f); pool.setVolume(stream, v, v) }, step * 30L)
             main.postDelayed({ pool.stop(stream) }, 130)
         }
     }
@@ -90,6 +90,8 @@ private class OffMainFeel(private val core: Feel) : Feel {
     private val handler = Handler(android.os.HandlerThread("feel").apply { start() }.looper)
 
     override fun play(m: Moment) { handler.post { core.play(m) } }
+
+    override fun prefs(p: FeelPrefs) = core.prefs(p)
 
     override fun hold(): () -> Unit {
         var stop: (() -> Unit)? = null
