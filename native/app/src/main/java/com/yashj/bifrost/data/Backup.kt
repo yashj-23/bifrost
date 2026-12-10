@@ -7,7 +7,10 @@ import com.yashj.bifrost.domain.DayKey
 import com.yashj.bifrost.domain.NewerSchema
 import com.yashj.bifrost.domain.iso
 import com.yashj.bifrost.domain.migrate
+import com.yashj.bifrost.domain.decodeValid
+import com.yashj.bifrost.domain.Repaired
 import com.yashj.bifrost.domain.repairDoc
+import com.yashj.bifrost.domain.tidy
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -20,7 +23,7 @@ import java.util.Base64
 // size, JSON, app tag, schema version, migrate, structural repair with text cuts, photos.
 
 private const val MB = 1024L * 1024
-private const val MAX_FILE = 30 * MB
+const val MAX_FILE = 30 * MB
 private const val MAX_PHOTO = 2 * MB
 
 private val PHOTO_URL = Regex("^data:image/(jpeg|png);base64,([A-Za-z0-9+/]*={0,2})$")
@@ -84,7 +87,10 @@ fun readBackup(text: String, sizeBytes: Long, now: Instant): ReadResult {
         return ReadResult.Err(ReadError.Invalid)
     }
     // 5. Structural repair: unknown keys stripped, broken entries dropped, long text cut.
-    val repaired = repairDoc(migrated, now) ?: return ReadResult.Err(ReadError.Invalid)
+    // A sound document decodes in one go, as load() does; only a damaged one is repaired entry by entry, which
+    // took over a second for the 3-year file on the M13.
+    val repaired = decodeValid(migrated)?.let { s -> mutableListOf<String>().let { f -> Repaired(tidy(s, f), f) } }
+        ?: repairDoc(migrated, now) ?: return ReadResult.Err(ReadError.Invalid)
     val fixes = repaired.fixes.toMutableList()
 
     // Photos: only real JPEG/PNG data URLs up to 2 MB.

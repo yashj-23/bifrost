@@ -38,7 +38,8 @@ class AppStore(
     private val clock: () -> Instant,
     val zone: () -> ZoneId,
     private val scope: CoroutineScope,
-    private val daily: DailyJobs? = null,
+    /** The files the daily jobs and a restore touch; null in screen tests. */
+    val daily: DailyJobs? = null,
 ) {
     private val _state = MutableStateFlow(initial)
     val state: StateFlow<AppState> = _state.asStateFlow()
@@ -124,6 +125,14 @@ class AppStore(
                 BackupRun.Skipped -> Unit
             }
         }
+    }
+
+    /** Puts a whole new document in (a restore) and writes it now. */
+    suspend fun replace(s: AppState) {
+        _state.value = s
+        _today.value = dayNow()
+        saver.important()
+        saver.flush()
     }
 
     /** Work that must outlive the screen that started it (a photo still shrinking when the page closes). */

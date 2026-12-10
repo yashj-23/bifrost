@@ -18,7 +18,12 @@ import java.time.Instant
 import java.time.ZoneId
 
 /** The whole app (zoom stack, sheets, toasts) on a seeded store, for screen tests. */
-class TestApp(val rule: ComposeContentTestRule, f: (AppState) -> AppState = { it }, val photos: Photos? = null) {
+class TestApp(
+    val rule: ComposeContentTestRule,
+    f: (AppState) -> AppState = { it },
+    val photos: Photos? = null,
+    daily: com.yashj.bifrost.data.DailyJobs? = null,
+) {
     private class NoSave : SaveSink {
         override val pending = false
         override fun schedule() {}
@@ -31,12 +36,19 @@ class TestApp(val rule: ComposeContentTestRule, f: (AppState) -> AppState = { it
     val zone: ZoneId = ZoneId.of("UTC")
     val today = dayKey(now, zone, 4)
     val feel = FakeFeel()
-    val store = AppStore(f(createSeed(now, zone)), NoSave(), feel, { now }, { zone }, MainScope())
+    val store = AppStore(f(createSeed(now, zone)), NoSave(), feel, { now }, { zone }, MainScope(), daily)
+
+    /** What the Restore button's file picker hands back (null = cancelled). */
+    var picked: com.yashj.bifrost.screens.settings.Picked? = null
     val nav = Nav()
     val s get() = store.state.value
 
     init {
-        rule.setContent { Root(store, nav, photos, Bursts()) }
+        rule.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(com.yashj.bifrost.screens.settings.LocalFilePicker provides { done -> done(picked) }) {
+                Root(store, nav, photos, Bursts())
+            }
+        }
     }
 
     /** Opens `routes` one after another, each from its own card key, and waits for the zooms to end. */

@@ -59,8 +59,11 @@ fun SettingsSheet(store: AppStore) {
     val s by store.state.collectShown()
     val today by store.today.collectShown()
     val set = s.settings
-    com.yashj.bifrost.ui.Sheet(onClose = store::closeSheet, title = "Settings") {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    var restore by remember { mutableStateOf<com.yashj.bifrost.data.ReadResult.Ok?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    com.yashj.bifrost.ui.Sheet(onClose = store::closeSheet, title = if (restore != null) "Replace everything?" else "Settings") {
+        val ok = restore
+        if (ok != null) RestorePreview(store, ok) { restore = null } else Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Toggle("Sound", set.sound, { on -> store.act { it.copy(settings = it.settings.copy(sound = on)) } })
             if (set.sound) Row(verticalAlignment = Alignment.CenterVertically) {
                 BasicText("Volume", Modifier.padding(end = 14.dp), style = txt(13.5f, color = Mut))
@@ -80,6 +83,7 @@ fun SettingsSheet(store: AppStore) {
                 "Last backup: ${lastBackupLabel(set.lastBackupAt, today, set.dayStartHour, store.zone())}",
                 style = txt(13.5f, color = Mut, align = TextAlign.Start),
             )
+            BackupButtons(store, error, { error = it }) { restore = it }
 
             val context = LocalContext.current
             val version = remember { runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: "" }

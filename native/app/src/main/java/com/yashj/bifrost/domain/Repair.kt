@@ -51,13 +51,13 @@ fun repairDoc(raw: JsonElement, now: Instant): Repaired? {
         return kept
     }
     val areas = array("areas", Area.serializer(), "area", "areas")
-    var steps = array("steps", Step.serializer(), "step", "steps")
-    var routines = array("routines", Routine.serializer(), "routine", "routines", ::validRoutine)
-    var identities = array("identities", Identity.serializer(), "identity", "identities")
-    var priorities = array("priorities", Priority.serializer(), "priority", "priorities")
-    var folders = array("folders", Folder.serializer(), "folder", "folders")
-    var cards = array("cards", Card.serializer(), "card", "cards")
-    var dump = array("dump", DumpItem.serializer(), "dump item", "dump items")
+    val steps = array("steps", Step.serializer(), "step", "steps")
+    val routines = array("routines", Routine.serializer(), "routine", "routines", ::validRoutine)
+    val identities = array("identities", Identity.serializer(), "identity", "identities")
+    val priorities = array("priorities", Priority.serializer(), "priority", "priorities")
+    val folders = array("folders", Folder.serializer(), "folder", "folders")
+    val cards = array("cards", Card.serializer(), "card", "cards")
+    val dump = array("dump", DumpItem.serializer(), "dump item", "dump items")
     val dailyPlan = array("dailyPlan", PlanDay.serializer(), "daily plan", "daily plans")
 
     // 2 + 3. Records: drop broken entries one level deep, so one bad day never drops a whole history.
@@ -99,24 +99,38 @@ fun repairDoc(raw: JsonElement, now: Instant): Repaired? {
     val settings = mergeByKey(raw, "settings", Settings.serializer(), DEFAULT_SETTINGS, "setting", "settings", fixes, ::validSettings)
     val ritual = mergeByKey(raw, "ritual", Ritual.serializer(), Ritual(null, null, emptyList()), "morning ritual field", "morning ritual fields", fixes) { true }
 
+    // 4 + 5. Long text, references to missing ids, more than 4 on Home.
+    val state = tidy(
+        AppState(CURRENT_SCHEMA, createdAt, areas, steps, routines, routineLog, identities, checkins, priorities, folders, cards, dump, dailyPlan, pinSeen, ritual, settings),
+        fixes,
+    )
+    // 6. The result must pass the structural checks.
+    return if (isStructurallyValid(state)) Repaired(state, fixes) else null
+}
+
+/**
+ * Repair steps 4 and 5 on a decoded state: text over the limit cut, references to missing ids dropped, at most 4
+ * identities on Home. Each change is added to `fixes`. A backup that needs none comes back as it was.
+ */
+fun tidy(s: AppState, fixes: MutableList<String>): AppState {
     // 4. Text over the limit is cut by characters as the user sees them.
     var shortened = 0
     fun clamp(s: String, max: Int) = clampText(s, max).also { if (it.cut) shortened++ }.text
     fun List<String>.clamp(max: Int) = map { clamp(it, max) }
-    val areasCut = areas.map { it.copy(name = clamp(it.name, LIMITS.NAME)) }
-    steps = steps.map { it.copy(text = clamp(it.text, LIMITS.LINE)) }
-    routines = routines.map { it.copy(name = clamp(it.name, LIMITS.LINE)) }
-    identities = identities.map {
+    val areasCut = s.areas.map { it.copy(name = clamp(it.name, LIMITS.NAME)) }
+    val steps = s.steps.map { it.copy(text = clamp(it.text, LIMITS.LINE)) }
+    val routines = s.routines.map { it.copy(name = clamp(it.name, LIMITS.LINE)) }
+    var identities = s.identities.map {
         val l = it.lists
         it.copy(
             name = clamp(it.name, LIMITS.NAME), iam = clamp(it.iam, LIMITS.IAM),
             lists = Lists(l.thought.clamp(LIMITS.LINE), l.choice.clamp(LIMITS.LINE), l.behavior.clamp(LIMITS.LINE), l.feel.clamp(LIMITS.LINE), l.drop.clamp(LIMITS.LINE)),
         )
     }
-    folders = folders.map { it.copy(name = clamp(it.name, LIMITS.NAME)) }
-    cards = cards.map { it.copy(text = clamp(it.text, LIMITS.CARD)) }
-    dump = dump.map { it.copy(text = clamp(it.text, LIMITS.LINE)) }
-    priorities = priorities.map { it.copy(line = clamp(it.line, LIMITS.LINE)) }
+    val folders = s.folders.map { it.copy(name = clamp(it.name, LIMITS.NAME)) }
+    var cards = s.cards.map { it.copy(text = clamp(it.text, LIMITS.CARD)) }
+    val dump = s.dump.map { it.copy(text = clamp(it.text, LIMITS.LINE)) }
+    val priorities = s.priorities.map { it.copy(line = clamp(it.line, LIMITS.LINE)) }
     if (shortened > 0) fixes += "Shortened ${count(shortened, "long line", "long lines")}"
 
     // 5. References to missing ids. Identity areaId is kept on purpose: the "Other" group shows it.
@@ -148,12 +162,10 @@ fun repairDoc(raw: JsonElement, now: Instant): Repaired? {
         fixes += "Took ${count(homeIds.size - 4, "identity", "identities")} off Home (max 4)"
     }
 
-    // 6. The result must pass the structural checks.
-    val state = AppState(
-        CURRENT_SCHEMA, createdAt, areasCut, steps, routines, routineLog, identities, checkins, keptPriorities,
-        folders, cards, dump, dailyPlan, pinSeen, ritual, settings,
+    return s.copy(
+        areas = areasCut, steps = steps, routines = routines, identities = identities, priorities = keptPriorities,
+        folders = folders, cards = cards, dump = dump,
     )
-    return if (isStructurallyValid(state)) Repaired(state, fixes) else null
 }
 
 private fun <T> mergeByKey(
