@@ -77,6 +77,7 @@ private fun Page(store: AppStore, nav: Nav, r: Route) {
         r == Section(SectionId.Identity) -> IdentitySection(store, nav)
         r is IdentityPage -> IdentityScreen(store, nav, r.id)
         r == Section(SectionId.Streaks) -> StreaksSection(store, nav)
+        r == Section(SectionId.Overview) -> com.yashj.bifrost.screens.cards.OverviewSection(store, nav)
         r == Section(SectionId.Todo) -> com.yashj.bifrost.screens.todo.TodoSection(store, nav)
         r == com.yashj.bifrost.nav.Routines -> com.yashj.bifrost.screens.todo.RoutinesPage(store, nav)
         r is com.yashj.bifrost.nav.Area -> com.yashj.bifrost.screens.todo.AreaPage(store, nav, r.id)
@@ -97,6 +98,10 @@ private fun Sheets(store: AppStore, nav: Nav, sheet: Sheet?) {
         is com.yashj.bifrost.screens.todo.AreaEdit -> com.yashj.bifrost.screens.todo.EditAreaSheet(store, nav, sheet)
         com.yashj.bifrost.screens.todo.SortIt -> com.yashj.bifrost.screens.todo.SortSheet(store)
         DumpIt -> com.yashj.bifrost.screens.home.DumpItSheet(store)
+        com.yashj.bifrost.screens.cards.OverviewAdd -> com.yashj.bifrost.screens.cards.OverviewAddSheet(store)
+        com.yashj.bifrost.screens.cards.NoteNew -> com.yashj.bifrost.screens.cards.NoteNewSheet(store)
+        is com.yashj.bifrost.screens.cards.FolderNew -> com.yashj.bifrost.screens.cards.FolderNewSheet(store, sheet)
+        is com.yashj.bifrost.screens.cards.FolderMenu -> com.yashj.bifrost.screens.cards.FolderMenuSheet(store, nav, sheet)
         is com.yashj.bifrost.screens.todo.StepMenu -> com.yashj.bifrost.screens.todo.StepMenuSheet(store, sheet)
         else -> {}
     }
