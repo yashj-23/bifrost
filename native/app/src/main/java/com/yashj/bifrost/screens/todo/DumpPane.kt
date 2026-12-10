@@ -1,5 +1,7 @@
 package com.yashj.bifrost.screens.todo
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -67,7 +69,7 @@ fun DumpInput(store: AppStore, onAdded: () -> Unit = {}) {
 @Composable
 internal fun DumpPane(store: AppStore, s: AppState) {
     val n = s.dump.size
-    Intro("Anything that pops into your head. Get it out, sort it later.")
+    Spacer(Modifier.height(14.dp))
     DumpInput(store)
     if (n > 0) {
         Row(

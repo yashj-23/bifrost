@@ -1,5 +1,6 @@
 package com.yashj.bifrost.screens.todo
 
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -52,12 +53,12 @@ private fun folders(s: AppState, today: String): List<Folder> = orderedAreas(s).
 internal fun AreasGrid(store: AppStore, nav: Nav, s: AppState) {
     val today by store.today.collectShown()
     val list = remember(s, today) { folders(s, today) }
-    Intro("Sorted by your priorities. Each area shows only its next step.")
+    Spacer(Modifier.height(14.dp))
     val cells: List<@Composable (Modifier) -> Unit> = list.map { f ->
         @Composable { m: Modifier ->
             val key = navKey(f.route)
             GlassFolder(
-                f.color, f.count, f.name, f.line, onClick = { nav.push(f.route, key) }, modifier = m,
+                f.color, f.count, f.name, onClick = { nav.push(f.route, key) }, modifier = m,
                 body = Modifier.track(nav, key, f.color, mix(f.color, Color.White, .4f), opens = f.route).ghost(nav, key).cached(),
             )
         }

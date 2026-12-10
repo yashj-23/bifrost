@@ -26,7 +26,6 @@ class PlaybookTest {
 
     @Test fun seedPlaybookFoldersShown() {
         val app = TestApp(rule).open(com.yashj.bifrost.nav.Section(SectionId.Playbook))
-        rule.onNodeWithText("Your rules and what you've learned. A few cards come back each day.").assertIsDisplayed()
         val list = topFolders(app.s, Section.Playbook)
         assertEquals(4, list.size)
         for (f in list) {

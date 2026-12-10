@@ -32,7 +32,6 @@ class TodoSectionTest {
     @Test fun areasInPriorityOrder() {
         val app = start()
         val names = orderedAreas(app.s).map { it.name }
-        rule.onNodeWithText("Sorted by your priorities. Each area shows only its next step.").assertIsDisplayed()
         assertEquals(names + "Routines", order(names + "Routines"))
         rule.onNodeWithText("#1 · ", substring = true).assertExists()
         rule.onNodeWithText("New area").performScrollTo().assertIsDisplayed()
@@ -44,7 +43,6 @@ class TodoSectionTest {
         rule.onNodeWithText(if (n > 0) "Brain dump · $n" else "Brain dump").performClick()
         rule.waitForIdle()
         assertEquals(TodoTab.Dump, app.s.settings.todoTab)
-        rule.onNodeWithText("Anything that pops into your head. Get it out, sort it later.").assertIsDisplayed()
         rule.onNodeWithText("Areas").performClick()
         rule.waitForIdle()
         assertEquals(TodoTab.Areas, app.s.settings.todoTab)

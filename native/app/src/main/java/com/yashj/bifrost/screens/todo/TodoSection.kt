@@ -36,6 +36,3 @@ fun TodoSection(store: AppStore, nav: Nav) {
     }
 }
 
-/** Intro line under the switch (web .intro). */
-@Composable
-internal fun Intro(text: String) = BasicText(text, Modifier.padding(top = 2.dp, bottom = 18.dp), style = txt(14, color = Mut, align = TextAlign.Start))

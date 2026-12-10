@@ -56,15 +56,12 @@ fun HomeRoot(store: AppStore, nav: Nav, photos: Photos?) {
 fun Root(store: AppStore, nav: Nav, photos: Photos?, bursts: Bursts) {
     nav.sheetOpen = { store.ui.value.sheet != null }
     nav.closeSheet = store::closeSheet
-    nav.overlayOpen = { store.ui.value.player != null }
-    nav.closeOverlay = { store.feel.play(com.yashj.bifrost.feel.Moment.Close); store.closePlayer() }
     ProvideFontCap {
         Box(Modifier.fillMaxSize()) {
             CompositionLocalProvider(LocalPhotos provides photos, LocalBursts provides bursts) {
                 App(nav, home = { HomeRoot(store, nav, photos) }) { r -> Page(store, nav, r) }
                 val ui by store.ui.collectAsState()
                 Sheets(store, nav, ui.sheet)
-                ui.player?.let { com.yashj.bifrost.screens.player.Player(store, it) }
             }
             BurstLayer(bursts)
             val ui by store.ui.collectAsState()

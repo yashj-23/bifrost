@@ -53,7 +53,7 @@ private const val PICS_MAX = 3
 fun IdentitySection(store: AppStore, nav: Nav) {
     val s by store.state.collectShown()
     val groups = remember(s) { identitiesByArea(s) }
-    PageFrame(lookOf(SectionId.Identity).a, "Who I'm becoming", "Identity", onBack = { nav.pop() }, intro = "One folder per area. Some areas have two identities.") {
+    PageFrame(lookOf(SectionId.Identity).a, "Who I'm becoming", "Identity", onBack = { nav.pop() }) {
         val cells: List<@Composable (Modifier) -> Unit> = groups.map { g ->
             @Composable { m: Modifier ->
                 val first = g.identities.first()
@@ -62,7 +62,7 @@ fun IdentitySection(store: AppStore, nav: Nav) {
                 val a = hex(g.area?.color ?: OTHER_COLOR)
                 val n = g.identities.size
                 GlassFolder(
-                    a, if (n == 1) "1 identity" else "$n identities", g.area?.name ?: "Other", g.identities.joinToString(" · ") { it.name },
+                    a, if (n == 1) "1 identity" else "$n identities", g.area?.name ?: "Other",
                     onClick = { nav.push(route, key) }, modifier = m,
                     body = Modifier.track(nav, key, a, mix(a, Color.White, .4f), opens = route).ghost(nav, key).cached(),
                     pics = g.identities.take(PICS_MAX).map { hex(it.color) to it.photoId },

@@ -31,7 +31,6 @@ class OverviewSectionTest {
 
     @Test fun showsPrioritiesNotesAndOwnFolders() {
         val app = open(goals)
-        rule.onNodeWithText("What matters most, and the notes you want to keep.").assertIsDisplayed()
         for (n in listOf("Priorities", "Notes", "Goals")) rule.onNodeWithText(n).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("${app.s.priorities.size} areas").assertExists()
         rule.onNodeWithText("Add").performScrollTo().assertIsDisplayed()
@@ -76,13 +75,4 @@ class OverviewSectionTest {
         assertEquals(1, app.nav.stack.size)
     }
 
-    // Final review: a tile shows at most two lines of its first card.
-    @Test fun longNoteLineClampedOnTile() {
-        val long = "A very long first line of a note that goes on and on ".repeat(5).trim()
-        TestApp(rule, { s -> com.yashj.bifrost.domain.addCard(s, s.folders.first { it.kind == com.yashj.bifrost.domain.FolderKind.Notes }.id, long, java.time.Instant.parse("2026-12-10T08:00:00Z")) })
-            .open(com.yashj.bifrost.nav.Section(com.yashj.bifrost.nav.SectionId.Overview))
-        val h = rule.onNodeWithText(long, useUnmergedTree = true).fetchSemanticsNode().size.height
-        val max = with(rule.density) { 40.dp.roundToPx() }
-        org.junit.Assert.assertTrue("tile line is $h px", h <= max)
-    }
 }

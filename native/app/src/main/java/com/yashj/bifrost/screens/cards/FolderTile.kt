@@ -26,19 +26,12 @@ import com.yashj.bifrost.ui.cached
 import com.yashj.bifrost.ui.hex
 import com.yashj.bifrost.ui.mix
 
-/** The line under a folder: its first card's main line, else its sub-folders' names, else "Empty" (web FolderTile). */
-fun folderLine(s: AppState, f: Folder): String {
-    val first = s.cards.filter { it.folderId == f.id }.minByOrNull { it.order }
-    if (first != null) return mainLine(first.text)
-    return childFolders(s, f.id).joinToString(" · ") { it.name }.ifEmpty { "Empty" }
-}
-
 /** A glass folder that zooms into `route` (web opener). */
 @Composable
-fun RouteFolder(nav: Nav, route: Route, color: Color, count: String, name: String, line: String, modifier: Modifier, onLongClick: (() -> Unit)? = null) {
+fun RouteFolder(nav: Nav, route: Route, color: Color, count: String, name: String, modifier: Modifier, onLongClick: (() -> Unit)? = null) {
     val key = navKey(route)
     GlassFolder(
-        color, count, name, line, onClick = { nav.push(route, key) }, modifier = modifier,
+        color, count, name, onClick = { nav.push(route, key) }, modifier = modifier,
         body = Modifier.track(nav, key, color, mix(color, Color.White, .4f), opens = route).ghost(nav, key).cached(),
         onLongClick = onLongClick,
     )
@@ -51,7 +44,7 @@ fun RouteFolder(nav: Nav, route: Route, color: Color, count: String, name: Strin
 @Composable
 fun FolderTile(store: AppStore, nav: Nav, s: AppState, f: Folder, route: Route, modifier: Modifier, noun: Pair<String, String> = "card" to "cards", menu: Boolean = true) {
     RouteFolder(
-        nav, route, hex(f.color), folderCount(s, f.id, noun), f.name, folderLine(s, f), modifier,
+        nav, route, hex(f.color), folderCount(s, f.id, noun), f.name, modifier,
         onLongClick = if (menu) ({ store.feel.play(Moment.Open); store.openSheet(FolderMenu(f.id)) }) else null,
     )
 }
