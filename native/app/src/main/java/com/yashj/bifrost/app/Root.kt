@@ -75,6 +75,7 @@ private fun Page(store: AppStore, nav: Nav, r: Route) {
         r is IdentityPage -> IdentityScreen(store, nav, r.id)
         r == Section(SectionId.Streaks) -> StreaksSection(store, nav)
         r == Section(SectionId.Todo) -> com.yashj.bifrost.screens.todo.TodoSection(store, nav)
+        r is com.yashj.bifrost.nav.Area -> com.yashj.bifrost.screens.todo.AreaPage(store, nav, r.id)
         r is Streak -> BigStreak(store, nav, r.id, r.isRoutine)
         r is Section -> SectionPlaceholder(r.s, nav)
     }
@@ -89,6 +90,7 @@ private fun Sheets(store: AppStore, nav: Nav, sheet: Sheet?) {
         is IdentityEdit -> EditIdentitySheet(store, nav, sheet)
         is RoutineEdit -> RoutineSheet(store, nav, sheet)
         com.yashj.bifrost.screens.todo.AreaNew -> com.yashj.bifrost.screens.todo.NewAreaSheet(store)
+        is com.yashj.bifrost.screens.todo.StepMenu -> com.yashj.bifrost.screens.todo.StepMenuSheet(store, sheet)
         else -> {}
     }
 }

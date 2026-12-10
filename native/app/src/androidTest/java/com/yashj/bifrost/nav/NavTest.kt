@@ -54,6 +54,19 @@ class NavTest {
         rule.waitForIdle()
     }
 
+    // The area's identity link swaps the page in place (web replace): same level, same card to close into.
+    @Test fun replaceSwapsTopPage() {
+        start()
+        open(Section(SectionId.Todo), "todo")
+        open(Area("a1"), "area:a1")
+        rule.runOnUiThread { nav.replace(IdentityPage("i1")) }
+        rule.waitForIdle()
+        assertEquals(listOf(Section(SectionId.Todo), IdentityPage("i1")), nav.stack)
+        assertEquals("area:a1", nav.entries.last().key)
+        back()
+        assertEquals(listOf<Route>(Section(SectionId.Todo)), nav.stack)
+    }
+
     @Test fun backClosesSheetFirst() {
         start()
         open(Section(SectionId.Playbook), "card-playbook")

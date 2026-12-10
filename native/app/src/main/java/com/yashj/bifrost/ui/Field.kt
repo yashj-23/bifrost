@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -56,6 +57,8 @@ fun Field(
     lines: Int = 1,
     /** What TalkBack (and tests) call the field; the placeholder by default (web aria-label). */
     label: String = placeholder,
+    /** Lets the owner put the cursor here (an empty area focuses its add box). */
+    focus: androidx.compose.ui.focus.FocusRequester? = null,
 ) {
     var tfv by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
     // The owner changed the text (cleared after a submit): follow it, caret at the end.
@@ -75,7 +78,7 @@ fun Field(
                     if (r.cut) onCutToast("Cut to $max characters")
                     if (r.text != value) onChange(r.text)
                 },
-                modifier = Modifier.fillMaxWidth().testTag("field").semantics { contentDescription = label },
+                modifier = Modifier.fillMaxWidth().then(if (focus != null) Modifier.focusRequester(focus) else Modifier).testTag("field").semantics { contentDescription = label },
                 textStyle = txt(16, align = TextAlign.Start),
                 cursorBrush = SolidColor(accent),
                 singleLine = lines == 1,

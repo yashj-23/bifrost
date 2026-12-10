@@ -35,7 +35,10 @@ const val PINCH_CLOSE_BELOW = .88f
 private const val SPRING_MS = 300
 
 /** One level of the stack: its route (null = Home), the card it grew from, and how far it has grown (0 = card, 1 = full). */
-class Entry(val route: Route?, val key: String?, start: Float = if (key == null) 1f else 0f) {
+class Entry(route: Route?, val key: String?, start: Float = if (key == null) 1f else 0f) {
+    /** The page shown; Nav.replace swaps it in place (the level and its card stay). */
+    var route by mutableStateOf(route)
+        internal set
     val p = Animatable(start)
     /** Close B: 0 = in place, 1 = dropped away. */
     val out = Animatable(0f)
@@ -174,6 +177,18 @@ class Nav {
         job.start()
     }
 
+    /**
+     * Swaps the top page for `r` in place (web replace): no zoom, the level and the card it closes into stay. The
+     * page slot crossfades. Ignored with nothing open, mid-move, or when `r` cannot sit at that level.
+     */
+    fun replace(r: Route) {
+        val top = entries.last()
+        if (top.route == null || top.prepared || busy || top.closing) return
+        if (!canPush(stack.dropLast(1), r)) return
+        onMove("replace")
+        top.route = r
+    }
+
     /** Closes the top level back into its card. Back during the opening zoom turns it around from where it is. */
     fun pop() = popWhile(count = 1) { true }
 
@@ -185,7 +200,7 @@ class Nav {
         takePrepared()
         val last = entries.last()
         if (last.closing) return // already on its way out
-        val gone = entries.drop(1).reversed().takeWhile { it.route != null && pred(it.route) }.take(count)
+        val gone = entries.drop(1).reversed().takeWhile { e -> e.route.let { it != null && pred(it) } }.take(count)
         if (gone.isEmpty()) return
         val top = gone.first()
         val target = gone.last().key
