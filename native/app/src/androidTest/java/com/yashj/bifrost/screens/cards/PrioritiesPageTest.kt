@@ -1,6 +1,9 @@
 package com.yashj.bifrost.screens.cards
 
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -65,5 +68,23 @@ class PrioritiesPageTest {
     @Test fun allAreasRankedHidesAdd() {
         open { s -> s.areas.fold(s) { st, a -> addPriority(st, a.id) } }
         assertEquals(0, rule.onAllNodesWithText("+ ", substring = true).fetchSemanticsNodes().size)
+    }
+
+    // Yash (N3 feedback 6): no colour in the square corners outside a row's rounded edge. Each corner of the second
+    // row's frame (just inside its bounds) must look like the page at the far right of the screen on that line.
+    @Test fun priorityRowsClipGlow() {
+        val app = open()
+        rule.mainClock.advanceTimeBy(1500); rule.waitForIdle()
+        val b = rule.onNodeWithContentDescription("2. ${name(app, 1)}").fetchSemanticsNode().boundsInRoot
+        val img = rule.onRoot().captureToImage().toPixelMap()
+        val d = rule.density.density
+        val l = (b.left - 8 * d + 2 * d).toInt(); val r = (b.right + 64 * d - 2 * d).toInt() // + spacing 10 + up button 44 + end padding 10
+        val t0 = (b.top - 8 * d + 2 * d).toInt(); val t1 = (b.bottom + 8 * d - 2 * d).toInt()
+        var worst = 0f
+        for ((x, y) in listOf(l to t0, l to t1, r to t0, r to t1)) {
+            val a = img[x, y]; val ref = img[img.width - 2, y]
+            worst = maxOf(worst, kotlin.math.abs(a.red - ref.red) + kotlin.math.abs(a.green - ref.green) + kotlin.math.abs(a.blue - ref.blue))
+        }
+        assertTrue("colour outside the row's rounded edge: $worst", worst < .04f)
     }
 }

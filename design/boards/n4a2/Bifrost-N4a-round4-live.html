@@ -1,0 +1,105 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bifrost N4a round 4 (live)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#050507;color:#F4F4F6;font-family:-apple-system,"SF Pro Text",Inter,Roboto,sans-serif;padding:24px 18px 60px}
+h1{font-size:24px;margin:34px 0 4px}h1:first-child{margin-top:0}.lead{color:#9A9CA6;font-size:14px;margin-bottom:18px;max-width:1000px;line-height:1.45}
+.row{display:flex;gap:24px;flex-wrap:wrap}
+.opt{width:300px}.code{font-size:20px;font-weight:800;margin-bottom:4px}.code b{color:#FACC15;font-size:14px;margin-left:6px}
+.feel{color:#B4B6C0;font-size:13px;margin:6px 0 10px;min-height:54px;line-height:1.4}
+.ph{width:300px;height:430px;border-radius:34px;background:linear-gradient(#141418,#0B0B0E 40%);border:1px solid #2a2b33;padding:22px 16px;position:relative;overflow:hidden;user-select:none;touch-action:pan-y}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}.bk{width:38px;height:38px;border-radius:50%;background:#1D1E25;display:grid;place-items:center;color:#ddd;font-size:18px}
+.small{color:#8B8D98;font-size:11px}.ttl{font-size:24px;font-weight:800}
+/* centred mini switch */
+.mid{display:flex;justify-content:center;margin-bottom:14px}
+.sw{position:relative;display:flex;padding:2px;border-radius:10px;background:#121318;border:1px solid #ffffff10}
+.sw .k{position:relative;z-index:2;width:78px;text-align:center;padding:5px 0;font-size:11.5px;font-weight:600;color:#7d7f8a;cursor:pointer;transition:color .3s}
+.sw .k.on{color:#04211f}
+.knob{position:absolute;top:2px;bottom:2px;left:2px;width:78px;border-radius:8px;background:linear-gradient(135deg,#2DD4BF,#0EA5E9);box-shadow:0 0 12px #2DD4BF55;z-index:1}
+.trail{position:absolute;top:2px;bottom:2px;border-radius:8px;z-index:0;pointer-events:none;opacity:0}
+.pane{display:flex;width:200%;transition:transform .38s cubic-bezier(.25,1,.4,1)}
+.pane>div{width:50%;padding-right:2px}
+.card{background:#16171D;border:1px solid #ffffff12;border-radius:18px;padding:12px 14px;font-size:13.5px;margin-bottom:8px}
+.fold{display:flex;gap:10px}.fold div{flex:1;height:78px;border-radius:16px;background:#1a1b22;border:1px solid #ffffff12}
+/* chips */
+.fieldw{border-radius:19px;padding:1px;background:conic-gradient(from var(--a),#EC4899,#8B5CF6,#0EA5E9,#EC4899);animation:spin 3.5s linear infinite;box-shadow:0 0 24px -6px #EC4899aa}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}@keyframes spin{to{--a:360deg}}
+.field{background:#16171D;border-radius:18px;padding:0 8px 0 14px;height:52px;font-size:14px;color:#eee;display:flex;align-items:center;justify-content:space-between}
+.plus{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#EC4899,#8B5CF6);display:grid;place-items:center;font-size:18px}
+.chips{display:flex;gap:5px;margin-top:10px;position:relative}
+.tc{position:relative;z-index:2;padding:6px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#1B1C22;cursor:pointer;transition:all .28s cubic-bezier(.3,1.4,.5,1)}
+/* C1 fill + check */
+.c1 .tc.sel{background:var(--c);color:#0b0b10!important;padding-left:22px}
+.c1 .tc .ck{position:absolute;left:8px;top:50%;width:9px;height:9px;transform:translateY(-50%) scale(0);transition:transform .3s cubic-bezier(.3,1.8,.5,1)}
+.c1 .tc.sel .ck{transform:translateY(-50%) scale(1)}
+/* C2 sliding light */
+.c2 .tc{background:transparent}
+.c2 .hl{position:absolute;top:0;bottom:0;border-radius:999px;z-index:1;transition:left .35s cubic-bezier(.3,1.25,.5,1),width .35s cubic-bezier(.3,1.25,.5,1),background .35s,box-shadow .35s}
+.c2 .base{position:absolute;inset:0;border-radius:999px;background:#15161b;z-index:0}
+/* C3 focus */
+.c3 .tc{opacity:.45}
+.c3 .tc.sel{opacity:1;transform:scale(1.1);background:color-mix(in srgb,var(--c) 18%,#1B1C22);box-shadow:0 0 0 1.5px var(--c),0 0 14px -2px var(--c)}
+.c3.none .tc{opacity:1}
+.prev{margin-top:16px;display:flex;align-items:center;gap:10px;background:#16171D;border-radius:16px;padding:12px 13px;font-size:13.5px}
+.dot{width:8px;height:8px;border-radius:50%;transition:background .3s}
+.answer{margin-top:36px;background:#101116;border:1px solid #ffffff14;border-radius:18px;padding:18px;max-width:1000px;font-size:15px;line-height:1.7}
+</style></head><body>
+
+<h1>A · Small centred switch: pick the animation</h1>
+<p class="lead">Same small bar in all three: centred, under the title, about half T1's size. Only the movement differs. <b>Tap it several times, or swipe the page.</b></p>
+<div class="row">
+ <div class="opt"><div class="code">A1</div><div class="feel">Glide: the knob slides across and stretches slightly as it lands (T1's movement).</div><div class="ph" data-a="1"></div></div>
+ <div class="opt"><div class="code">A2<b>★ suggested</b></div><div class="feel">Stretch: the knob's front edge leaves first and the back edge catches up, like it's pulled across. Feels alive but calm.</div><div class="ph" data-a="2"></div></div>
+ <div class="opt"><div class="code">A3</div><div class="feel">Light trail: the knob glides and leaves a short glow behind it that fades.</div><div class="ph" data-a="3"></div></div>
+</div>
+
+<h1>C · Brain dump: showing the chosen type</h1>
+<p class="lead">Same M3+ field. <b>Tap the types.</b> The item preview below shows its dot changing colour too.</p>
+<div class="row">
+ <div class="opt"><div class="code">C1</div><div class="feel">Fill: the chosen chip fills with its colour and a small tick pops in.</div><div class="ph c1" data-c></div></div>
+ <div class="opt"><div class="code">C2<b>★ suggested</b></div><div class="feel">Sliding light: one soft light slides between the chips and takes the colour of the chip it lands on, like the switch above.</div><div class="ph c2" data-c></div></div>
+ <div class="opt"><div class="code">C3</div><div class="feel">Focus: the chosen chip grows a little and glows; the others fade back.</div><div class="ph c3" data-c></div></div>
+</div>
+
+<div class="answer"><b>How to answer:</b> one A and one C, e.g. <b>"A2 C2"</b>, or <b>"suggested"</b>. Then I build it all into the app.</div>
+
+<script>
+document.querySelectorAll('[data-a]').forEach(ph=>{
+ const a=+ph.dataset.a;
+ ph.innerHTML=`<div class="top"><div class="bk">‹</div><div><div class="small">Playbook folder</div><div class="ttl">Environment</div></div></div>
+ <div class="mid"><div class="sw"><div class="trail"></div><div class="knob"></div><div class="k on">Folders 1</div><div class="k">Cards 3</div></div></div>
+ <div style="overflow:hidden"><div class="pane"><div><div class="fold"><div></div><div></div></div></div>
+ <div><div class="card">Work at the desk, never on the bed.</div><div class="card">Phone in another room while studying.</div></div></div></div>`;
+ const knob=ph.querySelector('.knob'),trail=ph.querySelector('.trail'),ks=ph.querySelectorAll('.k'),pane=ph.querySelector('.pane');
+ const W=78,L=[2,80];let side=0;
+ function go(s){if(s==side){pane.style.transition='';pane.style.transform=`translateX(${-50*s}%)`;return}
+  const from=L[side],to=L[s];side=s;ks.forEach((k,i)=>k.classList.toggle('on',i==s));
+  pane.style.transition='';pane.style.transform=`translateX(${-50*s}%)`;
+  if(a==1){knob.animate([{left:from+'px',width:W+'px'},{left:(to>from?from+20:to)+'px',width:W+20+'px',offset:.6},{left:to+'px',width:W+'px'}],{duration:420,easing:'cubic-bezier(.3,1.2,.5,1)'})}
+  if(a==2){const r=to>from;knob.animate([{left:from+'px',width:W+'px'},{left:(r?from:to)+'px',width:(W+78)+'px',offset:.45},{left:to+'px',width:W+'px'}],{duration:460,easing:'cubic-bezier(.45,0,.2,1)'})}
+  if(a==3){knob.animate([{left:from+'px'},{left:to+'px'}],{duration:360,easing:'cubic-bezier(.3,1.1,.5,1)'});
+   trail.style.left=Math.min(from,to)+'px';trail.style.width=(W+78)+'px';trail.style.background=`linear-gradient(${to>from?90:270}deg,transparent,#2DD4BF55)`;
+   trail.animate([{opacity:0},{opacity:1,offset:.3},{opacity:0}],{duration:600})}
+  knob.style.left=to+'px'}
+ ks.forEach((k,i)=>k.onclick=()=>go(i));
+ let x0=null;
+ ph.addEventListener('pointerdown',e=>{if(e.target.closest('.k'))return;x0=e.clientX;pane.style.transition='none'});
+ ph.addEventListener('pointermove',e=>{if(x0==null)return;pane.style.transform=`translateX(calc(${-50*side}% + ${(e.clientX-x0)/2}px))`});
+ const end=e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;go(dx<-40?1:dx>40?0:side)};
+ ph.addEventListener('pointerup',end);ph.addEventListener('pointerleave',end);
+});
+const TYPES=[['Task','#60A5FA'],['Idea','#FACC15'],['Worry','#F87171'],['Question','#34D399'],['Note','#C084FC']];
+const CK='<svg class="ck" viewBox="0 0 10 10"><path d="M1.5 5.2 4 7.5 8.5 2.5" fill="none" stroke="#0b0b10" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+document.querySelectorAll('[data-c]').forEach(ph=>{
+ const c2=ph.classList.contains('c2');
+ ph.innerHTML=`<div class="top"><div class="bk">‹</div><div><div class="small">Today</div><div class="ttl">To-do</div></div></div>
+ <div class="fieldw"><div class="field">Call the dentist<span class="plus">+</span></div></div>
+ <div class="chips">${c2?'<div class="hl"></div>':''}${TYPES.map(t=>`<span class="tc" style="color:${t[1]};--c:${t[1]}">${ph.classList.contains('c1')?CK:''}${c2?'<i class="base"></i><span style="position:relative">'+t[0]+'</span>':t[0]}</span>`).join('')}</div>
+ <div class="prev"><span class="dot"></span>Call the dentist</div>`;
+ const cs=ph.querySelectorAll('.tc'),hl=ph.querySelector('.hl'),dot=ph.querySelector('.dot');
+ function pick(i){cs.forEach((c,j)=>c.classList.toggle('sel',i==j));dot.style.background=TYPES[i][1];
+  if(hl){const c=cs[i];hl.style.left=c.offsetLeft+'px';hl.style.width=c.offsetWidth+'px';hl.style.background=`color-mix(in srgb,${TYPES[i][1]} 22%,#1B1C22)`;hl.style.boxShadow=`0 0 0 1.5px ${TYPES[i][1]},0 0 14px -2px ${TYPES[i][1]}`}}
+ cs.forEach((c,i)=>c.onclick=()=>pick(i));
+ requestAnimationFrame(()=>pick(0));
+});
+</script></body></html>
