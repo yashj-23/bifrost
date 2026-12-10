@@ -23,6 +23,8 @@ class TestApp(
     f: (AppState) -> AppState = { it },
     val photos: Photos? = null,
     daily: com.yashj.bifrost.data.DailyJobs? = null,
+    /** The phone's text size, as Settings > Font size sets it (null = the test device's own). */
+    fontScale: Float? = null,
 ) {
     private class NoSave : SaveSink {
         override val pending = false
@@ -45,7 +47,11 @@ class TestApp(
 
     init {
         rule.setContent {
-            androidx.compose.runtime.CompositionLocalProvider(com.yashj.bifrost.screens.settings.LocalFilePicker provides { done -> done(picked) }) {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.yashj.bifrost.screens.settings.LocalFilePicker provides { done -> done(picked) },
+                androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, fontScale ?: d.fontScale),
+            ) {
                 Root(store, nav, photos, Bursts())
             }
         }

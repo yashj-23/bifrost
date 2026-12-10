@@ -62,7 +62,7 @@ fun OverviewSection(store: AppStore, nav: Nav) {
     val s by store.state.collectShown()
     val list = remember(s) { topFolders(s, Part.Overview) }
     val live = remember(s) { s.priorities.mapNotNull { p -> s.areas.firstOrNull { it.id == p.areaId && !it.archived } } }
-    PageFrame(lookOf(SectionId.Overview).a, "The big picture", "Overview", onBack = { nav.pop() }) {
+    PageFrame(lookOf(SectionId.Overview).a, "The big picture", "Compass", onBack = { nav.pop() }) {
         FolderGrid(list.map { f ->
             @Composable { m: Modifier ->
                 when (f.kind) {

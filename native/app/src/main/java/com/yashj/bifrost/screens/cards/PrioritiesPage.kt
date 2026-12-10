@@ -75,7 +75,7 @@ fun PrioritiesPage(store: AppStore, nav: Nav) {
     val free = remember(s) { s.areas.filter { a -> !a.archived && s.priorities.none { it.areaId == a.id } } }
     val c = lookOf(SectionId.Overview).a
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(mix(c, Color(0xFF0B0B0E), .06f), Bg))).padding(horizontal = 16.dp)) {
-        TopBar("Overview", "Priorities", onBack = { nav.pop() }, edge = 2.dp)
+        TopBar("Compass", "Priorities", onBack = { nav.pop() }, edge = 2.dp)
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(rows.withIndex().toList(), key = { it.value.id }) { (i, a) ->
                 PriorityRow(a, i, Modifier.animateItem(), onOpen = { store.feel.play(Moment.Open); store.openSheet(PriorityRemove(a.id)) }) {

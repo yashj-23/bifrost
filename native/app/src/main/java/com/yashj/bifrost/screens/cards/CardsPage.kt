@@ -84,8 +84,8 @@ fun CardsPage(store: AppStore, nav: Nav, folderId: Id) {
     val subs = remember(s) { childFolders(s, folderId) }
     val parent = folder.parentId?.let { p -> s.folders.firstOrNull { it.id == p }?.name }
     val notes = folder.kind == FolderKind.Notes
-    val section = if (folder.section == Part.Playbook) "Playbook" else "Overview"
-    val small = if (parent != null) "$section · $parent" else if (notes) "Overview" else "$section folder"
+    val section = if (folder.section == Part.Playbook) "Playbook" else "Compass"
+    val small = if (parent != null) "$section · $parent" else if (notes) "Compass" else "$section folder"
     val color = hex(folder.color)
     var draft by remember { mutableStateOf("") }
     // Two sides (Yash's N4a pick): Folders | Cards. A folder that holds folders opens on Folders, otherwise on Cards.

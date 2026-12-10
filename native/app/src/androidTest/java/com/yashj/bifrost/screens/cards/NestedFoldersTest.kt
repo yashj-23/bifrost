@@ -60,7 +60,7 @@ class NestedFoldersTest {
         rule.onNodeWithText("Sleep").performScrollTo().performClick(); rule.waitForIdle()
         assertEquals(listOf<Route>(overview, Folder(id(app, "Goals")), Folder(id(app, "Health")), Folder(id(app, "Sleep"))), app.nav.stack)
         rule.onNodeWithText("Bed by 11").assertIsDisplayed()
-        rule.onNodeWithText("Overview · Health").assertIsDisplayed()
+        rule.onNodeWithText("Compass · Health").assertIsDisplayed()
         back()
         assertEquals(3, app.nav.stack.size)
         back(); back()
