@@ -85,6 +85,9 @@ class AppStore(
     fun openSheet(sheet: Sheet) = _ui.update { it.copy(sheet = sheet) }
     fun closeSheet() = _ui.update { it.copy(sheet = null) }
 
+    fun openPlayer(folderId: String, cardIds: List<String>) = _ui.update { it.copy(sheet = null, player = Play(folderId, cardIds)) }
+    fun closePlayer() = _ui.update { it.copy(player = null) }
+
     /** The saver's onFail: a toast every time, the sticky banner from the 3rd. */
     fun onSaveFail(failures: Int) {
         toast(SAVE_FAILED_TOAST)

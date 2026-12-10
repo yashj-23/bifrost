@@ -14,6 +14,11 @@ data class UiState(
     val toasts: List<Toast> = emptyList(),
     /** Three saves in a row failed: the sticky banner offers Export backup. */
     val saveFailed: Boolean = false,
+    /** Play cards, full screen over everything: the folder and its cards, fixed when it opened. */
+    val player: Play? = null,
 ) {
     val toast: Toast? get() = toasts.firstOrNull()
 }
+
+/** A Play cards run: the folder it plays and the card ids, depth first, fixed when it opens. */
+data class Play(val folderId: String, val cardIds: List<String>)

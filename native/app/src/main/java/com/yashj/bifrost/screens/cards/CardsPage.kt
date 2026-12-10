@@ -125,9 +125,11 @@ fun CardsPage(store: AppStore, nav: Nav, folderId: Id) {
     }
 }
 
-/** The top bar's buttons: the pen edits an own folder (Play comes with Task 4). */
+/** The top bar's buttons: ▶ plays every card inside (if any); the pen edits an own folder. */
 @Composable
 private fun CardsPageButtons(store: AppStore, folder: Folder) {
+    val s by store.state.collectShown()
+    if (remember(s) { com.yashj.bifrost.domain.treeCards(s, folder.id).isNotEmpty() }) RoundButton(IconName.Arrow, "Play cards") { play(store, folder.id) }
     if (folder.kind == FolderKind.Cards) RoundButton(IconName.Pen, "Edit folder") { store.feel.play(Moment.Open); store.openSheet(FolderEdit(folder.id)) }
 }
 

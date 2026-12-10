@@ -97,6 +97,9 @@ class Nav {
     /** Back-button hooks: the store's sheet, and moving the app to the background. */
     var sheetOpen: () -> Boolean = { false }
     var closeSheet: () -> Unit = {}
+    /** A full-screen layer over everything (Play cards): back closes it before anything else. */
+    var overlayOpen: () -> Boolean = { false }
+    var closeOverlay: () -> Unit = {}
     var minimise: () -> Unit = {}
 
     internal var scope: CoroutineScope? = null
@@ -238,10 +241,13 @@ class Nav {
     }
 
     /** The Android back button. */
-    fun back() = when (backAction(sheetOpen(), stack.size)) {
-        BackAction.CloseSheet -> closeSheet()
-        BackAction.Pop -> pop()
-        BackAction.Minimise -> minimise()
+    fun back() {
+        if (overlayOpen()) return closeOverlay()
+        when (backAction(sheetOpen(), stack.size)) {
+            BackAction.CloseSheet -> closeSheet()
+            BackAction.Pop -> pop()
+            BackAction.Minimise -> minimise()
+        }
     }
 
     /** Two fingers closing on the top level: `scale` 1 → 0.7 shrinks it toward its card. */
