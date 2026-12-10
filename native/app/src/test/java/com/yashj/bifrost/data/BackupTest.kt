@@ -156,3 +156,14 @@ class BackupTest {
         else -> null
     }
 }
+
+class NewerBackupTest {
+    // The newer-version screen's Export backup: the stored document untouched, under its own schema version.
+    @Test fun `newer backup keeps the document as it is`() {
+        val raw = """{"schemaVersion":9,"areas":[],"future":{"x":1}}"""
+        val out = kotlinx.serialization.json.Json.parseToJsonElement(buildNewerBackup(raw, 9, java.time.Instant.parse("2026-12-10T09:00:00Z"), "0.8.0-next")) as kotlinx.serialization.json.JsonObject
+        kotlin.test.assertEquals("\"bifrost\"", out["app"].toString())
+        kotlin.test.assertEquals("9", out["schemaVersion"].toString())
+        kotlin.test.assertEquals(kotlinx.serialization.json.Json.parseToJsonElement(raw), out["state"])
+    }
+}

@@ -98,17 +98,7 @@ fun BackupButtons(store: AppStore, error: String?, onError: (String?) -> Unit, o
     Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         GhostButton("Back up now", {
             store.feel.play(Moment.Tap)
-            val s = store.state.value
-            val today = store.today.value
-            store.launch {
-                runCatching {
-                    withContext(Dispatchers.IO) {
-                        val photos = store.daily?.photos?.bytesFor(s) ?: emptyMap()
-                        val version = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: ""
-                        shareBackup(context, buildBackup(s, photos, Instant.now(), version), today)
-                    }
-                }.onFailure { store.toast("Couldn't make the backup") }
-            }
+            backUpNow(context, store)
         }, Modifier.fillMaxWidth())
         GhostButton("Restore from backup", {
             store.feel.play(Moment.Tap)
@@ -120,6 +110,21 @@ fun BackupButtons(store: AppStore, error: String?, onError: (String?) -> Unit, o
         error, Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
         style = txt(13.5f, color = androidx.compose.ui.graphics.Color(0xFFF87171), align = TextAlign.Start),
     )
+}
+
+/** Builds a backup of the data now (photos included) on the IO threads and opens the share sheet. */
+fun backUpNow(context: Context, store: AppStore) {
+    val s = store.state.value
+    val today = store.today.value
+    store.launch {
+        runCatching {
+            withContext(Dispatchers.IO) {
+                val photos = store.daily?.photos?.bytesFor(s) ?: emptyMap()
+                val version = runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: ""
+                shareBackup(context, buildBackup(s, photos, Instant.now(), version), today)
+            }
+        }.onFailure { store.toast("Couldn't make the backup") }
+    }
 }
 
 /** "Replace everything?": what the backup holds, what was fixed while reading it, then Cancel or Replace. */

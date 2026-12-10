@@ -115,3 +115,16 @@ fun readBackup(text: String, sizeBytes: Long, now: Instant): ReadResult {
     val days = state.checkins.values.flatMap { it.keys }
     return ReadResult.Ok(state, photos, fixes, Preview(state.areas.size, state.identities.size, days.size, days.minOrNull()))
 }
+
+/**
+ * Export backup on the newer-version screen: the stored document exactly as it is, in the backup envelope, under its
+ * own schema version, so the newer app restores it. Photos are left out (this app can't tell which ones it uses).
+ */
+fun buildNewerBackup(raw: String, version: Int, now: Instant, appVersion: String): String = buildJsonObject {
+    put("app", "bifrost")
+    put("schemaVersion", version)
+    put("exportedAt", iso(now))
+    put("appVersion", appVersion)
+    put("state", AppJson.parseToJsonElement(raw))
+    put("photos", JsonObject(emptyMap()))
+}.toString()

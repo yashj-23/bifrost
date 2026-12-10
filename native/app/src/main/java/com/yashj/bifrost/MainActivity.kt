@@ -1,5 +1,12 @@
 package com.yashj.bifrost
 
+import com.yashj.bifrost.data.buildNewerBackup
+import com.yashj.bifrost.data.shareRaw
+import com.yashj.bifrost.data.shareBackup
+import java.time.ZoneId
+import java.time.Instant
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
 import android.os.Bundle
 import android.util.Log
 import com.yashj.bifrost.debug.TAG
@@ -50,6 +57,26 @@ class MainActivity : ComponentActivity() {
         bursts.reduced = off
     }
 
+    /** Hooks a ready store to this screen: sounds on zooms, the day clock, the speed probe. */
+    private fun wire(b: Boot.Ready) {
+        nav.onMove = { move ->
+            probe.start(move)
+            // "prep": a finger is down on a card and its page is being built (no sound yet).
+            if (!move.startsWith("prep")) b.store.feel.play(if (move.startsWith("open")) Moment.Open else Moment.Close)
+        }
+        nav.onSettle = { key, ms -> Log.i(TAG, "settle=$key wait=$ms") }
+        lifecycle.addObserver(b.clock)
+        // Every change of the document (a tick, an edit) is timed too, as "act".
+        lifecycleScope.launch { b.store.state.drop(1).collect { probe.start("act") } }
+    }
+
+    /** Recovery picked a copy (or a fresh start): the app runs with it from here, in this process too. */
+    private fun started(app: BifrostApp, b: Boot.Ready) {
+        app.adopted(b)
+        wire(b)
+        boot = b
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -61,30 +88,32 @@ class MainActivity : ComponentActivity() {
         setContent {
             when (val b = boot) {
                 is Boot.Ready -> Root(b.store, nav, b.photos, bursts)
-                is Boot.Newer -> Plain("This data was saved by a newer Bifrost (version ${b.version}). Update the app to open it.")
-                Boot.Broken -> Plain("Bifrost couldn't read its saved data. It is kept safe, untouched. Restoring it comes in a later update.")
+                is Boot.Newer -> com.yashj.bifrost.screens.recovery.NewerScreen(b.version) {
+                    lifecycleScope.launch {
+                        runCatching { withContext(Dispatchers.IO) { shareBackup(this@MainActivity, buildNewerBackup(b.raw, b.version, Instant.now(), versionName()), dayKeyNow()) } }
+                    }
+                }
+                is Boot.Broken -> com.yashj.bifrost.screens.recovery.RecoveryScreen(
+                    b.snaps, ZoneId.systemDefault(),
+                    onAdopt = { id -> started(app, b.adopt(id)) },
+                    onFresh = { started(app, b.fresh()) },
+                    onExportRaw = { lifecycleScope.launch { runCatching { withContext(Dispatchers.IO) { shareRaw(this@MainActivity, b.raw) } } } },
+                )
                 null -> Box(Modifier.fillMaxSize().background(Bg))
             }
         }
         lifecycleScope.launch {
             val b = app.boot()
-            if (b is Boot.Ready) {
-                nav.onMove = { move ->
-                    probe.start(move)
-                    // "prep": a finger is down on a card and its page is being built (no sound yet).
-                    if (!move.startsWith("prep")) b.store.feel.play(if (move.startsWith("open")) Moment.Open else Moment.Close)
-                }
-                nav.onSettle = { key, ms -> Log.i(TAG, "settle=$key wait=$ms") }
-                lifecycle.addObserver(b.clock)
-                // Every change of the document (a tick, an edit) is timed too, as "act".
-                launch { b.store.state.drop(1).collect { probe.start("act") } }
-            }
+            if (b is Boot.Ready) wire(b)
             boot = b
             val runs = intent.getIntExtra("demo", 0)
             if (runs > 0 && b is Boot.Ready) demo(nav, runs, intent.getStringExtra("set") ?: "")
         }
     }
 }
+
+private fun MainActivity.versionName() = runCatching { packageManager.getPackageInfo(packageName, 0).versionName }.getOrNull() ?: ""
+private fun dayKeyNow() = java.time.LocalDate.now().toString()
 
 @androidx.compose.runtime.Composable
 private fun Plain(text: String) = ProvideFontCap {

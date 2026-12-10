@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.yashj.bifrost.data.Photos
 import com.yashj.bifrost.nav.App
@@ -70,6 +71,8 @@ fun Root(store: AppStore, nav: Nav, photos: Photos?, bursts: Bursts) {
             }
             BurstLayer(bursts)
             val ui by store.ui.collectAsState()
+            val context = androidx.compose.ui.platform.LocalContext.current
+            com.yashj.bifrost.ui.SaveBanner(ui.saveFailed, { com.yashj.bifrost.screens.settings.backUpNow(context, store) }, Modifier.align(Alignment.TopCenter))
             ToastHost(ui.toast, store::dismissToast)
         }
     }
@@ -107,6 +110,7 @@ private fun Sheets(store: AppStore, nav: Nav, sheet: Sheet?) {
         is com.yashj.bifrost.screens.todo.AreaEdit -> com.yashj.bifrost.screens.todo.EditAreaSheet(store, nav, sheet)
         com.yashj.bifrost.screens.todo.SortIt -> com.yashj.bifrost.screens.todo.SortSheet(store)
         DumpIt -> com.yashj.bifrost.screens.home.DumpItSheet(store)
+        is com.yashj.bifrost.screens.recovery.Fixed -> com.yashj.bifrost.screens.recovery.FixedSheet(store, sheet)
         com.yashj.bifrost.screens.settings.Settings -> com.yashj.bifrost.screens.settings.SettingsSheet(store)
         is com.yashj.bifrost.screens.cards.PriorityRemove -> com.yashj.bifrost.screens.cards.PriorityRemoveSheet(store, sheet)
         is com.yashj.bifrost.screens.cards.FolderEdit -> com.yashj.bifrost.screens.cards.FolderEditSheet(store, nav, sheet)
