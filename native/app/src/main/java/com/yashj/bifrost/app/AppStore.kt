@@ -71,7 +71,8 @@ class AppStore(
         val id = ++nextToastId
         // The action also takes its toast away.
         val wrapped = action?.let { a -> a.copy(run = { a.run(); dismissToast(id) }) }
-        _ui.update { it.copy(toasts = it.toasts + Toast(id, text, wrapped)) }
+        // A queued toast with the same text gives way (only the latest Undo stays): repeats never pile up.
+        _ui.update { u -> u.copy(toasts = u.toasts.filter { it.text != text } + Toast(id, text, wrapped)) }
     }
 
     /** For notices that repeat while typing ("Cut to 100 characters"): one in the queue at a time (web Field.tsx). */

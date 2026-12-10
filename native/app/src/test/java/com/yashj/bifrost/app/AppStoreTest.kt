@@ -83,7 +83,7 @@ class AppStoreTest {
         assertFalse(s.ui.value.saveFailed)
         advanceTimeBy(2000); runCurrent()
         assertTrue(s.ui.value.saveFailed)
-        assertEquals(3, s.ui.value.toasts.size)
+        assertEquals(1, s.ui.value.toasts.size) // repeats replace each other (the banner says the rest)
         s.onSaveOk() // the next good write
         assertFalse(s.ui.value.saveFailed)
     }
@@ -99,12 +99,25 @@ class AppStoreTest {
 
     @Test fun `toasts get their own ids and can be dismissed`() = runTest {
         val s = store()
-        s.toast("Saved"); s.toast("Saved")
+        s.toast("Saved"); s.toast("Area added")
         val t = s.ui.value.toasts
-        assertEquals(listOf("Saved", "Saved"), t.map { it.text })
+        assertEquals(listOf("Saved", "Area added"), t.map { it.text })
         assertNotEquals(t[0].id, t[1].id)
         s.dismissToast(t[0].id)
         assertEquals(listOf(t[1].id), s.ui.value.toasts.map { it.id })
+    }
+
+    // Final review: 8 quick Bins (or 5 holds) queued 8 toasts, about 40 s. A new toast replaces a queued one with the
+    // same text, so only the latest Undo is offered and later toasts don't wait behind stale ones.
+    @Test fun `a toast replaces a queued one with the same text`() = runTest {
+        val s = store()
+        var undone = ""
+        s.toast("Binned", ToastAction("Undo") { undone += "a" })
+        s.toast("Sorted")
+        s.toast("Binned", ToastAction("Undo") { undone += "b" })
+        assertEquals(listOf("Sorted", "Binned"), s.ui.value.toasts.map { it.text })
+        s.ui.value.toasts.last().action!!.run()
+        assertEquals("b", undone)
     }
 
     @Test fun `actUndoable shows Undo and Undo puts the item back`() = runTest {
