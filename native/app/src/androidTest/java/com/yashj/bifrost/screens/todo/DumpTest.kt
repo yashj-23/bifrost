@@ -1,6 +1,7 @@
 package com.yashj.bifrost.screens.todo
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -50,7 +51,9 @@ class DumpTest {
     @Test fun addDumpWithType() {
         val app = open(items())
         rule.onNodeWithText("Empty. Your head is clear.").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Brain dump").performClick()
         tap("Worry")
+        rule.onNodeWithText("Worry").assertIsSelected()
         rule.onNodeWithContentDescription("Brain dump").performTextInput("Pay rent")
         rule.onNodeWithContentDescription("Brain dump").performImeAction()
         rule.waitForIdle()
@@ -58,6 +61,16 @@ class DumpTest {
         assertEquals(DumpType.Worry, app.s.dump[0].type)
         rule.onNodeWithText("Pay rent").assertIsDisplayed()
         rule.onNodeWithText("1 item · about 1 min").assertIsDisplayed()
+    }
+
+    // Yash (N3 feedback 18): the type chips stay hidden until the field is tapped, then come in.
+    @Test fun chipsHiddenUntilFocus() {
+        open(items())
+        for (c in listOf("Task", "Idea", "Worry", "Question", "Note")) rule.onNodeWithText(c).assertDoesNotExist()
+        rule.onNodeWithContentDescription("Brain dump").performClick()
+        rule.mainClock.advanceTimeBy(800); rule.waitForIdle()
+        for (c in listOf("Task", "Idea", "Worry", "Question", "Note")) rule.onNodeWithText(c).assertIsDisplayed()
+        rule.onNodeWithText("Task").assertIsSelected()
     }
 
     @Test fun sortToAreaAddsLastStep() {

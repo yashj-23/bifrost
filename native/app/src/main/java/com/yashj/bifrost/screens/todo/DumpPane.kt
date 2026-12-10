@@ -1,5 +1,35 @@
 package com.yashj.bifrost.screens.todo
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import com.yashj.bifrost.ui.sweepRing
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.background
@@ -7,7 +37,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -47,11 +76,23 @@ import java.time.Instant
 
 fun dumpColor(t: DumpType): Color = hex(DUMP_COLORS.getValue(t))
 
-/** The brain dump's input (web DumpInput.tsx): "What's on your mind?" in the chosen type's colour, and the type chips. */
+private val RING = listOf(Color(0xFFEC4899), Color(0xFF8B5CF6), Color(0xFF0EA5E9), Color(0xFFEC4899))
+private val ADD = Brush.linearGradient(listOf(Color(0xFFEC4899), Color(0xFF8B5CF6)))
+
+/**
+ * The brain dump's input (web DumpInput.tsx; Yash's N4a picks M3+ and C1). A compact field: while it has focus a
+ * pink→violet→blue ring turns slowly round its edge, and the type chips come in under it one after another. The
+ * chosen chip is filled with its colour and shows a tick. The chips hide again once the field is left empty.
+ */
 @Composable
 fun DumpInput(store: AppStore, onAdded: () -> Unit = {}) {
     var text by remember { mutableStateOf("") }
     var type by remember { mutableStateOf(DumpType.Task) }
+    var focused by remember { mutableStateOf(false) }
+    val ring = remember { Animatable(0f) }
+    LaunchedEffect(focused) { ring.animateTo(if (focused) 1f else 0f, tween(if (focused) 300 else 200)) }
+    // An infinite transition (not a loop of animateTo), so it only runs while focused and tests can still go idle.
+    val turn = if (focused) rememberInfiniteTransition(label = "ring").animateFloat(0f, 360f, infiniteRepeatable(tween(3500, easing = LinearEasing)), label = "turn") else null
     fun add() {
         if (text.isBlank()) return
         store.act { addDump(it, text, type, Instant.now()) }
@@ -59,9 +100,42 @@ fun DumpInput(store: AppStore, onAdded: () -> Unit = {}) {
         store.feel.play(Moment.On)
         onAdded()
     }
-    Field(text, LIMITS.LINE, { text = it }, store::toastOnce, "What's on your mind?", accent = dumpColor(type), onSubmit = ::add, label = "Brain dump")
-    FlowRow(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        for (t in DumpType.entries) Chip(t.name, t == type, { if (t != type) { type = t; store.feel.play(Moment.Tap) } }, color = dumpColor(t))
+    Box(Modifier.sweepRing(RING, 22.dp, 1.5.dp, { turn?.value ?: 0f }, { ring.value })) {
+        Field(
+            text, LIMITS.LINE, { text = it }, store::toastOnce, "What's on your mind?", accent = dumpColor(type), onSubmit = ::add,
+            label = "Brain dump", compact = true, onFocusChange = { focused = it }, submitBrush = ADD,
+        )
+    }
+    AnimatedVisibility(focused || text.isNotEmpty(), enter = expandVertically(tween(260)), exit = shrinkVertically(tween(200)) + fadeOut(tween(150))) {
+        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for ((i, t) in DumpType.entries.withIndex()) DumpChip(t, i, t == type) { if (t != type) { type = t; store.feel.play(Moment.Tap) } }
+        }
+    }
+}
+
+/** One type chip (C1): rises in after `i` × 45 ms; chosen, it fills with the type's colour and a tick pops in. */
+@Composable
+private fun DumpChip(t: DumpType, i: Int, on: Boolean, onClick: () -> Unit) {
+    val c = dumpColor(t)
+    val enter = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { delay(i * 45L); enter.animateTo(1f, tween(320, easing = FastOutSlowInEasing)) }
+    val fill by animateColorAsState(if (on) c else Color(0xFF1B1C22), tween(220), label = "chip")
+    val ink by animateColorAsState(if (on) Color(0xFF0B0B10) else c, tween(220), label = "ink")
+    Box(
+        Modifier.heightIn(min = 40.dp).graphicsLayer { alpha = enter.value; translationY = (1f - enter.value) * 10.dp.toPx() }
+            .semantics(mergeDescendants = true) { selected = on; role = Role.RadioButton }
+            .clickable(remember { MutableInteractionSource() }, null, onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            Modifier.clip(CircleShape).background(fill).padding(horizontal = 10.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            AnimatedVisibility(on, enter = expandHorizontally(tween(180)) + scaleIn(spring(.45f, 600f)), exit = shrinkHorizontally(tween(150)) + fadeOut(tween(100))) {
+                Icon(IconName.Check, Color(0xFF0B0B10), 12.dp, Modifier.padding(end = 4.dp))
+            }
+            BasicText(t.name, style = txt(12, FontWeight.Bold, ink))
+        }
     }
 }
 
@@ -81,14 +155,40 @@ internal fun DumpPane(store: AppStore, s: AppState) {
             Icon(IconName.Arrow, Color.White)
             Column {
                 BasicText("Sort it", style = txt(16, FontWeight.Bold, Color.White, TextAlign.Start))
-                BasicText("$n ${if (n == 1) "item" else "items"} · about ${(n + 1) / 2} min", style = txt(13, color = Color(0xCCFFFFFF), align = TextAlign.Start))
+                val hop = remember { Animatable(0f) }
+                val first = remember { booleanArrayOf(true) }
+                LaunchedEffect(n) {
+                    if (first[0]) { first[0] = false; return@LaunchedEffect }
+                    hop.snapTo(1f); hop.animateTo(0f, tween(350, easing = FastOutSlowInEasing))
+                }
+                BasicText(
+                    "$n ${if (n == 1) "item" else "items"} · about ${(n + 1) / 2} min",
+                    Modifier.graphicsLayer { translationY = -hop.value * 4.dp.toPx() },
+                    style = txt(13, color = Color(0xCCFFFFFF), align = TextAlign.Start).merge(TextStyle(fontFeatureSettings = "tnum")),
+                )
             }
         }
     }
+    // Items already here when the pane opened just sit; one added now drops in and a ring of its colour sweeps once.
+    val seen = remember { s.dump.map { it.id }.toHashSet() }
     Column(Modifier.padding(top = 14.dp)) {
         for (d in s.dump) key(d.id) {
+            val fresh = remember { d.id !in seen }
+            val land = remember { Animatable(if (fresh) 0f else 1f) }
+            val sweep = remember { Animatable(if (fresh) 0f else 1f) }
+            LaunchedEffect(Unit) {
+                seen += d.id
+                if (fresh) {
+                    launch { land.animateTo(1f, tween(450, easing = FastOutSlowInEasing)) }
+                    sweep.animateTo(1f, tween(1100, easing = LinearOutSlowInEasing))
+                }
+            }
+            val c = dumpColor(d.type)
             Row(
-                Modifier.padding(bottom = 8.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Card).padding(horizontal = 14.dp, vertical = 12.dp),
+                Modifier.padding(bottom = 8.dp).fillMaxWidth()
+                    .graphicsLayer { alpha = land.value; translationY = (1f - land.value) * -14.dp.toPx() }
+                    .sweepRing(listOf(c, Color.Transparent, c, Color.Transparent, c), 18.dp, 1.5.dp, { sweep.value * 300f }, { 1f - sweep.value })
+                    .clip(RoundedCornerShape(18.dp)).background(Card).padding(horizontal = 14.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
