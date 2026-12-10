@@ -233,9 +233,15 @@ fun AreaPage(store: AppStore, nav: Nav, id: Id) {
     }
 }
 
-/** The hero's right-hand buttons (Edit area comes with Task 3). */
+/** The hero's pen: Edit area. */
 @Composable
-private fun AreaRight(store: AppStore, id: Id) {}
+private fun AreaRight(store: AppStore, id: Id) {
+    Box(
+        Modifier.size(44.dp).clip(CircleShape).background(Color(0x33000000)).semantics { contentDescription = "Edit area" }
+            .clickable { store.feel.play(Moment.Open); store.openSheet(AreaEdit(id)) },
+        contentAlignment = Alignment.Center,
+    ) { Icon(IconName.Pen) }
+}
 
 @Composable
 private fun Slab(text: String) = BasicText(text, Modifier.padding(top = 22.dp, bottom = 10.dp), style = txt(12.5f, FontWeight.SemiBold, Mut, TextAlign.Start))
