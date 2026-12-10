@@ -57,6 +57,8 @@ class RoutinesPageTest {
         assertTrue(Moment.On in app.feel.played)
         app.now = app.now.plus(Duration.ofDays(1))
         rule.runOnIdle { app.store.onDayCheck() }
+        // The new day re-plans and may reorder the list: let the screen settle before tapping a row again.
+        rule.mainClock.advanceTimeBy(2000)
         rule.waitForIdle()
         val tomorrow = app.store.today.value
         assertFalse(isTicked(app.s, r.id, tomorrow))
