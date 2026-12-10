@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
@@ -38,7 +39,8 @@ import com.yashj.bifrost.ui.txt
 
 /** Home, level 1 (web Home.tsx): the date and the title, then the 5 cards. Each card zooms into its section. */
 @Composable
-fun HomeScreen(m: HomeModel, nav: Nav, photos: Photos?) {
+fun HomeScreen(m: HomeModel, nav: Nav, photos: Photos?, onCapture: () -> Unit = {}, onSettings: () -> Unit = {}) {
+  androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
     Column(
         Modifier.fillMaxSize()
             .background(Brush.verticalGradient(listOf(Color(0xFF0D0B16), Bg, Color(0xFF0B0A08))))
@@ -75,6 +77,8 @@ fun HomeScreen(m: HomeModel, nav: Nav, photos: Photos?) {
         }
         Spacer(Modifier.height(80.dp))
     }
+    com.yashj.bifrost.ui.Fab(onCapture, onSettings, Modifier.align(Alignment.BottomEnd).navigationBarsPadding().padding(end = 18.dp, bottom = 24.dp))
+  }
 }
 
 /** A section's page until its slice lands (N1–N3): its top bar and a line saying so. */
