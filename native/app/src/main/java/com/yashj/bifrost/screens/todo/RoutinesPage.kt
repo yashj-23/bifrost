@@ -31,7 +31,7 @@ import com.yashj.bifrost.ui.txt
 import java.time.Instant
 
 /**
- * Routines, level 3 (web RoutinesPage.tsx): today's routines, tap to tick (they reset each morning), add at the
+ * Routines, level 3 (web RoutinesPage.tsx): today's routines, hold to tick (they reset each morning), add at the
  * bottom. A long press opens the routine's sheet: name, colour, days of the week, archive.
  */
 @Composable
@@ -52,11 +52,12 @@ fun RoutinesPage(store: AppStore, nav: Nav) {
     Box(Modifier.imePadding()) {
         PageFrame(green, "Every day", "Routines", onBack = { nav.pop() }) {
             for ((r, ticked) in list) key(r.id) {
-                StepRow(r.name, ticked, hex(r.color), onToggle = {
+                HoldStepRow(r.name, ticked, hex(r.color), onToggle = {
                     val day = store.today.value
                     store.act { toggleRoutine(it, r.id, day) }
                     store.feel.play(if (ticked) Moment.Off else Moment.On)
-                }, onMenu = { store.feel.play(Moment.Open); store.openSheet(RoutineEdit(r.id)) })
+                }, onHint = { store.toast("Hold to tick") }, onMenu = { store.feel.play(Moment.Open); store.openSheet(RoutineEdit(r.id)) },
+                    onStart = { store.feel.hold() })
             }
             if (list.isEmpty()) BasicText("Nothing today. Add a routine below.", Modifier.padding(vertical = 18.dp), style = txt(14, color = Mut, align = TextAlign.Start))
             BasicText("Add a routine", Modifier.padding(top = 22.dp, bottom = 10.dp), style = txt(12.5f, FontWeight.SemiBold, Mut, TextAlign.Start))
