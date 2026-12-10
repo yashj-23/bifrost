@@ -97,7 +97,7 @@ fun CardsPage(store: AppStore, nav: Nav, folderId: Id) {
                 FolderGrid(subs.map { f -> @Composable { m: Modifier -> FolderTile(store, nav, s, f, FolderRoute(f.id), m) } } +
                     listOf(@Composable { m: Modifier -> NewFolder("New folder", m) { store.openSheet(FolderNew(folder.section, folder.id)) } }))
             } else {
-                Box(Modifier.padding(bottom = 12.dp)) { Chip("+ New folder inside", false, { store.openSheet(FolderNew(folder.section, folder.id)) }, color = color) }
+                Box(Modifier.padding(bottom = 12.dp)) { Chip("+ New folder inside", false, { store.openSheet(FolderNew(folder.section, folder.id)) }) }
             }
             if (boxed) {
                 Field(
@@ -105,7 +105,7 @@ fun CardsPage(store: AppStore, nav: Nav, folderId: Id) {
                     onSubmit = ::add, submitLabel = if (notes) "Add note" else "Add card", label = if (notes) "New note" else "New card", focus = focus,
                 )
             } else {
-                Box(Modifier.padding(top = 4.dp)) { Chip("+ New card here", false, { writing = true }, color = color) }
+                Box(Modifier.padding(top = 4.dp)) { Chip("+ New card here", false, { writing = true }) }
             }
             Column(Modifier.padding(top = 14.dp)) {
                 for (c in cards) key(c.id) {
@@ -129,7 +129,7 @@ fun CardsPage(store: AppStore, nav: Nav, folderId: Id) {
 @Composable
 private fun CardsPageButtons(store: AppStore, folder: Folder) {
     val s by store.state.collectShown()
-    if (remember(s) { com.yashj.bifrost.domain.treeCards(s, folder.id).isNotEmpty() }) RoundButton(IconName.Arrow, "Play cards") { play(store, folder.id) }
+    if (remember(s) { com.yashj.bifrost.domain.treeCards(s, folder.id).isNotEmpty() }) RoundButton(IconName.Play, "Play cards") { play(store, folder.id) }
     if (folder.kind == FolderKind.Cards) RoundButton(IconName.Pen, "Edit folder") { store.feel.play(Moment.Open); store.openSheet(FolderEdit(folder.id)) }
 }
 

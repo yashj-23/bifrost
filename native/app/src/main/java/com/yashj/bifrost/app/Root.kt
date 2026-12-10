@@ -81,6 +81,7 @@ private fun Page(store: AppStore, nav: Nav, r: Route) {
         r is IdentityPage -> IdentityScreen(store, nav, r.id)
         r == Section(SectionId.Streaks) -> StreaksSection(store, nav)
         r == Section(SectionId.Overview) -> com.yashj.bifrost.screens.cards.OverviewSection(store, nav)
+        r == Section(SectionId.Playbook) -> com.yashj.bifrost.screens.cards.PlaybookSection(store, nav)
         r == Section(SectionId.Todo) -> com.yashj.bifrost.screens.todo.TodoSection(store, nav)
         r is com.yashj.bifrost.nav.Folder -> com.yashj.bifrost.screens.cards.CardsPage(store, nav, r.id)
         r == com.yashj.bifrost.nav.Notes -> com.yashj.bifrost.screens.cards.NotesPage(store, nav)
