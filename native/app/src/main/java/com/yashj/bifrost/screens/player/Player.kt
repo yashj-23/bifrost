@@ -9,6 +9,8 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -98,7 +100,9 @@ fun Player(store: AppStore, play: Play) {
             AnimatedContent(i, transitionSpec = {
                 (slideInHorizontally(tween(320)) { w -> w / 6 * dir } + fadeIn(tween(320))) togetherWith fadeOut(tween(160))
             }, label = "card") { n ->
-                BasicText(cards[n].text, style = txt(28, FontWeight.Bold).merge(TextStyle(lineHeight = 1.25.em)))
+                Box(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), contentAlignment = Alignment.Center) {
+                    BasicText(cards[n].text, style = txt(23, FontWeight.SemiBold).merge(TextStyle(lineHeight = 1.3.em)))
+                }
             }
         }
         if (cards.size <= MAX_DOTS) {

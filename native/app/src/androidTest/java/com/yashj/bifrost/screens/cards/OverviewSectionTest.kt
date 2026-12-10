@@ -1,5 +1,6 @@
 package com.yashj.bifrost.screens.cards
 
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
@@ -73,5 +74,15 @@ class OverviewSectionTest {
         rule.waitForIdle()
         assertEquals(FolderMenu(id), app.store.ui.value.sheet)
         assertEquals(1, app.nav.stack.size)
+    }
+
+    // Final review: a tile shows at most two lines of its first card.
+    @Test fun longNoteLineClampedOnTile() {
+        val long = "A very long first line of a note that goes on and on ".repeat(5).trim()
+        TestApp(rule, { s -> com.yashj.bifrost.domain.addCard(s, s.folders.first { it.kind == com.yashj.bifrost.domain.FolderKind.Notes }.id, long, java.time.Instant.parse("2026-12-10T08:00:00Z")) })
+            .open(com.yashj.bifrost.nav.Section(com.yashj.bifrost.nav.SectionId.Overview))
+        val h = rule.onNodeWithText(long, useUnmergedTree = true).fetchSemanticsNode().size.height
+        val max = with(rule.density) { 40.dp.roundToPx() }
+        org.junit.Assert.assertTrue("tile line is $h px", h <= max)
     }
 }

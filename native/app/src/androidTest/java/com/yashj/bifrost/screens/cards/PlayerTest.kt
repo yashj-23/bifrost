@@ -119,6 +119,14 @@ class PlayerTest {
         rule.onNodeWithText("1 folder · ", substring = true).assertExists()
     }
 
+    // Final review: a long card scrolls in the player instead of being cut off.
+    @Test fun longCardScrolls() {
+        val long = (1..9).joinToString("\n") { "Line $it of a checklist note" }
+        val app = TestApp(rule, { s -> addCard(s, topFolders(s, Section.Playbook)[0].id, long, at) })
+        startPlay(app, topFolders(app.s, Section.Playbook)[0].id)
+        rule.onNode(hasText(long) and hasAnyAncestor(hasTestTag("player")) and hasAnyAncestor(androidx.compose.ui.test.hasScrollAction())).assertExists()
+    }
+
     // Review Focus 2: no cards anywhere inside, no Play.
     @Test fun noCardsNoPlay() {
         val app = TestApp(rule, { addFolder(it, Section.Overview, "Empty one", "#22C55E") })

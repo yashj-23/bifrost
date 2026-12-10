@@ -236,7 +236,7 @@ fun GlassFolder(
             }
         }
         BasicText(name, Modifier.offset(y = -GLOW + 10.dp), style = txt(16, FontWeight.SemiBold))
-        BasicText(line, Modifier.offset(y = -GLOW + 10.dp).padding(top = 4.dp).width(150.dp), style = txt(12, color = Mut))
+        BasicText(line, Modifier.offset(y = -GLOW + 10.dp).padding(top = 4.dp).width(150.dp), style = txt(12, color = Mut), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 
