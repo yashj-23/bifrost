@@ -71,10 +71,40 @@ class StreaksSectionTest {
         rule.onNodeWithContentDescription("Check in ${i.name}").performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals(listOf(true, true, true, true), ticksOf(app.s, i.id, today))
-        rule.onNodeWithContentDescription("Checked in ${i.name}").assertIsNotEnabled()
         rule.onNodeWithContentDescription("Check in ${r.name}").performScrollTo().performClick()
         rule.waitForIdle()
         assertTrue(isTicked(app.s, r.id, today))
+    }
+
+    // Yash (N3 feedback 13): a check-in can be undone the same day.
+    @Test fun uncheckToday() {
+        val app = start()
+        val i = app.s.identities.first { !it.archived }
+        val r = app.s.routines.first { !it.archived && com.yashj.bifrost.domain.activeToday(it, app.today) }
+        val today = app.store.today.value
+        for (n in listOf(i.name, r.name)) {
+            rule.onNodeWithContentDescription("Check in $n").performScrollTo().performClick(); rule.waitForIdle()
+            rule.onNodeWithContentDescription("Checked in $n").performScrollTo().performClick(); rule.waitForIdle()
+            rule.onNodeWithContentDescription("Check in $n").assertExists()
+        }
+        assertEquals(listOf(false, false, false, false), ticksOf(app.s, i.id, today))
+        assertTrue(!isTicked(app.s, r.id, today))
+    }
+
+    // Review Focus 3: yesterday's check-in can't be removed: the button only ever touches today.
+    @Test fun cannotUncheckYesterday() {
+        val app = start()
+        val i = app.s.identities.first { !it.archived }
+        val yesterday = app.store.today.value
+        rule.onNodeWithContentDescription("Check in ${i.name}").performScrollTo().performClick(); rule.waitForIdle()
+        app.now = app.now.plus(java.time.Duration.ofDays(1))
+        rule.runOnIdle { app.store.onDayCheck() }
+        rule.mainClock.advanceTimeBy(2000); rule.waitForIdle()
+        val today = app.store.today.value
+        rule.onNodeWithContentDescription("Check in ${i.name}").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithContentDescription("Checked in ${i.name}").performScrollTo().performClick(); rule.waitForIdle()
+        assertEquals(listOf(true, true, true, true), ticksOf(app.s, i.id, yesterday))
+        assertEquals(listOf(false, false, false, false), ticksOf(app.s, i.id, today))
     }
 
     // Review Focus: a routine on one of its days off has no Check in, only "Day off".

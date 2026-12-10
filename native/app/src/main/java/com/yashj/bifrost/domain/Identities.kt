@@ -22,6 +22,9 @@ fun toggleTick(s: AppState, identityId: Id, k: Int, today: DayKey): AppState =
 /** All 4 ticks for today (the Streaks "Check in"). */
 fun fillTicks(s: AppState, identityId: Id, today: DayKey): AppState = setTicks(s, identityId, today, listOf(true, true, true, true))
 
+/** No ticks for today (undoing the Streaks "Check in" the same day). */
+fun clearTicks(s: AppState, identityId: Id, today: DayKey): AppState = setTicks(s, identityId, today, NO_TICKS)
+
 private fun firstLine(lines: List<String>) = lines.firstOrNull { it.isNotBlank() }?.trim() ?: EMPTY_LINE
 
 fun tileLines(i: Identity): List<String> = listOf(firstLine(i.lists.thought), firstLine(i.lists.choice), firstLine(i.lists.behavior), firstLine(i.lists.feel))

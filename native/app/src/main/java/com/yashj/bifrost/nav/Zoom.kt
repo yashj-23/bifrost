@@ -153,7 +153,7 @@ fun App(nav: Nav, home: @Composable () -> Unit, page: @Composable (Route) -> Uni
         val landKey = nav.landKey
         val landRect = landKey?.let { nav.cards[it] }
         val landColors = landKey?.let { nav.colors[it] }
-        if (landRect != null && landColors != null && nav.land.value < 1f && !Exp.off("noland")) LandRing(landRect, landColors, nav)
+        if (landRect != null && landColors != null && nav.land.value < 1f && !Exp.off("noland")) LandRing(landRect, landColors, nav, shine = landKey.startsWith("streak:"))
     }
 }
 
@@ -183,9 +183,10 @@ private fun Orb(at: Offset, c: Color, p: () -> Float, dx: Float, dy: Float, from
     }
 }
 
-/** The landing after a close: a ring of the card's colours glows out of its edge and fades. */
+/** The landing after a close: a ring of the card's colours glows out of its edge and fades. `shine`: the whole card
+ *  lights up softly instead (a streak's 30-day map, Yash's N3 feedback 15: no thin line there). */
 @Composable
-private fun LandRing(r: Rect, c: Pair<Color, Color>, nav: Nav) {
+private fun LandRing(r: Rect, c: Pair<Color, Color>, nav: Nav, shine: Boolean = false) {
     val d = LocalDensity.current
     Canvas(
         Modifier.size(with(d) { r.width.toDp() }, with(d) { r.height.toDp() }).graphicsLayer {
@@ -199,6 +200,11 @@ private fun LandRing(r: Rect, c: Pair<Color, Color>, nav: Nav) {
     ) {
         val rad = CornerRadius(30.dp.toPx())
         val brush = Brush.verticalGradient(listOf(lift(c.second, .5f), lift(c.first, .7f)))
+        if (shine) {
+            drawRoundRect(brush, cornerRadius = rad, alpha = .45f)
+            drawRoundRect(Brush.radialGradient(listOf(Color.White.copy(alpha = .16f), Color.Transparent), center, size.maxDimension * .6f), cornerRadius = rad)
+            return@Canvas
+        }
         // A soft halo (wide faint strokes) under a thin bright line.
         for ((w, a) in listOf(14f to .12f, 8f to .22f, 4f to .4f)) {
             drawRoundRect(brush, cornerRadius = rad, style = Stroke(w.dp.toPx()), alpha = a)

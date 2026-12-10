@@ -14,7 +14,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
@@ -100,10 +99,8 @@ fun FlowerCalendar(
             for ((i, d) in days.withIndex()) {
                 val r = cell(i)
                 val f = faint(d)
-                if (d.day == today) {
-                    if (big) drawRoundRect(color.copy(alpha = .14f), r.topLeft, r.size, CornerRadius(12.dp.toPx()))
-                    drawRoundRect(if (big) color else Ink, r.topLeft, r.size, CornerRadius((if (big) 12 else 10).dp.toPx()), style = Stroke(1.5.dp.toPx()))
-                }
+                // Today: a soft tint only, no border (Yash, N3 feedback 12).
+                if (d.day == today && big) drawRoundRect(color.copy(alpha = .14f), r.topLeft, r.size, CornerRadius(12.dp.toPx()))
                 glyph(if (f) 0 else d.level, color, Offset(r.left + (cellW - side) / 2, r.top + 2.dp.toPx()), side, if (f) .45f else 1f)
                 val n = nums[i]
                 drawText(n, topLeft = Offset(r.left + (cellW - n.size.width) / 2, r.top + 3.dp.toPx() + side), alpha = if (f) .6f else 1f)

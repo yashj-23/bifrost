@@ -33,7 +33,6 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.Role
@@ -48,6 +47,7 @@ import com.yashj.bifrost.domain.Id
 import com.yashj.bifrost.domain.StreakMode
 import com.yashj.bifrost.domain.activeToday
 import com.yashj.bifrost.domain.allIdentityDays
+import com.yashj.bifrost.domain.clearTicks
 import com.yashj.bifrost.domain.fillTicks
 import com.yashj.bifrost.domain.identityDays
 import com.yashj.bifrost.domain.isTicked
@@ -81,15 +81,18 @@ import java.time.ZoneId
 
 private val LEGEND_COLOR = Color(0xFFEC4899)
 
-/** One streak card: an identity (Check in fills all 4 ticks) or a routine (Check in ticks today; none on a day off). */
+/** One streak card: an identity (Check in fills all 4 ticks) or a routine (Check in ticks today; none on a day off).
+ *  Tapping "Checked in" undoes it, today only (Yash, N3 feedback 13). */
 private class Row(val id: Id, val routine: Boolean, val name: String, val color: Color, val days: List<DayLevel>, val done: Boolean, val off: Boolean, val check: (AppState, DayKey) -> AppState)
 
 private fun rows(s: AppState, today: DayKey, zone: ZoneId): List<Row> =
     s.identities.filter { !it.archived }.sortedBy { it.order }.map { i ->
-        Row(i.id, false, i.name, hex(i.color), identityDays(s, i.id, today, zone), ticksOf(s, i.id, today).all { it }, false) { st, t -> fillTicks(st, i.id, t) }
+        Row(i.id, false, i.name, hex(i.color), identityDays(s, i.id, today, zone), ticksOf(s, i.id, today).all { it }, false) { st, t ->
+            if (ticksOf(st, i.id, t).all { it }) clearTicks(st, i.id, t) else fillTicks(st, i.id, t)
+        }
     } + s.routines.filter { !it.archived }.sortedBy { it.order }.map { r ->
         Row(r.id, true, r.name, hex(r.color), routineDays(s, r.id, today, zone), isTicked(s, r.id, today), !activeToday(r, today)) { st, t ->
-            if (isTicked(st, r.id, t)) st else toggleRoutine(st, r.id, t)
+            toggleRoutine(st, r.id, t)
         }
     }
 
@@ -129,8 +132,10 @@ fun StreaksSection(store: AppStore, nav: Nav) {
             Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (r in pair) StreakCard(r, flowers, s.settings.streakMinTicks, nav, Modifier.weight(1f)) { at ->
                     store.act(important = true) { st -> r.check(st, today) }
-                    store.feel.play(Moment.Done)
-                    at?.let { bursts.fire(it, r.color) }
+                    if (r.done) store.feel.play(Moment.Tap) else {
+                        store.feel.play(Moment.Done)
+                        at?.let { bursts.fire(it, r.color) }
+                    }
                 }
                 if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
@@ -178,7 +183,7 @@ private fun StreakCard(r: Row, flowers: Boolean, min: Int, nav: Nav, modifier: M
                     val b = c.boundsInRoot(); val n = r.days.size; val cell = b.width / 7
                     todayAt = Offset(b.left + ((n - 1) % 7 + .5f) * cell, b.top + ((n - 1) / 7 + .5f) * cell)
                 },
-                ringToday = true, flowers = flowers,
+                flowers = flowers,
             )
         }
         val shape = RoundedCornerShape(22.dp)
@@ -191,8 +196,8 @@ private fun StreakCard(r: Row, flowers: Boolean, min: Int, nav: Nav, modifier: M
             val label = if (r.done) "Checked in" else "Check in"
             Box(
                 base.background(if (r.done) r.color else r.color.copy(alpha = .28f))
-                    .clearAndSetSemantics { contentDescription = "$label ${r.name}"; role = Role.Button; if (r.done) disabled() else onClick { onCheck(todayAt); true } }
-                    .clickable(enabled = !r.done) { onCheck(todayAt) },
+                    .clearAndSetSemantics { contentDescription = "$label ${r.name}"; role = Role.Button; onClick { onCheck(todayAt); true } }
+                    .clickable { onCheck(todayAt) },
                 contentAlignment = Alignment.Center,
             ) { BasicText(label, style = txt(14, FontWeight.Bold)) }
         }
