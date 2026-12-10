@@ -129,8 +129,8 @@ class Nav {
 
     /**
      * Opens `r` out of the card `fromKey`. A tap during a close of the same page turns the close around; a tap on
-     * another card during a close lets the close end at once and opens that card. Ignored while a page is opening,
-     * and when the level is wrong.
+     * another card during a close lets the close end at once and opens that card; a tap while a page is opening
+     * finishes that opening at once. Ignored when the level is wrong.
      */
     fun push(r: Route, fromKey: String) {
         val scope = scope ?: return
@@ -147,7 +147,14 @@ class Nav {
             moving?.cancel()
             entries.remove(top)
             moving = null
-        } else if (busy) return
+        } else if (busy) {
+            // A tap while a page is still opening (Yash, N3 feedback 4): that opening jumps to its end and this one
+            // starts now, instead of the tap being lost.
+            if (top.route == null || !canPush(stack, r)) return
+            moving?.cancel()
+            moving = null
+            scope.launch { top.p.snapTo(1f) }
+        }
         if (!canPush(stack, r)) return
         onMove("open $fromKey")
         // The page built while the finger was down, if it is this one (same Entry, so Compose keeps what it built).
@@ -199,7 +206,13 @@ class Nav {
         val scope = scope ?: return
         takePrepared()
         val last = entries.last()
-        if (last.closing) return // already on its way out
+        if (last.closing) {
+            // Back again while a page is closing (Yash, N3 feedback 4): that close ends now and the next level closes.
+            moving?.cancel()
+            moving = null
+            entries.remove(last)
+            if (entries.size == 1) return
+        }
         val gone = entries.drop(1).reversed().takeWhile { e -> e.route.let { it != null && pred(it) } }.take(count)
         if (gone.isEmpty()) return
         val top = gone.first()

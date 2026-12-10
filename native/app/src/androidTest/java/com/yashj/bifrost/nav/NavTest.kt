@@ -123,6 +123,35 @@ class NavTest {
         assertEquals(1, minimised)
     }
 
+    // Yash (N3 feedback 4): a tap on a folder while its section is still zooming open must register.
+    @Test fun pushWhileOpeningOpens() {
+        rule.mainClock.autoAdvance = false
+        start()
+        open(Section(SectionId.Identity), "identity")
+        rule.mainClock.advanceTimeBy(150) // the section is a quarter of the way in
+        open(IdentityPage("i1"), "id:i1")
+        repeat(20) { rule.mainClock.advanceTimeBy(100); Thread.sleep(30) }
+        assertEquals(listOf(Section(SectionId.Identity), IdentityPage("i1")), nav.stack)
+        assertEquals("p=${nav.entries.map { it.p.value }} busy=${nav.busy}", listOf(1f, 1f, 1f), nav.entries.map { it.p.value })
+    }
+
+    // Two quick backs from two levels deep close both, ending on Home with nothing left drawn.
+    @Test fun backWhileClosingClosesNext() {
+        rule.mainClock.autoAdvance = false
+        start()
+        open(Section(SectionId.Identity), "identity")
+        rule.mainClock.advanceTimeBy(PUSH_MS + 300L)
+        open(IdentityPage("i1"), "id:i1")
+        rule.mainClock.advanceTimeBy(PUSH_MS + 300L)
+        assertEquals(2, nav.stack.size)
+        back()
+        rule.mainClock.advanceTimeBy(100)
+        back()
+        rule.mainClock.advanceTimeBy(POP_MS + 300L)
+        assertEquals(emptyList<Route>(), nav.stack)
+        assertEquals(1, nav.entries.size)
+    }
+
     @Test fun tappingTheSameCardDuringCloseOpensItAgain() {
         rule.mainClock.autoAdvance = false
         start()
