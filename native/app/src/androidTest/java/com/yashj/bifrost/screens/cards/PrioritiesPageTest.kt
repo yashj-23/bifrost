@@ -1,0 +1,69 @@
+package com.yashj.bifrost.screens.cards
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import com.yashj.bifrost.TestApp
+import com.yashj.bifrost.domain.AppState
+import com.yashj.bifrost.domain.addPriority
+import com.yashj.bifrost.nav.Priorities
+import com.yashj.bifrost.nav.Section
+import com.yashj.bifrost.nav.SectionId
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+// Priorities, level 3 (web PrioritiesPage.tsx).
+class PrioritiesPageTest {
+    @get:Rule val rule = createComposeRule()
+
+    private fun open(f: (AppState) -> AppState = { it }) = TestApp(rule, f).open(Section(SectionId.Overview), Priorities)
+    private fun name(app: TestApp, i: Int) = app.s.areas.first { it.id == app.s.priorities[i].areaId }.name
+
+    @Test fun moveUpSwapsRanks() {
+        val app = open()
+        val (a, b) = name(app, 0) to name(app, 1)
+        rule.onNodeWithContentDescription("1. $a").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Move $b up").performClick()
+        rule.waitForIdle()
+        assertEquals(listOf(b, a), listOf(name(app, 0), name(app, 1)))
+        rule.onNodeWithContentDescription("1. $b").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Move ${name(app, 0)} up").assertDoesNotExist()
+    }
+
+    @Test fun removeWithUndo() {
+        val app = open()
+        val before = app.s.priorities
+        val b = name(app, 1)
+        rule.onNodeWithContentDescription("2. $b").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Priority 2. Remove it from the list? Its steps stay in To-do.").assertIsDisplayed()
+        rule.onNodeWithText("Remove").performClick()
+        rule.waitForIdle()
+        assertTrue(app.s.priorities.none { it.areaId == before[1].areaId })
+        val t = app.store.ui.value.toasts.single { it.text == "Priority removed" }
+        rule.runOnIdle { t.action!!.run() }
+        assertEquals(before, app.s.priorities)
+    }
+
+    @Test fun addFromRemainingAreas() {
+        val app = open()
+        val free = app.s.areas.filter { a -> !a.archived && app.s.priorities.none { it.areaId == a.id } }
+        assertTrue(free.isNotEmpty())
+        rule.onNodeWithText("+ ${free[0].name}").performScrollTo().performClick()
+        rule.waitForIdle()
+        assertEquals(free[0].id, app.s.priorities.last().areaId)
+        rule.onNodeWithContentDescription("${app.s.priorities.size}. ${free[0].name}").assertExists()
+    }
+
+    // Review Focus 4: every area ranked.
+    @Test fun allAreasRankedHidesAdd() {
+        open { s -> s.areas.fold(s) { st, a -> addPriority(st, a.id) } }
+        assertEquals(0, rule.onAllNodesWithText("+ ", substring = true).fetchSemanticsNodes().size)
+    }
+}
