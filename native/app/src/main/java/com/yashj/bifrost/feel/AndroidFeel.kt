@@ -82,5 +82,21 @@ class VibratorHaptics(context: Context) : Haptics {
     }
 }
 
+/**
+ * Runs every sound and buzz on its own thread, in order. SoundPool.play and Vibrator.vibrate are calls into the
+ * system that took 7-28 ms on the M13's main thread, at the start of every zoom and on every tick.
+ */
+private class OffMainFeel(private val core: Feel) : Feel {
+    private val handler = Handler(android.os.HandlerThread("feel").apply { start() }.looper)
+
+    override fun play(m: Moment) { handler.post { core.play(m) } }
+
+    override fun hold(): () -> Unit {
+        var stop: (() -> Unit)? = null
+        handler.post { stop = core.hold() }
+        return { handler.post { stop?.invoke() } }
+    }
+}
+
 fun androidFeel(context: Context, scope: CoroutineScope): Feel =
-    FeelCore(SoundPoolPlayer(context.applicationContext, scope), VibratorHaptics(context.applicationContext))
+    OffMainFeel(FeelCore(SoundPoolPlayer(context.applicationContext, scope), VibratorHaptics(context.applicationContext)))

@@ -1,0 +1,49 @@
+package com.yashj.bifrost
+
+import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import com.yashj.bifrost.app.AppStore
+import com.yashj.bifrost.app.Root
+import com.yashj.bifrost.data.Photos
+import com.yashj.bifrost.data.SaveSink
+import com.yashj.bifrost.domain.AppState
+import com.yashj.bifrost.domain.createSeed
+import com.yashj.bifrost.domain.dayKey
+import com.yashj.bifrost.feel.FakeFeel
+import com.yashj.bifrost.nav.Nav
+import com.yashj.bifrost.nav.Route
+import com.yashj.bifrost.nav.navKey
+import com.yashj.bifrost.ui.Bursts
+import kotlinx.coroutines.MainScope
+import java.time.Instant
+import java.time.ZoneId
+
+/** The whole app (zoom stack, sheets, toasts) on a seeded store, for screen tests. */
+class TestApp(val rule: ComposeContentTestRule, f: (AppState) -> AppState = { it }, val photos: Photos? = null) {
+    private class NoSave : SaveSink {
+        override val pending = false
+        override fun schedule() {}
+        override fun important() {}
+        override suspend fun flush() {}
+    }
+
+    val now: Instant = Instant.parse("2026-12-10T09:00:00Z")
+    val zone: ZoneId = ZoneId.of("UTC")
+    val today = dayKey(now, zone, 4)
+    val feel = FakeFeel()
+    val store = AppStore(f(createSeed(now, zone)), NoSave(), feel, { now }, { zone }, MainScope())
+    val nav = Nav()
+    val s get() = store.state.value
+
+    init {
+        rule.setContent { Root(store, nav, photos, Bursts()) }
+    }
+
+    /** Opens `routes` one after another, each from its own card key, and waits for the zooms to end. */
+    fun open(vararg routes: Route): TestApp {
+        for (r in routes) {
+            rule.runOnIdle { nav.push(r, navKey(r)) }
+            rule.waitForIdle()
+        }
+        return this
+    }
+}

@@ -29,6 +29,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -49,6 +52,7 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.ui.platform.testTag
@@ -58,7 +62,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import kotlinx.coroutines.launch
+import android.os.SystemClock
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.BlendMode
@@ -68,6 +74,12 @@ import androidx.compose.ui.graphics.layer.CompositingStrategy as LayerStrategy
 private const val CROSS_BACK = .6f
 /** The card snapshot is gone and the page fully shown at this point of the zoom (web: offset .45). */
 private const val CROSS = .45f
+
+/**
+ * A page built ahead (Nav.prepare) is drawn this faintly over its card, so Android really renders it (and its cached
+ * layers) while the finger is down, yet nothing shows (1/255).
+ */
+private const val PREP_ALPHA = .004f
 
 /** How far the level above covers this one: 1 = fully covering, 0 = gone. */
 private fun cover(above: Entry?): Float = when {
@@ -119,7 +131,8 @@ fun App(nav: Nav, home: @Composable () -> Unit, page: @Composable (Route) -> Uni
             },
     ) {
         for ((i, e) in nav.entries.withIndex()) key(e) {
-            Level(nav, e, above = nav.entries.getOrNull(i + 1)) {
+            // A page built ahead covers nothing yet: the level under it keeps its touches (the press in progress).
+            Level(nav, e, above = nav.entries.getOrNull(i + 1)?.takeUnless { it.prepared }) {
                 val r = e.route
                 if (r == null) home() else page(r)
             }
@@ -200,11 +213,13 @@ private fun Level(nav: Nav, e: Entry, above: Entry?, content: @Composable () -> 
     val radius = with(LocalDensity.current) { 30.dp.toPx() }
     Box(
         Modifier.fillMaxSize()
-            // A covered screen takes no touches.
-            .then(if (above == null) Modifier else Modifier.pointerInput(Unit) {
+            // A covered screen, or a page built ahead and not shown yet, takes no touches.
+            .then(if (above == null && !e.prepared) Modifier else Modifier.pointerInput(Unit) {
                 awaitPointerEventScope { while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() } }
             })
-            .then(if (above == null && e.route != null) Modifier.testTag("top").pinchToClose(nav) else Modifier)
+            .then(if (above == null && e.route != null && !e.prepared) Modifier.testTag("top").pinchToClose(nav) else Modifier)
+            // A covered screen is hidden from TalkBack too, so it reads only the page on top.
+            .then(if (above == null && !e.prepared) Modifier else Modifier.clearAndSetSemantics {})
             .graphicsLayer {
                 if (nav.reduced) { clip = false; return@graphicsLayer } // crossfade only
                 val o = e.out.value
@@ -229,7 +244,8 @@ private fun Level(nav: Nav, e: Entry, above: Entry?, content: @Composable () -> 
             }
             .drawWithContent {
                 drawContent()
-                if (nav.reduced || e.key?.let { nav.cards[it] } == null) return@drawWithContent
+                if (e.drawnAt == 0L) e.drawnAt = SystemClock.uptimeMillis()
+                if (e.prepared || nav.reduced || e.key?.let { nav.cards[it] } == null) return@drawWithContent
                 val ghost = nav.ghosts[e.key] ?: return@drawWithContent
                 val p = e.p.value
                 val cross = if (e.closing) CROSS_BACK else CROSS
@@ -249,11 +265,15 @@ private fun Level(nav: Nav, e: Entry, above: Entry?, content: @Composable () -> 
                 val q = cover(above)
                 val cross = if (e.closing) CROSS_BACK else CROSS
                 val own = if (e.key == null) 1f else (e.p.value / cross).coerceIn(0f, 1f) * (1f - e.out.value)
-                alpha = if (q >= 1f) 0f else own * (1f - .75f * q)
+                alpha = if (e.prepared) PREP_ALPHA else if (q >= 1f) 0f else own * (1f - .75f * q)
                 val s = 1f - .05f * q
                 scaleX = s; scaleY = s
             }
-        ) { content() }
+        ) {
+            val aboveNow by rememberUpdatedState(above)
+            val hidden = remember { derivedStateOf { cover(aboveNow) >= 1f } }
+            CompositionLocalProvider(LocalHidden provides hidden) { content() }
+        }
     }
 }
 
@@ -287,6 +307,26 @@ fun Modifier.track(nav: Nav, key: String, a: Color, b: Color, opens: Route? = nu
     nav.cards[key] = it.boundsInRoot()
     nav.colors[key] = a to b
     if (opens != null) nav.routes[key] = opens
+}.then(if (opens == null) Modifier else Modifier.prepareOnPress(nav, key, opens))
+
+/**
+ * A finger down on a card builds the page it opens (Nav.prepare); when the touch ends without opening it (a scroll,
+ * a cancelled press), the page is dropped. Only watches: the card's own click still opens it.
+ */
+private fun Modifier.prepareOnPress(nav: Nav, key: String, opens: Route): Modifier = pointerInput(nav, key, opens) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        nav.prepare(opens, key)
+        // The Final pass comes after the click (Main pass) has run, so a release that opened the page keeps it.
+        while (true) {
+            val ev = awaitPointerEvent(PointerEventPass.Final)
+            if (ev.changes.none { it.pressed }) break
+            // Something else took the touch (the page scrolls): this press won't open the card. (The down itself
+            // comes through here too, already consumed by the card's click: that one doesn't count.)
+            if (ev.changes.any { it.isConsumed && !it.changedToDownIgnoreConsumed() }) break
+        }
+        nav.unprepare(key)
+    }
 }
 
 /** Keeps a recorded copy of the card's drawing, the snapshot that swells into the page. */

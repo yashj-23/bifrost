@@ -1,5 +1,8 @@
 package com.yashj.bifrost.ui
 
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -64,7 +67,8 @@ fun Sheet(onClose: () -> Unit, title: String? = null, sub: String? = null, conte
                 .heightIn(max = most)
                 .graphicsLayer { translationY = y.value * size.height * 1.2f }
                 .clip(RoundedCornerShape(32.dp)).background(Color(0xF21B1C23))
-                .clickable(remember { MutableInteractionSource() }, indication = null) {} // taps inside stay inside
+                // Taps inside stay inside (a gesture catcher, not a click, so TalkBack still reads each part).
+                .pointerInput(Unit) { detectTapGestures { } }
                 .verticalScroll(rememberScrollState()).padding(20.dp),
         ) {
             if (title != null) BasicText(title, Modifier.padding(bottom = 4.dp), style = txt(20, FontWeight.Bold, align = TextAlign.Start))
