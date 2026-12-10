@@ -11,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -108,9 +109,11 @@ class PlayerTest {
         rule.onNodeWithText("Edit folder").assertDoesNotExist()
         rule.onNodeWithText("New folder inside").performClick()
         rule.waitForIdle()
+        rule.waitUntil(3_000) { app.store.ui.value.sheet is FolderNew }
         rule.onNodeWithContentDescription("Folder name").performTextInput("Recipes")
-        rule.onNodeWithText("Create").performScrollTo().performClick()
         rule.waitForIdle()
+        rule.onNodeWithContentDescription("Folder name").performImeAction()
+        rule.waitUntil(3_000) { app.s.folders.any { it.name == "Recipes" } }
         val notes = app.s.folders.first { it.kind == com.yashj.bifrost.domain.FolderKind.Notes }
         assertEquals(notes.id, app.s.folders.first { it.name == "Recipes" }.parentId)
         rule.onNodeWithText("1 folder · ", substring = true).assertExists()
