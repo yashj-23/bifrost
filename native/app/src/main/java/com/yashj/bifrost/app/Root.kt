@@ -1,5 +1,8 @@
 package com.yashj.bifrost.app
 
+import com.yashj.bifrost.screens.home.DumpIt
+import com.yashj.bifrost.feel.Moment
+
 import com.yashj.bifrost.nav.collectShown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -45,7 +48,7 @@ fun HomeRoot(store: AppStore, nav: Nav, photos: Photos?) {
     val s by store.state.collectShown()
     val today by store.today.collectShown()
     val m = remember(s, today) { homeModel(s, today, store.zone()) }
-    HomeScreen(m, nav, photos)
+    HomeScreen(m, nav, photos, onCapture = { store.feel.play(Moment.Open); store.openSheet(DumpIt) }, onSettings = { store.feel.play(Moment.HoldStart); store.toast("Settings come in the next build") })
 }
 
 /** The whole app: the zoom stack, then the confetti and the toast over everything. */
@@ -74,6 +77,9 @@ private fun Page(store: AppStore, nav: Nav, r: Route) {
         r == Section(SectionId.Identity) -> IdentitySection(store, nav)
         r is IdentityPage -> IdentityScreen(store, nav, r.id)
         r == Section(SectionId.Streaks) -> StreaksSection(store, nav)
+        r == Section(SectionId.Todo) -> com.yashj.bifrost.screens.todo.TodoSection(store, nav)
+        r == com.yashj.bifrost.nav.Routines -> com.yashj.bifrost.screens.todo.RoutinesPage(store, nav)
+        r is com.yashj.bifrost.nav.Area -> com.yashj.bifrost.screens.todo.AreaPage(store, nav, r.id)
         r is Streak -> BigStreak(store, nav, r.id, r.isRoutine)
         r is Section -> SectionPlaceholder(r.s, nav)
     }
@@ -87,6 +93,11 @@ private fun Sheets(store: AppStore, nav: Nav, sheet: Sheet?) {
         is IdentityRead -> ReadListSheet(store, sheet)
         is IdentityEdit -> EditIdentitySheet(store, nav, sheet)
         is RoutineEdit -> RoutineSheet(store, nav, sheet)
+        com.yashj.bifrost.screens.todo.AreaNew -> com.yashj.bifrost.screens.todo.NewAreaSheet(store)
+        is com.yashj.bifrost.screens.todo.AreaEdit -> com.yashj.bifrost.screens.todo.EditAreaSheet(store, nav, sheet)
+        com.yashj.bifrost.screens.todo.SortIt -> com.yashj.bifrost.screens.todo.SortSheet(store)
+        DumpIt -> com.yashj.bifrost.screens.home.DumpItSheet(store)
+        is com.yashj.bifrost.screens.todo.StepMenu -> com.yashj.bifrost.screens.todo.StepMenuSheet(store, sheet)
         else -> {}
     }
 }

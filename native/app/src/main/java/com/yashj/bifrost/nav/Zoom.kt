@@ -134,7 +134,7 @@ fun App(nav: Nav, home: @Composable () -> Unit, page: @Composable (Route) -> Uni
             // A page built ahead covers nothing yet: the level under it keeps its touches (the press in progress).
             Level(nav, e, above = nav.entries.getOrNull(i + 1)?.takeUnless { it.prepared }) {
                 val r = e.route
-                if (r == null) home() else page(r)
+                if (r == null) home() else androidx.compose.animation.Crossfade(r, animationSpec = androidx.compose.animation.core.tween(250), label = "page") { page(it) }
             }
         }
         // The bloom out of the tapped card: a bright core and one light of each of its colours drifting apart.

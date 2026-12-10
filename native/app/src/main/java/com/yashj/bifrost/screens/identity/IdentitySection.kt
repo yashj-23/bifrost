@@ -33,6 +33,7 @@ import com.yashj.bifrost.nav.track
 import com.yashj.bifrost.screens.PageFrame
 import com.yashj.bifrost.screens.home.lookOf
 import com.yashj.bifrost.ui.GlassFolder
+import com.yashj.bifrost.ui.NewFolder
 import com.yashj.bifrost.ui.Icon
 import com.yashj.bifrost.ui.IconName
 import com.yashj.bifrost.ui.cached
@@ -67,23 +68,12 @@ fun IdentitySection(store: AppStore, nav: Nav) {
                     pics = g.identities.take(PICS_MAX).map { hex(it.color) to it.photoId },
                 )
             }
-        } + listOf(@Composable { m: Modifier -> NewFolder(m) { store.openSheet(IdentityNew) } })
+        } + listOf(@Composable { m: Modifier -> NewFolder("New identity", m) { store.openSheet(IdentityNew) } })
         for (row in cells.chunked(2)) {
             Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 for (c in row) c(Modifier.weight(1f))
                 if (row.size == 1) Spacer(Modifier.weight(1f))
             }
         }
-    }
-}
-
-/** The dashed "New identity" folder (web .fd.new). */
-@Composable
-private fun NewFolder(modifier: Modifier, onClick: () -> Unit) {
-    Column(modifier.clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.padding(top = 48.dp).fillMaxWidth().height(84.dp).border(1.5.dp, Color(0x22FFFFFF), RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
-            Icon(IconName.Plus)
-        }
-        BasicText("New identity", Modifier.padding(top = 10.dp), style = txt(16, FontWeight.SemiBold))
     }
 }

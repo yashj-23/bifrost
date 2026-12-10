@@ -26,7 +26,8 @@ class TestApp(val rule: ComposeContentTestRule, f: (AppState) -> AppState = { it
         override suspend fun flush() {}
     }
 
-    val now: Instant = Instant.parse("2026-12-10T09:00:00Z")
+    /** The fake clock: move it, then call store.onDayCheck(). */
+    var now: Instant = Instant.parse("2026-12-10T09:00:00Z")
     val zone: ZoneId = ZoneId.of("UTC")
     val today = dayKey(now, zone, 4)
     val feel = FakeFeel()
