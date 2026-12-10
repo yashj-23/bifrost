@@ -106,6 +106,7 @@ class MainActivity : ComponentActivity() {
             val b = app.boot()
             if (b is Boot.Ready) wire(b)
             boot = b
+            if (intent.getStringExtra("bench") == "data") launch { com.yashj.bifrost.debug.bench(this@MainActivity) }
             val runs = intent.getIntExtra("demo", 0)
             if (runs > 0 && b is Boot.Ready) demo(nav, runs, intent.getStringExtra("set") ?: "")
         }

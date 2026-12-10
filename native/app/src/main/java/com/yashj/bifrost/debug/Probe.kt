@@ -112,3 +112,30 @@ class Probe {
         )
     }
 }
+
+/**
+ * `--es bench data`: times the 3-year file (pushed to getExternalFilesDir("bench")/backup-3year.json) on this build:
+ * the restore preview (readBackup), a load (parse + migrate + decode) and a save (encode + atomic write to a scratch
+ * file in cacheDir). Never touches the app's own data.
+ */
+suspend fun bench(context: android.content.Context) = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+    val f = java.io.File(context.getExternalFilesDir("bench"), "backup-3year.json")
+    if (!f.exists()) { Log.i(TAG, "bench: no ${f.path}"); return@withContext }
+    val text = f.readText()
+    val ok = com.yashj.bifrost.data.readBackup(text, f.length(), java.time.Instant.now()) as com.yashj.bifrost.data.ReadResult.Ok
+    val stateJson = com.yashj.bifrost.data.encodeState(ok.state)
+    val scratch = com.yashj.bifrost.data.FileDocStore(java.io.File(context.cacheDir, "bench").apply { mkdirs() })
+    fun ms(t0: Long) = (System.nanoTime() - t0) / 1_000_000
+    repeat(3) { run ->
+        var t = System.nanoTime()
+        com.yashj.bifrost.data.readBackup(text, f.length(), java.time.Instant.now()); val restore = ms(t)
+        t = System.nanoTime()
+        com.yashj.bifrost.domain.decodeValid(com.yashj.bifrost.domain.migrate(com.yashj.bifrost.domain.AppJson.parseToJsonElement(stateJson)).doc)!!; val load = ms(t)
+        t = System.nanoTime()
+        val enc = com.yashj.bifrost.data.encodeState(ok.state); val encode = ms(t)
+        t = System.nanoTime()
+        scratch.write(enc); val write = ms(t)
+        Log.i(TAG, "bench run=$run restore=$restore load=$load save=${encode + write} (encode=$encode write=$write) bytes=${stateJson.length}")
+    }
+    java.io.File(context.cacheDir, "bench").deleteRecursively()
+}
