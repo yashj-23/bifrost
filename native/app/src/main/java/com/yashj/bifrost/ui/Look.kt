@@ -231,3 +231,14 @@ fun GlassFolder(
         BasicText(line, Modifier.offset(y = -GLOW + 10.dp).padding(top = 4.dp).width(150.dp), style = txt(12, color = Mut))
     }
 }
+
+/** The dashed "New …" folder (web .fd.new). */
+@Composable
+fun NewFolder(label: String, modifier: Modifier, onClick: () -> Unit) {
+    Column(modifier.clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.padding(top = 48.dp).fillMaxWidth().height(84.dp).border(1.5.dp, Color(0x22FFFFFF), RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
+            Icon(IconName.Plus)
+        }
+        BasicText(label, Modifier.padding(top = 10.dp), style = txt(16, FontWeight.SemiBold))
+    }
+}
