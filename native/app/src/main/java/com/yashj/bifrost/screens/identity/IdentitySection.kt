@@ -1,5 +1,6 @@
 package com.yashj.bifrost.screens.identity
 
+import com.yashj.bifrost.nav.collectShown
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -49,7 +50,7 @@ private const val PICS_MAX = 3
  */
 @Composable
 fun IdentitySection(store: AppStore, nav: Nav) {
-    val s by store.state.collectAsState()
+    val s by store.state.collectShown()
     val groups = remember(s) { identitiesByArea(s) }
     PageFrame(lookOf(SectionId.Identity).a, "Who I'm becoming", "Identity", onBack = { nav.pop() }, intro = "One folder per area. Some areas have two identities.") {
         val cells: List<@Composable (Modifier) -> Unit> = groups.map { g ->

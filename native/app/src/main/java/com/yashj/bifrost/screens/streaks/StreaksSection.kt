@@ -1,5 +1,6 @@
 package com.yashj.bifrost.screens.streaks
 
+import com.yashj.bifrost.nav.collectShown
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -109,8 +110,8 @@ internal fun headline(s: AppState, today: DayKey, zone: ZoneId): String {
  */
 @Composable
 fun StreaksSection(store: AppStore, nav: Nav) {
-    val s by store.state.collectAsState()
-    val today by store.today.collectAsState()
+    val s by store.state.collectShown()
+    val today by store.today.collectShown()
     val zone = store.zone()
     val flowers = s.settings.streakMode == StreakMode.Flowers
     val list = remember(s, today) { rows(s, today, zone) }

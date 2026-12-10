@@ -1,5 +1,6 @@
 package com.yashj.bifrost.screens.identity
 
+import com.yashj.bifrost.nav.collectShown
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -87,8 +88,8 @@ fun IdentityScreen(store: AppStore, nav: Nav, id: Id) {
 
 @Composable
 private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Unit) {
-    val s by store.state.collectAsState()
-    val today by store.today.collectAsState()
+    val s by store.state.collectShown()
+    val today by store.today.collectShown()
     val i = s.identities.firstOrNull { it.id == id } ?: return
     val zone = store.zone()
     val area = s.areas.firstOrNull { it.id == i.areaId && !it.archived }

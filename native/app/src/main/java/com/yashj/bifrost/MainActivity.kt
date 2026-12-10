@@ -1,6 +1,8 @@
 package com.yashj.bifrost
 
 import android.os.Bundle
+import android.util.Log
+import com.yashj.bifrost.debug.TAG
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -33,6 +35,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.drop
 
 // Bifrost Next. Loads the saved document, then shows Home. Probe extras: --ei demo N (run the move list N times),
+// --es set n1 (the N1 pages' move list),
 // --es x <flags> (switch effects off), --es close A|B.
 class MainActivity : ComponentActivity() {
     private val nav = Nav()
@@ -68,15 +71,17 @@ class MainActivity : ComponentActivity() {
             if (b is Boot.Ready) {
                 nav.onMove = { move ->
                     probe.start(move)
-                    b.store.feel.play(if (move.startsWith("open")) Moment.Open else Moment.Close)
+                    // "prep": a finger is down on a card and its page is being built (no sound yet).
+                    if (!move.startsWith("prep")) b.store.feel.play(if (move.startsWith("open")) Moment.Open else Moment.Close)
                 }
+                nav.onSettle = { key, ms -> Log.i(TAG, "settle=$key wait=$ms") }
                 lifecycle.addObserver(b.clock)
                 // Every change of the document (a tick, an edit) is timed too, as "act".
                 launch { b.store.state.drop(1).collect { probe.start("act") } }
             }
             boot = b
             val runs = intent.getIntExtra("demo", 0)
-            if (runs > 0 && b is Boot.Ready) demo(nav, runs)
+            if (runs > 0 && b is Boot.Ready) demo(nav, runs, intent.getStringExtra("set") ?: "")
         }
     }
 }

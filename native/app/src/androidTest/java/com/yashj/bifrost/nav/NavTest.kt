@@ -6,7 +6,24 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -115,5 +132,86 @@ class NavTest {
         open(Section(SectionId.Todo), "todo")
         rule.mainClock.advanceTimeBy(PUSH_MS + 300L)
         assertEquals(listOf<Route>(Section(SectionId.Todo)), nav.stack)
+    }
+
+    // Zoom smoothness (2026-12-10): a finger down on a card builds its page ahead, so the zoom has nothing to build.
+
+    private val identity = Section(SectionId.Identity)
+
+    /** Home is one tracked card (it opens Identity) at the top of a scrolling column. */
+    private fun startWithCard() {
+        rule.setContent {
+            App(nav, home = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Box(
+                        Modifier.size(200.dp).testTag("card").track(nav, "identity", Color.Red, Color.Blue, opens = identity)
+                            .clickable { nav.push(identity, "identity") },
+                    )
+                    Spacer(Modifier.height(3000.dp))
+                }
+            }, page = {})
+        }
+        rule.waitForIdle()
+    }
+
+    @Test fun pressBuildsThePageAndReleaseOpensThatSamePage() {
+        startWithCard()
+        rule.onNodeWithTag("card").performTouchInput { down(center) }
+        rule.waitForIdle()
+        val built = nav.entries.last()
+        assertTrue(built.prepared)
+        assertEquals(emptyList<Route>(), nav.stack) // built, not open
+        rule.onNodeWithTag("card").performTouchInput { up() }
+        rule.waitForIdle()
+        assertEquals(listOf<Route>(identity), nav.stack)
+        assertSame(built, nav.entries.last()) // the page built on the press is the one that opened
+        assertFalse(built.prepared)
+    }
+
+    @Test fun scrollFromACardDropsItsPage() {
+        startWithCard()
+        rule.onNodeWithTag("card").performTouchInput { down(center); moveBy(Offset(0f, -400f)) }
+        rule.waitForIdle()
+        assertEquals(1, nav.entries.size) // dropped as soon as the scroll took the touch
+        rule.onNodeWithTag("card").performTouchInput { up() }
+        rule.waitForIdle()
+        assertEquals(emptyList<Route>(), nav.stack)
+        assertEquals(1, nav.entries.size)
+    }
+
+    @Test fun backWhileAPageIsBuiltClosesAndLeavesNothingBehind() {
+        start()
+        open(identity, "identity")
+        rule.runOnUiThread { nav.prepare(IdentityPage("i1"), "identity:i1") } // a finger on a folder
+        rule.waitForIdle()
+        assertEquals(listOf<Route>(identity), nav.stack)
+        back()
+        assertEquals(emptyList<Route>(), nav.stack)
+        assertEquals(1, nav.entries.size)
+    }
+
+    @Test fun coveredLevelKeepsWhatItShowedThenCatchesUp() {
+        rule.mainClock.autoAdvance = false
+        val doc = MutableStateFlow(1)
+        var seen = 0
+        rule.setContent {
+            App(nav, home = { val v by doc.collectShown(); seen = v }, page = {})
+        }
+        rule.mainClock.advanceTimeBy(100)
+        open(identity, "identity")
+        // The zoom waits for the page's first real draw, which lags this paused clock: step until it covers Home.
+        repeat(200) { if (nav.entries.last().p.value < 1f) { rule.mainClock.advanceTimeBy(16); rule.waitForIdle() } }
+        assertEquals(1f, nav.entries.last().p.value)
+        doc.value = 2
+        rule.mainClock.advanceTimeBy(300)
+        assertEquals(1, seen) // Home is hidden: not drawn anew
+        rule.mainClock.advanceTimeBy(CATCH_UP_MS)
+        assertEquals(2, seen) // the document stayed still: Home catches up
+        doc.value = 3
+        rule.mainClock.advanceTimeBy(300)
+        assertEquals(2, seen)
+        back()
+        rule.mainClock.advanceTimeBy(100)
+        assertEquals(3, seen) // uncovered: at once
     }
 }

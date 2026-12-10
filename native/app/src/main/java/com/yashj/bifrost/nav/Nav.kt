@@ -10,6 +10,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.layer.GraphicsLayer
+import android.os.SystemClock
+import androidx.compose.runtime.withFrameNanos
+import com.yashj.bifrost.debug.Exp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -37,7 +40,24 @@ class Entry(val route: Route?, val key: String?, start: Float = if (key == null)
     /** Close B: 0 = in place, 1 = dropped away. */
     val out = Animatable(0f)
     var closing = false
+    /** Built ahead, while the finger is still on its card (Nav.prepare): composed and drawn, but not shown. */
+    var prepared by mutableStateOf(false)
+    /** When the level was first drawn (uptime ms), 0 = not yet. Set by App's Level. */
+    var drawnAt = 0L
+
+    /**
+     * Waits until this level has been drawn once and Android has rendered that frame, so the zoom's clock starts
+     * after the page's first, heavy frame instead of jumping past its start (on the M13 that frame took 100-170 ms).
+     */
+    internal suspend fun settle() {
+        while (drawnAt == 0L) withFrameNanos {}
+        // The next frame waits for the RenderThread to finish the first one, so the clock starts after it.
+        if (SystemClock.uptimeMillis() - drawnAt < SETTLED_MS) withFrameNanos {}
+    }
 }
+
+/** A level drawn this long ago has certainly been rendered. */
+private const val SETTLED_MS = 250L
 
 /**
  * The zoom stack (TECH-DESIGN §6). push() grows a level out of the card it was opened from; pop() shrinks the top
@@ -45,8 +65,8 @@ class Entry(val route: Route?, val key: String?, start: Float = if (key == null)
  */
 class Nav {
     val entries = mutableStateListOf(Entry(null, null))
-    /** The routes above Home (Home = empty). */
-    val stack: List<Route> get() = entries.drop(1).mapNotNull { it.route }
+    /** The routes above Home (Home = empty). A page built ahead (prepared) is not on it yet. */
+    val stack: List<Route> get() = entries.drop(1).filter { !it.prepared }.mapNotNull { it.route }
 
     val cards = mutableMapOf<String, Rect>()
     val colors = mutableMapOf<String, Pair<Color, Color>>()
@@ -69,6 +89,8 @@ class Nav {
     var reduced by mutableStateOf(false)
 
     var onMove: (String) -> Unit = {}
+    /** An open's motion starts: the card's key and how long it waited for the page's first frame (ms). */
+    var onSettle: (String, Long) -> Unit = { _, _ -> }
     /** Back-button hooks: the store's sheet, and moving the app to the background. */
     var sheetOpen: () -> Boolean = { false }
     var closeSheet: () -> Unit = {}
@@ -80,12 +102,36 @@ class Nav {
     private fun popMs() = if (reduced) FADE_MS else POP_MS
 
     /**
+     * The finger is down on the card `fromKey`, which opens `r`: build that page now, invisible, so the zoom that
+     * starts on the finger's release has nothing new to build (web `prepare(route)` on pointer-down). Its first,
+     * heavy frame lands while the finger is still down, with nothing moving.
+     */
+    fun prepare(r: Route, fromKey: String) {
+        if (scope == null || busy || Exp.off("noprep")) return
+        val top = entries.last()
+        if (top.prepared) { if (top.route == r && top.key == fromKey) return; entries.remove(top) }
+        if (!canPush(stack, r)) return
+        onMove("prep $fromKey")
+        entries.add(Entry(r, fromKey).also { it.prepared = true })
+    }
+
+    /** The finger left without opening it (a scroll, a cancelled press): drop the page built for `fromKey`. */
+    fun unprepare(fromKey: String) {
+        val top = entries.last()
+        if (top.prepared && top.key == fromKey) entries.remove(top)
+    }
+
+    /** Takes the prepared level off the stack, if there is one, and returns it. */
+    private fun takePrepared(): Entry? = entries.last().takeIf { it.prepared }?.also { entries.remove(it) }
+
+    /**
      * Opens `r` out of the card `fromKey`. A tap during a close of the same page turns the close around; a tap on
      * another card during a close lets the close end at once and opens that card. Ignored while a page is opening,
      * and when the level is wrong.
      */
     fun push(r: Route, fromKey: String) {
         val scope = scope ?: return
+        val prep = takePrepared()
         val top = entries.last()
         if (top.route != null && top.closing) {
             if (top.route == r && top.key == fromKey && top.out.value == 0f) {
@@ -100,14 +146,21 @@ class Nav {
             moving = null
         } else if (busy) return
         if (!canPush(stack, r)) return
-        if (!reduced && cards[fromKey] != null && colors[fromKey] != null) {
-            bloomFrom = fromKey
-            scope.launch { bloom.snapTo(0f); bloom.animateTo(1f, tween(BLOOM_MS, easing = CubicBezierEasing(.2f, .8f, .3f, 1f))) }
-        }
         onMove("open $fromKey")
-        val e = Entry(r, fromKey)
+        // The page built while the finger was down, if it is this one (same Entry, so Compose keeps what it built).
+        val e = prep?.takeIf { it.route == r && it.key == fromKey }?.also { it.prepared = false } ?: Entry(r, fromKey)
         entries.add(e)
-        move(scope) { e.p.animateTo(1f, tween(pushMs(), easing = Ease)) }
+        val blooms = !reduced && cards[fromKey] != null && colors[fromKey] != null
+        val released = SystemClock.uptimeMillis()
+        move(scope) {
+            e.settle()
+            onSettle(fromKey, SystemClock.uptimeMillis() - released)
+            if (blooms) {
+                bloomFrom = fromKey
+                scope.launch { bloom.snapTo(0f); bloom.animateTo(1f, tween(BLOOM_MS, easing = CubicBezierEasing(.2f, .8f, .3f, 1f))) }
+            }
+            e.p.animateTo(1f, tween(pushMs(), easing = Ease))
+        }
     }
 
     /** Runs one zoom as the current move; the move ends (busy goes false) however it stops. */
@@ -129,6 +182,7 @@ class Nav {
 
     private fun popWhile(count: Int, pred: (Route) -> Boolean) {
         val scope = scope ?: return
+        takePrepared()
         val last = entries.last()
         if (last.closing) return // already on its way out
         val gone = entries.drop(1).reversed().takeWhile { it.route != null && pred(it.route) }.take(count)
@@ -161,7 +215,7 @@ class Nav {
 
     /** A tap at `at` (root pixels) while the top page is closing: the card under it, if any, opens now. */
     fun tapDuringClose(at: androidx.compose.ui.geometry.Offset): Boolean {
-        val top = entries.last()
+        val top = entries.last { !it.prepared }
         if (top.route == null || !top.closing) return false
         val key = cards.entries.firstOrNull { (k, r) -> r.contains(at) && routes[k] != null }?.key ?: return false
         push(routes.getValue(key), key)
@@ -178,7 +232,7 @@ class Nav {
     /** Two fingers closing on the top level: `scale` 1 → 0.7 shrinks it toward its card. */
     fun pinch(scale: Float) {
         val scope = scope ?: return
-        val e = entries.lastOrNull()?.takeIf { it.route != null } ?: return
+        val e = entries.lastOrNull()?.takeIf { it.route != null && !it.prepared } ?: return
         if (busy) return
         val q = ((1f - scale) / (1f - PINCH_MIN)).coerceIn(0f, 1f)
         scope.launch { e.p.snapTo(1f - .35f * q) }
@@ -187,7 +241,7 @@ class Nav {
     /** Fingers lifted: below 0.88 it closes, otherwise it springs back. */
     fun pinchEnd(scale: Float) {
         val scope = scope ?: return
-        val e = entries.lastOrNull()?.takeIf { it.route != null } ?: return
+        val e = entries.lastOrNull()?.takeIf { it.route != null && !it.prepared } ?: return
         if (busy) return
         if (scale < PINCH_CLOSE_BELOW) pop()
         else scope.launch { e.p.animateTo(1f, tween(SPRING_MS, easing = Ease)) }

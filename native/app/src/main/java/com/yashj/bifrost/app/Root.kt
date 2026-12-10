@@ -1,5 +1,6 @@
 package com.yashj.bifrost.app
 
+import com.yashj.bifrost.nav.collectShown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -41,8 +42,8 @@ import com.yashj.bifrost.ui.ToastHost
 /** Home with the store's live data: the model is worked out again only when the document or the day changes. */
 @Composable
 fun HomeRoot(store: AppStore, nav: Nav, photos: Photos?) {
-    val s by store.state.collectAsState()
-    val today by store.today.collectAsState()
+    val s by store.state.collectShown()
+    val today by store.today.collectShown()
     val m = remember(s, today) { homeModel(s, today, store.zone()) }
     HomeScreen(m, nav, photos)
 }

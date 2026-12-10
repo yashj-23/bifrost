@@ -1,5 +1,6 @@
 package com.yashj.bifrost.screens.streaks
 
+import com.yashj.bifrost.nav.collectShown
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -77,8 +78,8 @@ private const val N = 31
  */
 @Composable
 fun BigStreak(store: AppStore, nav: Nav, id: Id, isRoutine: Boolean) {
-    val s by store.state.collectAsState()
-    val today by store.today.collectAsState()
+    val s by store.state.collectShown()
+    val today by store.today.collectShown()
     val zone = store.zone()
     val identity = if (isRoutine) null else s.identities.firstOrNull { it.id == id }
     val routine = if (isRoutine) s.routines.firstOrNull { it.id == id } else null
