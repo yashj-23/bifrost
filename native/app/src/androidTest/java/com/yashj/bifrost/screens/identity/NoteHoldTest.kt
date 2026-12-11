@@ -13,6 +13,7 @@ import com.yashj.bifrost.nav.IdentityPage
 import com.yashj.bifrost.nav.Section
 import com.yashj.bifrost.nav.SectionId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -93,11 +94,15 @@ class NoteHoldTest {
 
     @Test fun verticalScrollFromRingDoesNotOpen() {
         open(); waitButtons()
+        val top = ring().fetchSemanticsNode().boundsInRoot.top
         ring().performTouchInput { down(center); repeat(10) { moveBy(Offset(0f, -40f)) } }
         rule.mainClock.advanceTimeBy(4100)
         ring().performTouchInput { up() }
         rule.mainClock.advanceTimeBy(500)
         noteShown().assertDoesNotExist()
+        // The finger scrolled the page: the ring moved up with it (without this, a gesture that did nothing passes).
+        val moved = top - ring().fetchSemanticsNode().boundsInRoot.top
+        assertTrue("page scrolled $moved px", moved >= 40f)
     }
 
     private fun openNoteAction() {
