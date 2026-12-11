@@ -61,6 +61,7 @@ suspend fun boot(context: Context, scope: CoroutineScope, feel: Feel = androidFe
         lateinit var store: AppStore
         val saver = Saver(scope, { store.state.value }, doc, { store.onSaveFail(it) }, { store.onSaveOk() })
         store = AppStore(initial, saver, feel, clock, zone, scope, daily)
+        watchOutside(context, store, scope)
         return Boot.Ready(store, saver, photos, DayClock(store, saver, scope))
     }
 
