@@ -44,9 +44,6 @@ object Synth {
         SoundName.Done to listOf(523.25, 659.25, 783.99, 1046.5, 1318.5).mapIndexed { i, f -> Note(f, at = i * 0.09, dur = 1.2, vol = 0.1) },
     )
 
-    private enum class Wave { Sine, Triangle }
-    private class Partial(val mult: Double, val gain: Double, val wave: Wave)
-    private val PARTIALS = listOf(Partial(1.0, 1.0, Wave.Sine), Partial(4.0, 0.16, Wave.Sine), Partial(2.0, 0.1, Wave.Triangle))
 
     private fun osc(wave: Wave, phase: Double) = when (wave) {
         Wave.Sine -> sin(2 * PI * phase)
@@ -75,26 +72,28 @@ object Synth {
         }
     }
 
-    private fun renderNote(n: Note, out: DoubleArray, rate: Int) {
+    private fun renderNote(n: Note, out: DoubleArray, rate: Int, k: Kit) {
+        val f = n.f * k.pitch
+        val dur = n.dur * k.dur
+        val vol = n.vol * k.vol
         val start = (n.at * rate).roundToInt()
-        val end = minOf(out.size, ((n.at + n.dur + 0.05) * rate).roundToInt())
-        val lp = Lowpass(2600 * n.bright, rate)
+        val end = minOf(out.size, ((n.at + dur + 0.05) * rate).roundToInt())
+        val lp = Lowpass(k.lowpass * n.bright, rate)
         for (i in start until end) {
             val t = (i - start).toDouble() / rate
+            // A glide starts the pitch a little high and settles (a soft "pop"); the phase is its exact integral.
+            val tt = if (k.glide == 1.0) t else t + (k.glide - 1) * k.glideTime * (1 - kotlin.math.exp(-t / k.glideTime))
             var x = 0.0
-            for (p in PARTIALS) {
-                val decayTo = if (p.mult > 1) n.dur * 0.35 else n.dur
-                x += osc(p.wave, n.f * p.mult * t) * expRamp(p.gain, 0.0005, 0.0, decayTo, t)
-            }
-            val env = if (t < 0.01) n.vol * t / 0.01 else expRamp(n.vol, 0.0008, 0.01, n.dur, t)
+            for (p in k.partials) x += osc(p.wave, f * p.mult * tt) * expRamp(p.gain, 0.0005, 0.0, dur * p.decay, t)
+            val env = if (t < k.attack) vol * t / k.attack else expRamp(vol, 0.0008, k.attack, dur, t)
             out[i] += lp.process(x) * env
         }
     }
 
     /** The master bus: echo, then the compressor with make-up gain, then 16-bit PCM with a 5 ms fade-out. */
-    private fun master(dry: DoubleArray, rate: Int): ShortArray {
-        val delay = DoubleArray((0.19 * rate).roundToInt())
-        val echoLp = Lowpass(1700.0, rate)
+    private fun master(dry: DoubleArray, rate: Int, k: Kit): ShortArray {
+        val delay = DoubleArray((k.echoDelay * rate).roundToInt())
+        val echoLp = Lowpass(k.echoLowpass, rate)
         var di = 0
         val attack = 1 - kotlin.math.exp(-1.0 / (0.003 * rate))
         val release = 1 - kotlin.math.exp(-1.0 / (0.25 * rate))
@@ -103,9 +102,9 @@ object Synth {
         val fade = (0.005 * rate).roundToInt()
         return ShortArray(dry.size) { i ->
             val l = echoLp.process(delay[di])
-            delay[di] = dry[i] + 0.28 * l
+            delay[di] = dry[i] + k.echoFeedback * l
             di = (di + 1) % delay.size
-            val x = dry[i] + 0.22 * l
+            val x = dry[i] + k.echoWet * l
             val a = abs(x)
             env += (a - env) * if (a > env) attack else release
             val db = 20 * log10(maxOf(env, 1e-9))
@@ -115,25 +114,25 @@ object Synth {
         }
     }
 
-    fun render(name: SoundName, rate: Int = 44100): ShortArray {
+    fun render(name: SoundName, rate: Int = 44100, kit: Kit = Kits.MARIMBA): ShortArray {
         val notes = NOTES.getValue(name)
-        val dry = DoubleArray((notes.maxOf { it.at + it.dur + 0.05 } * rate).roundToInt())
-        for (n in notes) renderNote(n, dry, rate)
-        return master(dry, rate)
+        val dry = DoubleArray((notes.maxOf { it.at + it.dur * kit.dur + 0.05 } * rate).roundToInt())
+        for (n in notes) renderNote(n, dry, rate, kit)
+        return master(dry, rate, kit)
     }
 
     /** The hold's rising tone: triangle 261.63 → 523.25 Hz over 0.65 s, lowpass 900, fading in to 0.05 over 0.6 s. */
-    fun swell(ms: Int, rate: Int = 44100): ShortArray {
+    fun swell(ms: Int, rate: Int = 44100, kit: Kit = Kits.MARIMBA): ShortArray {
         val dry = DoubleArray(ms * rate / 1000)
         val lp = Lowpass(900.0, rate)
         var phase = 0.0
         for (i in dry.indices) {
             val t = i.toDouble() / rate
-            phase += expRamp(261.63, 523.25, 0.0, 0.65, t) / rate
+            phase += expRamp(261.63, 523.25, 0.0, 0.65, t) * kit.pitch / rate
             val g = 0.05 * minOf(1.0, t / 0.6)
             dry[i] = lp.process(osc(Wave.Triangle, phase)) * g
         }
-        return master(dry, rate)
+        return master(dry, rate, kit)
     }
 
     /** 16-bit mono PCM as a WAV file. */
@@ -147,4 +146,45 @@ object Synth {
         for (s in pcm) short(s.toInt())
         return out.toByteArray()
     }
+}
+
+enum class Wave { Sine, Triangle }
+
+/** One overtone: its pitch × the note, its level, and how soon it dies away (× the note's length). */
+class Partial(val mult: Double, val gain: Double, val wave: Wave = Wave.Sine, val decay: Double = 1.0)
+
+/** A sound kit: the instrument (overtones, attack, tone) and its room (echo); the notes stay the same. */
+class Kit(
+    val id: String, val name: String, val partials: List<Partial>,
+    val attack: Double = 0.01, val lowpass: Double = 2600.0,
+    val echoDelay: Double = 0.19, val echoFeedback: Double = 0.28, val echoLowpass: Double = 1700.0, val echoWet: Double = 0.22,
+    val pitch: Double = 1.0, val dur: Double = 1.0, val vol: Double = 1.0,
+    val glide: Double = 1.0, val glideTime: Double = 0.02,
+)
+
+/** The kits for Yash to pick from (N7). MARIMBA is the sound the app has always had. */
+object Kits {
+    val MARIMBA = Kit("s0", "Marimba (now)", listOf(Partial(1.0, 1.0), Partial(4.0, 0.16, decay = 0.35), Partial(2.0, 0.1, Wave.Triangle, 0.35)))
+    val GLASS = Kit(
+        "s1", "Soft glass", listOf(Partial(1.0, 1.0), Partial(1.004, 0.45), Partial(2.0, 0.07, decay = 0.3), Partial(3.0, 0.025, decay = 0.2)),
+        attack = 0.006, lowpass = 3200.0, echoDelay = 0.13, echoFeedback = 0.18, echoLowpass = 2000.0, echoWet = 0.14, vol = 0.7,
+    )
+    val FELT = Kit(
+        "s2", "Warm felt", listOf(Partial(1.0, 1.0), Partial(2.0, 0.3, Wave.Triangle, 0.5), Partial(3.0, 0.1, decay = 0.3), Partial(4.0, 0.04, decay = 0.2)),
+        attack = 0.012, lowpass = 1300.0, echoDelay = 0.17, echoFeedback = 0.2, echoLowpass = 1200.0, echoWet = 0.16, pitch = 0.5, dur = 1.1, vol = 0.95,
+    )
+    val KALIMBA = Kit(
+        "s3", "Kalimba", listOf(Partial(1.0, 1.0), Partial(5.4, 0.18, decay = 0.08), Partial(2.0, 0.06, decay = 0.3)),
+        attack = 0.002, lowpass = 3600.0, echoDelay = 0.15, echoFeedback = 0.22, echoLowpass = 1800.0, echoWet = 0.18, dur = 0.9,
+    )
+    val BELL = Kit(
+        "s4", "Airy bell", listOf(Partial(1.0, 1.0), Partial(2.76, 0.22, decay = 0.55), Partial(5.4, 0.08, decay = 0.3), Partial(8.93, 0.03, decay = 0.15)),
+        attack = 0.004, lowpass = 4200.0, echoDelay = 0.23, echoFeedback = 0.32, echoLowpass = 2200.0, echoWet = 0.26, dur = 1.4, vol = 0.85,
+    )
+    val PEBBLE = Kit(
+        "s5", "Pebble", listOf(Partial(1.0, 1.0), Partial(2.0, 0.05, decay = 0.3)),
+        attack = 0.003, lowpass = 2400.0, echoDelay = 0.08, echoFeedback = 0.1, echoLowpass = 1500.0, echoWet = 0.06, dur = 0.45, vol = 1.35,
+        glide = 1.18, glideTime = 0.02,
+    )
+    val ALL = listOf(MARIMBA, GLASS, FELT, KALIMBA, BELL, PEBBLE)
 }
