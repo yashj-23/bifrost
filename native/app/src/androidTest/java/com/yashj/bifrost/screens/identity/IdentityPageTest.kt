@@ -142,9 +142,8 @@ class IdentityPageTest {
     @Test fun photoActionsStayForTalkBack() {
         val (app, id) = open("Independent Engineer", { s -> com.yashj.bifrost.domain.setPhoto(s, s.identities.first { it.name == "Independent Engineer" }.id, "p1") })
         rule.mainClock.advanceTimeBy(4600); rule.waitForIdle()
-        val ring = rule.onNode(SemanticsMatcher("has photo actions") { n ->
-            n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsActions.CustomActions) { null }?.any { it.label == "Add your photo" } == true
-        }, useUnmergedTree = true)
+        // One node TalkBack can land on (merged, spoken), carrying both actions.
+        val ring = rule.onNodeWithContentDescription("Independent Engineer photo")
         val remove = ring.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.CustomActions].first { it.label == "Remove photo" }
         rule.runOnUiThread { remove.action() }
         rule.waitForIdle()

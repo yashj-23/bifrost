@@ -319,6 +319,15 @@ fun Modifier.track(nav: Nav, key: String, a: Color, b: Color, opens: Route? = nu
 }.then(if (opens == null) Modifier else Modifier.prepareOnPress(nav, key, opens))
 
 /**
+ * The part of a tracked card that opens `opens`: a press here builds the page ahead, and a tap here during a close
+ * opens it. For a card whose tracked picture is bigger than what opens it (a streak card's Check in button).
+ */
+fun Modifier.opensFrom(nav: Nav, key: String, opens: Route): Modifier = this.onGloballyPositioned {
+    nav.hits[key] = it.boundsInRoot()
+    nav.routes[key] = opens
+}.prepareOnPress(nav, key, opens)
+
+/**
  * A finger down on a card builds the page it opens (Nav.prepare); when the touch ends without opening it (a scroll,
  * a cancelled press), the page is dropped. Only watches: the card's own click still opens it.
  */

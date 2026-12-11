@@ -76,6 +76,8 @@ class Nav {
     val ghosts = mutableMapOf<String, GraphicsLayer>()
     /** What each tracked card opens, so a tap during a close can open it (the closing page still covers it). */
     val routes = mutableMapOf<String, Route>()
+    /** Where a tap opens each card, when that is only part of the card (Modifier.opensFrom). */
+    val hits = mutableMapOf<String, Rect>()
     /** A zoom is running (opening or closing). Moves no longer wait for it: they turn it around. */
     val busy: Boolean get() = moving != null
     /** The running move, cancelled when the next move takes over. */
@@ -245,7 +247,7 @@ class Nav {
     fun tapDuringClose(at: androidx.compose.ui.geometry.Offset): Boolean {
         val top = entries.last { !it.prepared }
         if (top.route == null || !top.closing) return false
-        val key = cards.entries.firstOrNull { (k, r) -> r.contains(at) && routes[k] != null }?.key ?: return false
+        val key = cards.entries.firstOrNull { (k, r) -> (hits[k] ?: r).contains(at) && routes[k] != null }?.key ?: return false
         push(routes.getValue(key), key)
         return true
     }

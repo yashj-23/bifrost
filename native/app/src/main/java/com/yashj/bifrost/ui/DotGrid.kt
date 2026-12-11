@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.runtime.Composable
@@ -46,7 +47,8 @@ fun DotGrid(
     val breath = if (todayOn) rememberInfiniteTransition(label = "breath").animateFloat(
         0f, 1f, infiniteRepeatable(tween(BREATH_MS, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "breath",
     ) else null
-    Canvas(modifier.aspectRatio(7f / rows).semantics { contentDescription = "$kept of ${days.size} days" }) {
+    // Its own layer when breathing, so a breath redraws the grid and not the card's whole picture.
+    Canvas(modifier.aspectRatio(7f / rows).then(if (todayOn) Modifier.graphicsLayer() else Modifier).semantics { contentDescription = "$kept of ${days.size} days" }) {
         val g = gap.toPx()
         val cell = (size.width - 6 * g) / 7
         val r = CornerRadius(cell * .3f)

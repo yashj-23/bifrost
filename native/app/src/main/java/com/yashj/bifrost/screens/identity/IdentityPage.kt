@@ -134,7 +134,9 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
             }
             val pickNow = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
             val hasPhoto = i.photoId != null
-            Box(Modifier.size(210.dp).semantics {
+            // One merged, spoken node, so TalkBack can land on it and offer both actions after the buttons hide.
+            Box(Modifier.size(210.dp).semantics(mergeDescendants = true) {
+                contentDescription = "${i.name} photo"
                 customActions = listOfNotNull(
                     CustomAccessibilityAction("Add your photo") { pickNow(); true },
                     if (hasPhoto) CustomAccessibilityAction("Remove photo") { removePhoto(store, id); true } else null,
