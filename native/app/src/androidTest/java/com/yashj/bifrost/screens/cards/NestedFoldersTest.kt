@@ -166,4 +166,27 @@ class NestedFoldersTest {
         rule.waitForIdle()
         assertEquals(listOf<Route>(overview, Folder(id(app, "Goals")), Folder(id(app, "Mind"))), app.nav.stack)
     }
+
+    /** A deleted folder's old place is not a target: tapping the sibling that slid into it opens the sibling. */
+    @Test fun tapAfterDeletingASiblingOpensTheOneThere() {
+        val app = TestApp(rule, { s0 ->
+            var s = addFolder(s0, Section.Overview, "Goals", "#22C55E")
+            val goals = s.folders.last().id
+            s = addFolder(s, Section.Overview, "Body", "#3B82F6", goals)
+            addFolder(s, Section.Overview, "Mind", "#A78BFA", goals)
+        }).open(overview)
+        rule.onNodeWithText("Goals").performScrollTo().performClick(); rule.waitForIdle()
+        val body = id(app, "Body")
+        rule.runOnIdle { app.store.act { com.yashj.bifrost.domain.removeFolderWithUndo(it, body).first } }
+        rule.waitForIdle()
+        rule.onNodeWithText("Mind").performScrollTo().performClick(); rule.waitForIdle()
+        val mind = app.nav.cards.getValue("folder:${id(app, "Mind")}")
+        rule.mainClock.autoAdvance = false
+        rule.runOnUiThread { app.nav.pop() }
+        rule.mainClock.advanceTimeBy(80)
+        rule.onRoot().performTouchInput { click(mind.center) }
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        assertEquals(listOf<Route>(overview, Folder(id(app, "Goals")), Folder(id(app, "Mind"))), app.nav.stack)
+    }
 }

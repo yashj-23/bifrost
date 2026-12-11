@@ -22,7 +22,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.composed
 import androidx.compose.runtime.getValue
@@ -317,7 +317,11 @@ val LocalEntry = staticCompositionLocalOf<Entry?> { null }
 
 private fun Modifier.onLevel(nav: Nav, key: String): Modifier = composed {
     val e = LocalEntry.current
-    if (e != null) SideEffect { nav.levels[key] = e }
+    // Only while the card is on screen: a deleted or moved folder's old place must not catch a tap (N7 review).
+    if (e != null) DisposableEffect(nav, key, e) {
+        nav.levels[key] = e
+        onDispose { if (nav.levels[key] === e) nav.levels.remove(key) }
+    }
     Modifier
 }
 
