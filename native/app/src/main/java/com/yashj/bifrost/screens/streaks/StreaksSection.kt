@@ -161,16 +161,17 @@ private fun StreakCard(r: Row, flowers: Boolean, min: Int, nav: Nav, modifier: M
     val route = Streak(r.id, r.routine)
     val key = navKey(route)
     var todayAt by remember { mutableStateOf<Offset?>(null) }
+    // The whole card is the tracked, ghosted picture, so the shine going back covers title, grid and Check in (N5).
     Column(
-        modifier.clip(RoundedCornerShape(26.dp))
+        modifier.track(nav, key, r.color, mix(r.color, Color.White, .4f), opens = route).ghost(nav, key).cached()
+            .clip(RoundedCornerShape(26.dp))
             .background(Brush.radialGradient(listOf(r.color.copy(alpha = .32f), Color.Transparent), radius = 420f, center = Offset(200f, 0f)))
             .background(Card.copy(alpha = .9f))
             .border(1.dp, r.color.copy(alpha = .3f), RoundedCornerShape(26.dp))
             .padding(start = 12.dp, top = 14.dp, end = 12.dp, bottom = 12.dp),
     ) {
         Column(
-            Modifier.track(nav, key, r.color, mix(r.color, Color.White, .4f), opens = route).ghost(nav, key).cached()
-                .clearAndSetSemantics { contentDescription = "Open ${r.name}"; role = Role.Button; onClick { nav.push(route, key); true } }
+            Modifier.clearAndSetSemantics { contentDescription = "Open ${r.name}"; role = Role.Button; onClick { nav.push(route, key); true } }
                 .clickable { nav.push(route, key) },
         ) {
             Row(Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -183,7 +184,7 @@ private fun StreakCard(r: Row, flowers: Boolean, min: Int, nav: Nav, modifier: M
                     val b = c.boundsInRoot(); val n = r.days.size; val cell = b.width / 7
                     todayAt = Offset(b.left + ((n - 1) % 7 + .5f) * cell, b.top + ((n - 1) / 7 + .5f) * cell)
                 },
-                flowers = flowers,
+                flowers = flowers, breathe = !nav.reduced,
             )
         }
         val shape = RoundedCornerShape(22.dp)

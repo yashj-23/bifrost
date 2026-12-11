@@ -128,4 +128,13 @@ class StreaksSectionTest {
         rule.waitForIdle()
         assertEquals(listOf(Section(SectionId.Streaks), Streak(i.id, false)), app.nav.stack)
     }
+
+    // Yash (N5 feedback 10): going back from a streak page, the shine covers the whole card: title, grid and Check in.
+    @Test fun streakShineCoversWholeCard() {
+        val app = start()
+        val i = app.s.identities.filter { !it.archived }.minBy { it.order }
+        val card = app.nav.cards.getValue(com.yashj.bifrost.nav.navKey(Streak(i.id, false)))
+        val btn = rule.onNodeWithContentDescription("in ${i.name}", substring = true, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertTrue("card=$card btn=$btn", card.top <= btn.top && card.bottom >= btn.bottom && card.left <= btn.left && card.right >= btn.right)
+    }
 }
