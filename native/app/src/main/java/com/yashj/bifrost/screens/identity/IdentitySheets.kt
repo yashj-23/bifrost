@@ -26,7 +26,10 @@ data class IdentityRead(val id: Id, val k: Int) : Sheet
 /** Edit an identity (Task 4). */
 data class IdentityEdit(val id: Id) : Sheet
 
-/** The 5 lists, in order, with their headings (web EditIdentitySheet LISTS); the first 4 are the tiles'. */
+/**
+ * The 5 lists, in order, with their headings (web EditIdentitySheet LISTS); the first 4 are the tiles'. Only those 4
+ * are shown and edited (Yash, N5 feedback 4); the 5th ("Old emotions to drop") stays in the document as it is.
+ */
 val LISTS: List<Pair<String, (Identity) -> List<String>>> = listOf(
     "Thought cues" to { it.lists.thought },
     "Choices" to { it.lists.choice },
@@ -34,6 +37,9 @@ val LISTS: List<Pair<String, (Identity) -> List<String>>> = listOf(
     "Feel instead" to { it.lists.feel },
     "Old emotions to drop" to { it.lists.drop },
 )
+
+/** How many of [LISTS] the edit sheet shows. */
+const val SHOWN_LISTS = 4
 
 /** A tile's whole list (web IdentityPage reading sheet), with Edit. */
 @Composable

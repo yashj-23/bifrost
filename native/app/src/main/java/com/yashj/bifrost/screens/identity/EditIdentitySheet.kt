@@ -52,7 +52,7 @@ const val HOME_FULL = "Home shows $HOME_MAX. Turn one off first."
 private val Danger = Color(0xFFF87171)
 
 /**
- * Edit an identity (web EditIdentitySheet.tsx): name, "I am…", the 5 lists (add, change, remove lines), Show on Home
+ * Edit an identity (web EditIdentitySheet.tsx): name, "I am…", the 4 tile lists (add, change, remove lines; the 5th is kept as it is), Show on Home
  * (at most 4) and Archive (asks first). Nothing is stored until Save; Cancel or back drops the edits. Empty lines are
  * dropped on save.
  */
@@ -85,7 +85,7 @@ fun EditIdentitySheet(store: AppStore, nav: Nav, sheet: IdentityEdit) {
         Field(name, LIMITS.NAME, { name = it }, store::toastOnce, "Name", accent = accent, label = "Identity name")
         Label("I am…")
         Field(iam, LIMITS.IAM, { iam = it }, store::toastOnce, "I am someone who…", accent = accent, lines = 2, label = "I am…")
-        LISTS.forEachIndexed { k, (heading, _) ->
+        LISTS.take(SHOWN_LISTS).forEachIndexed { k, (heading, _) ->
             Label(heading)
             lists[k].forEachIndexed { n, line ->
                 Row(Modifier.padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
