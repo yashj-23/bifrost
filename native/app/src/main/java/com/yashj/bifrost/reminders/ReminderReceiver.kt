@@ -10,6 +10,8 @@ import com.yashj.bifrost.domain.DEFAULT_SETTINGS
 import com.yashj.bifrost.domain.Slot
 import com.yashj.bifrost.domain.dayKey
 import com.yashj.bifrost.domain.reminderText
+import com.yashj.bifrost.domain.widgetModel
+import com.yashj.bifrost.widget.pushWidget
 import kotlinx.coroutines.launch
 import java.time.ZoneId
 import java.time.ZonedDateTime
@@ -38,8 +40,10 @@ class ReminderReceiver : BroadcastReceiver() {
             if (intent.action == REMIND) {
                 val slot = intent.getStringExtra(SLOT)?.let { n -> Slot.entries.find { it.name == n } }
                 if (slot != null) reminderText(s, slot, today, zone)?.let { Notifier.show(app, slot, it) }
+            } else {
+                // The day alarm and phone events (restart, clock change, update): redraw the widget for the new day.
+                pushWidget(app, widgetModel(s, today, zone))
             }
-            // The day alarm and phone events: the widget is refreshed here (Task 6).
         }
         val set = s?.settings ?: DEFAULT_SETTINGS
         ReminderScheduler.scheduleAll(app, set.reminders, set.dayStartHour, now)

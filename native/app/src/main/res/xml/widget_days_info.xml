@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- W1: fixed 2×2. No update period: the app pushes a new picture when something changes, and at the day's start. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:minWidth="110dp" android:minHeight="110dp"
+    android:targetCellWidth="2" android:targetCellHeight="2"
+    android:resizeMode="none" android:updatePeriodMillis="0"
+    android:initialLayout="@layout/widget_days"
+    android:previewLayout="@layout/widget_days_preview"
+    android:description="@string/widget_description"
+    android:widgetCategory="home_screen" />
