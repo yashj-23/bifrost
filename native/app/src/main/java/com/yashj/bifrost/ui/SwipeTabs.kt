@@ -30,9 +30,12 @@ fun <T> SwipeTabs(options: List<Pair<T, String>>, value: T, onChange: (T) -> Uni
     val current by rememberUpdatedState(index)
     // The saved value moved (a tap, or Settings): bring the pages there.
     LaunchedEffect(index) { if (pager.currentPage != index) pager.animateScrollToPage(index) }
-    // A swipe settled on another page: that is a choice.
+    // Each time the pages stop: if they rest on another page than the saved one, that is the choice. Checked on every
+    // stop, not only when the page changes: a finger that catches a tap's scroll and sends it back leaves the page
+    // where it was but the saved choice moved (N8 review).
     LaunchedEffect(pager) {
-        snapshotFlow { pager.settledPage }.collect { p -> if (p != current) change(options[p].first) }
+        snapshotFlow { pager.isScrollInProgress to pager.settledPage }
+            .collect { (moving, p) -> if (!moving && p != current) change(options[p].first) }
     }
     Column {
         Segmented(options, value, onChange, label, Modifier.padding(bottom = 12.dp))
