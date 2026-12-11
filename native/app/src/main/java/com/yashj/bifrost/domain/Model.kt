@@ -193,7 +193,12 @@ data class PlanDay(val day: DayKey, val cardIds: List<Id>)
 data class Ritual(val doneOn: DayKey?, val day: DayKey?, val areaIds: List<Id>)
 
 @Immutable @Serializable
-data class Reminders(val morning: String?, val night: String?)
+data class Reminders(
+    val morning: String?,
+    val night: String?,
+    /** N9: "HH:MM", null = off. Web files have none: "14:00". Not written while unchanged, so the file stays web-identical. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val afternoon: String? = "14:00",
+)
 
 @Serializable
 enum class TodoTab { @SerialName("areas") Areas, @SerialName("dump") Dump }
