@@ -40,7 +40,12 @@ fun <T> SwipeTabs(options: List<Pair<T, String>>, value: T, onChange: (T) -> Uni
         val rest = (LocalConfiguration.current.screenHeightDp - 190).coerceAtLeast(200).dp
         HorizontalPager(pager, Modifier.fillMaxWidth().heightIn(min = rest).testTag(testTag), verticalAlignment = Alignment.Top, pageSpacing = 16.dp) { p ->
             // Pages are columns, so content written for the page's column (AreasGrid, DumpPane) lays out as before.
-            Column { page(options[p].first) }
+            // Only the page in view is "active": during a swipe both pages exist, and things that must be registered
+            // once (a card's nav key) register from the active one only (N8 review).
+            androidx.compose.runtime.CompositionLocalProvider(LocalTabActive provides (p == pager.currentPage)) { Column { page(options[p].first) } }
         }
     }
 }
+
+/** False on a SwipeTabs page that is not the one in view (it exists only while a swipe passes it). */
+val LocalTabActive = androidx.compose.runtime.compositionLocalOf { true }

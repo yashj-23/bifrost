@@ -168,8 +168,10 @@ private fun StreakCard(r: Row, flowers: Boolean, min: Int, nav: Nav, modifier: M
     // Under a page the level is still drawn, unseen: the breath would re-render it every frame (Shown.kt).
     val hidden = com.yashj.bifrost.nav.LocalHidden.current.value
     // The whole card is the tracked, ghosted picture, so the shine going back covers title, grid and Check in (N5).
+    // Only from the page in view: the other Dots/Flowers page shows the same cards under the same keys (N8 review).
+    val active = com.yashj.bifrost.ui.LocalTabActive.current
     Column(
-        modifier.track(nav, key, r.color, mix(r.color, Color.White, .4f)).ghost(nav, key).cached()
+        (if (active) modifier.track(nav, key, r.color, mix(r.color, Color.White, .4f)).ghost(nav, key) else modifier).cached()
             .clip(RoundedCornerShape(26.dp))
             .background(Brush.radialGradient(listOf(r.color.copy(alpha = .32f), Color.Transparent), radius = 420f, center = Offset(200f, 0f)))
             .background(Card.copy(alpha = .9f))
@@ -178,7 +180,7 @@ private fun StreakCard(r: Row, flowers: Boolean, min: Int, nav: Nav, modifier: M
     ) {
         Column(
             // Only the title and grid open the page (and build it on a press): not Check in.
-            Modifier.opensFrom(nav, key, route).clearAndSetSemantics { contentDescription = "Open ${r.name}"; role = Role.Button; onClick { nav.push(route, key); true } }
+            (if (active) Modifier.opensFrom(nav, key, route) else Modifier).clearAndSetSemantics { contentDescription = "Open ${r.name}"; role = Role.Button; onClick { nav.push(route, key); true } }
                 .clickable { nav.push(route, key) },
         ) {
             Row(Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {

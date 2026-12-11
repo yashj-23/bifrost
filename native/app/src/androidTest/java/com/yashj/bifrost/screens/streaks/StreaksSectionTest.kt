@@ -168,4 +168,15 @@ class StreaksSectionTest {
         rule.onNode(hasTestTag("streakSides")).performTouchInput { swipe(Offset(centerX + 300f, 900f), Offset(centerX - 300f, 900f), 200) }; rule.waitForIdle()
         assertEquals(StreakMode.Flowers, app.s.settings.streakMode)
     }
+
+    @Test fun switchingStreakModeKeepsEveryCardFindable() {
+        // Review: both swipe pages registered the same streak cards; disposing the hidden one after a switch removed
+        // every card from nav.levels, so a tap during a close no longer reopened a card (and a released ghost stayed).
+        val app = start()
+        val keys = app.nav.cards.keys.filter { it.startsWith("streak") }.toSet()
+        assertTrue("streak cards tracked: ${app.nav.cards.keys}", keys.isNotEmpty())
+        rule.onNode(hasTestTag("streakSides")).performTouchInput { swipe(Offset(centerX - 300f, 900f), Offset(centerX + 300f, 900f), 200) }; rule.waitForIdle()
+        assertEquals(StreakMode.Dots, app.s.settings.streakMode)
+        for (k in keys) assertTrue("$k lost its level after the switch", app.nav.levels.containsKey(k))
+    }
 }
