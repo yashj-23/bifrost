@@ -2,6 +2,7 @@ package com.yashj.bifrost.screens.identity
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.Lifecycle
 import com.yashj.bifrost.TestApp
 import com.yashj.bifrost.domain.AppState
+import com.yashj.bifrost.domain.LIMITS
 import com.yashj.bifrost.domain.setNote
 import com.yashj.bifrost.feel.Moment
 import com.yashj.bifrost.nav.IdentityPage
@@ -99,6 +101,28 @@ class NoteCardTest {
         rule.runOnUiThread { app.nav.pop() }
         rule.mainClock.advanceTimeBy(2000)
         assertEquals("Gone.", note(app, id))
+    }
+
+    @Test fun pasteOverLimitIsCutWhereItEnters() {
+        // Review: the field showed 6000 characters while only 5000 were saved; the rest vanished on reopen.
+        val (app, id) = open()
+        field().performTextInput("a".repeat(LIMITS.NOTE + 1000))
+        rule.mainClock.advanceTimeBy(50)
+        val shown = field().fetchSemanticsNode().config[SemanticsProperties.EditableText].text
+        assertEquals(LIMITS.NOTE, shown.length)
+        assertTrue(app.s.toString(), app.store.ui.value.toasts.any { it.text == "Cut to ${LIMITS.NOTE} characters" })
+        rule.mainClock.advanceTimeBy(800)
+        assertEquals(LIMITS.NOTE, note(app, id).length)
+        rule.onNodeWithText("Saved").assertExists()
+    }
+
+    @Test fun blankNoteStillReadsSaved() {
+        // Review: a note of only spaces is stored as "", and the footer waited for it forever.
+        val (app, id) = open()
+        field().performTextInput("   ")
+        rule.mainClock.advanceTimeBy(800)
+        assertEquals("", note(app, id))
+        rule.onNodeWithText("Saved").assertExists()
     }
 
     @Test fun longNoteKeepsCardSize() {

@@ -19,6 +19,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
+import com.yashj.bifrost.domain.LIMITS
+import com.yashj.bifrost.ui.cutInserted
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -85,6 +89,8 @@ fun NoteOverlay(store: AppStore, identity: Identity, morph: () -> Float, beadOri
     // The live text: a save on stop may come before the next frame recomposes.
     val textState = remember(id) { mutableStateOf(identity.note) }
     var text by textState
+    // The field's own value (with the caret), so a paste past the limit is cut where it enters, like every other field.
+    var tfv by remember(id) { mutableStateOf(TextFieldValue(identity.note)) }
     fun save(important: Boolean) {
         val t = textState.value
         if (store.state.value.identities.firstOrNull { it.id == id }?.note != (if (t.isBlank()) "" else t)) store.act(important) { setNote(it, id, t) }
@@ -143,14 +149,20 @@ fun NoteOverlay(store: AppStore, identity: Identity, morph: () -> Float, beadOri
                 val focus = remember { FocusRequester() }
                 Box(Modifier.padding(top = 16.dp).weight(1f).fillMaxWidth()) {
                     BasicTextField(
-                        text, { text = it },
+                        tfv,
+                        { next ->
+                            val r = cutInserted(tfv.text, next.text, next.selection.end, LIMITS.NOTE)
+                            tfv = if (r.cut) TextFieldValue(r.text, TextRange(r.caret)) else next
+                            if (r.cut) store.toastOnce("Cut to ${LIMITS.NOTE} characters")
+                            text = tfv.text
+                        },
                         Modifier.fillMaxSize().focusRequester(focus).testTag("noteField").semantics { contentDescription = "Note" },
                         textStyle = txt(16.5f, align = TextAlign.Start).copy(lineHeight = 1.55.em),
                         cursorBrush = SolidColor(color),
                     )
                     if (text.isEmpty()) BasicText("Describe who you are as a ${identity.name}…", style = txt(16.5f, color = Mut, align = TextAlign.Start).copy(lineHeight = 1.55.em))
                 }
-                BasicText(if (text == identity.note) "Saved" else "…", Modifier.fillMaxWidth().padding(top = 8.dp), style = txt(11.5f, color = Mut))
+                BasicText(if ((if (text.isBlank()) "" else text) == identity.note) "Saved" else "…", Modifier.fillMaxWidth().padding(top = 8.dp), style = txt(11.5f, color = Mut))
                 // An empty note opens ready to write; a written one opens to read (tap the text to edit).
                 LaunchedEffect(id) { if (identity.note.isEmpty()) focus.requestFocus() }
             }
