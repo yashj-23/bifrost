@@ -1,5 +1,6 @@
 package com.yashj.bifrost.screens.todo
 
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -127,10 +128,13 @@ fun HoldStepRow(text: String, on: Boolean, color: Color, onToggle: () -> Unit, o
                 detectTapGestures(
                     onPress = {
                         fired = false
+                        // Wait a beat before the buzz, sound and fill: a scroll or a tap that starts on the row
+                        // lets go (or is taken by the scroll) within it, so it feels nothing.
+                        if (withTimeoutOrNull(PRESS_WAIT_MS) { tryAwaitRelease() } != null) return@detectTapGestures
                         val stop = start()
                         val run = scope.launch {
                             fill.snapTo(0f)
-                            fill.animateTo(1f, tween(HOLD_MS, easing = LinearEasing))
+                            fill.animateTo(1f, tween(HOLD_MS - PRESS_WAIT_MS.toInt(), easing = LinearEasing))
                             fired = true
                             fill.snapTo(0f)
                             toggle()
@@ -150,3 +154,7 @@ fun HoldStepRow(text: String, on: Boolean, color: Color, onToggle: () -> Unit, o
         verticalAlignment = Alignment.CenterVertically,
     ) { StepContent(text, on, color, null) }
 }
+
+
+/** How long a press waits before it counts as the start of a hold (part of [HOLD_MS]). */
+private const val PRESS_WAIT_MS = 120L

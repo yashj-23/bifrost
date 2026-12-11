@@ -1,5 +1,6 @@
 package com.yashj.bifrost.screens.todo
 
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -84,6 +85,7 @@ private val ADD = Brush.linearGradient(listOf(Color(0xFFEC4899), Color(0xFF8B5CF
  * pink→violet→blue ring turns slowly round its edge, and the type chips come in under it one after another. The
  * chosen chip is filled with its colour and shows a tick. The chips hide again once the field is left empty.
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun DumpInput(store: AppStore, onAdded: () -> Unit = {}) {
     var text by remember { mutableStateOf("") }
@@ -92,6 +94,14 @@ fun DumpInput(store: AppStore, onAdded: () -> Unit = {}) {
     val ring = remember { Animatable(0f) }
     LaunchedEffect(focused) { ring.animateTo(if (focused) 1f else 0f, tween(if (focused) 300 else 200)) }
     // An infinite transition (not a loop of animateTo), so it only runs while focused and tests can still go idle.
+    // Closing the keyboard (Back) leaves the field, so the ring stops and the chips go (final review).
+    val ime = androidx.compose.foundation.layout.WindowInsets.isImeVisible
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    var imeWasUp by remember { mutableStateOf(false) }
+    LaunchedEffect(ime) {
+        if (leavesOnKeyboard(imeWasUp, ime, focused)) focusManager.clearFocus()
+        imeWasUp = ime
+    }
     val turn = if (focused) rememberInfiniteTransition(label = "ring").animateFloat(0f, 360f, infiniteRepeatable(tween(3500, easing = LinearEasing)), label = "turn") else null
     fun add() {
         if (text.isBlank()) return
@@ -100,7 +110,8 @@ fun DumpInput(store: AppStore, onAdded: () -> Unit = {}) {
         store.feel.play(Moment.On)
         onAdded()
     }
-    Box(Modifier.sweepRing(RING, 22.dp, 1.5.dp, { turn?.value ?: 0f }, { ring.value })) {
+    // Its own layer, so the turning ring redraws only the field, not the whole page.
+    Box(Modifier.graphicsLayer().sweepRing(RING, 22.dp, 1.5.dp, { turn?.value ?: 0f }, { ring.value })) {
         Field(
             text, LIMITS.LINE, { text = it }, store::toastOnce, "What's on your mind?", accent = dumpColor(type), onSubmit = ::add,
             label = "Brain dump", compact = true, onFocusChange = { focused = it }, submitBrush = ADD,
@@ -208,3 +219,7 @@ internal fun TypeBadge(t: DumpType) {
         BasicText(t.name, style = txt(11.5f, FontWeight.Bold, c))
     }
 }
+
+
+/** The brain-dump field is left when the keyboard goes down while it is focused (Back closes the keyboard). */
+internal fun leavesOnKeyboard(wasUp: Boolean, up: Boolean, focused: Boolean): Boolean = wasUp && !up && focused

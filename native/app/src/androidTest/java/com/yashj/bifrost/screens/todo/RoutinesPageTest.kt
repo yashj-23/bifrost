@@ -20,6 +20,7 @@ import com.yashj.bifrost.nav.Routines
 import com.yashj.bifrost.nav.Section
 import com.yashj.bifrost.nav.SectionId
 import org.junit.Assert.assertEquals
+import androidx.compose.ui.test.swipeUp
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -107,6 +108,17 @@ class RoutinesPageTest {
         val r = routinesForToday(app.s, app.today).first()
         hold(r.name, 300)
         rule.mainClock.advanceTimeBy(1000); rule.waitForIdle()
+        assertFalse(isTicked(app.s, r.id, app.today))
+    }
+
+    // Final review: a scroll or quick touch that starts on a row must not buzz, sound or fill.
+    @Test fun scrollOrQuickTouchNoHoldFeel() {
+        val app = open()
+        val r = routinesForToday(app.s, app.today).first()
+        rule.onNodeWithText(r.name).performScrollTo().performTouchInput { down(center); advanceEventTime(60); up() }
+        rule.onNodeWithText(r.name).performTouchInput { swipeUp(durationMillis = 200) }
+        rule.mainClock.advanceTimeBy(1000); rule.waitForIdle()
+        assertEquals(0, app.feel.holds)
         assertFalse(isTicked(app.s, r.id, app.today))
     }
 

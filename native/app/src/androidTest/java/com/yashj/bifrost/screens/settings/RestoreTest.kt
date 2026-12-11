@@ -68,6 +68,15 @@ class RestoreTest {
         assertEquals(SnapReason.PreImport, jobs.snaps.list().single().reason)
     }
 
+    // Final review: there is no "go back" screen for a restore, so the preview must not promise one.
+    @Test fun previewPromisesNoWayBack() {
+        val app = open()
+        restore(app, file(asset("backup-valid.json")))
+        rule.waitUntil(3000) { runCatching { rule.onNodeWithText("Replace everything?").assertExists() }.isSuccess }
+        rule.onNodeWithText("go back", substring = true).assertDoesNotExist()
+        rule.onNodeWithText("A copy of your current data is kept on this phone.", substring = true).assertExists()
+    }
+
     @Test fun cancelKeepsEverything() {
         val app = open()
         val before = app.s

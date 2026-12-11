@@ -133,7 +133,7 @@ fun RestorePreview(store: AppStore, ok: ReadResult.Ok, onCancel: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         BasicText(previewLine(ok.preview, store.today.value), style = txt(15, FontWeight.SemiBold, align = TextAlign.Start))
         BasicText(
-            "Your data now is replaced by this backup. A copy of it is kept, so you can go back.",
+            "Your data now is replaced by this backup. A copy of your current data is kept on this phone.",
             style = txt(13.5f, color = Mut, align = TextAlign.Start),
         )
         if (ok.fixes.isNotEmpty()) {
