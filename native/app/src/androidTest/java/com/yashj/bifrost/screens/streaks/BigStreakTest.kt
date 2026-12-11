@@ -137,6 +137,6 @@ class BigStreakTest {
         val r = app.s.routines.single { it.name == "Stretch" }
         assertEquals((0..6).toList(), r.days.sorted())
         assertFalse(r.archived)
-        rule.onNodeWithContentDescription("Open Stretch").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithContentDescription("Open Stretch").also { app.scrollPageTo(it) }.assertIsDisplayed()
     }
 }

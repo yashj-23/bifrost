@@ -23,6 +23,12 @@ import com.yashj.bifrost.nav.SectionId
 import com.yashj.bifrost.nav.Streak
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.swipe
 import org.junit.Rule
 import org.junit.Test
 
@@ -61,7 +67,7 @@ class StreaksSectionTest {
         rule.onNodeWithText("Dots").performClick()
         rule.waitForIdle()
         assertEquals(StreakMode.Dots, app.s.settings.streakMode)
-        rule.onNodeWithText("Brighter = more ticks · grey = slipped, never red").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Brighter = more ticks · grey = slipped, never red").also { app.scrollPageTo(it) }.assertIsDisplayed()
     }
 
     @Test fun checkInFillsTodayIdentityAndRoutine() {
@@ -150,5 +156,27 @@ class StreaksSectionTest {
         assertEquals(n, app.nav.entries.size)
         btn.performTouchInput { up() }
         rule.waitForIdle()
+    }
+
+    // N8 item 3: swipe between Dots and Flowers; the swipe saves settings.streakMode like the switch does.
+    @Test fun streaksSwipeSavesStreakMode() {
+        val app = start()
+        assertEquals(StreakMode.Flowers, app.s.settings.streakMode)
+        rule.onNode(hasTestTag("streakSides")).performTouchInput { swipe(Offset(centerX - 300f, 900f), Offset(centerX + 300f, 900f), 200) }; rule.waitForIdle()
+        assertEquals(StreakMode.Dots, app.s.settings.streakMode)
+        rule.onNodeWithText("Brighter = more ticks · grey = slipped, never red").also { app.scrollPageTo(it) }.assertIsDisplayed()
+        rule.onNode(hasTestTag("streakSides")).performTouchInput { swipe(Offset(centerX + 300f, 900f), Offset(centerX - 300f, 900f), 200) }; rule.waitForIdle()
+        assertEquals(StreakMode.Flowers, app.s.settings.streakMode)
+    }
+
+    @Test fun switchingStreakModeKeepsEveryCardFindable() {
+        // Review: both swipe pages registered the same streak cards; disposing the hidden one after a switch removed
+        // every card from nav.levels, so a tap during a close no longer reopened a card (and a released ghost stayed).
+        val app = start()
+        val keys = app.nav.cards.keys.filter { it.startsWith("streak") }.toSet()
+        assertTrue("streak cards tracked: ${app.nav.cards.keys}", keys.isNotEmpty())
+        rule.onNode(hasTestTag("streakSides")).performTouchInput { swipe(Offset(centerX - 300f, 900f), Offset(centerX + 300f, 900f), 200) }; rule.waitForIdle()
+        assertEquals(StreakMode.Dots, app.s.settings.streakMode)
+        for (k in keys) assertTrue("$k lost its level after the switch", app.nav.levels.containsKey(k))
     }
 }

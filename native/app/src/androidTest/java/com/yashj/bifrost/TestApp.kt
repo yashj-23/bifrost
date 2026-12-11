@@ -1,6 +1,11 @@
 package com.yashj.bifrost
 
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
+import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.onRoot
 import com.yashj.bifrost.app.AppStore
 import com.yashj.bifrost.app.Root
 import com.yashj.bifrost.data.Photos
@@ -67,5 +72,20 @@ class TestApp(
             rule.waitForIdle()
         }
         return this
+    }
+
+    /**
+     * Brings a node into view by scrolling the page itself. performScrollTo only moves the nearest scrollable parent,
+     * which inside a swipe pager (To-do, Streaks) is the sideways pager, not the page (N8).
+     */
+    fun scrollPageTo(node: androidx.compose.ui.test.SemanticsNodeInteraction) {
+        val screen = rule.onRoot().fetchSemanticsNode().boundsInRoot
+        repeat(12) {
+            val b = node.fetchSemanticsNode().let { n -> androidx.compose.ui.geometry.Rect(n.positionInRoot, n.size.toSize()) }
+            if (b.top >= screen.top + 100 && b.bottom <= screen.bottom - 50) return
+            val up = b.bottom > screen.bottom - 50
+            rule.onRoot().performTouchInput { if (up) swipeUp(startY = centerY + 400f, endY = centerY - 400f) else swipeDown(startY = centerY - 400f, endY = centerY + 400f) }
+            rule.waitForIdle()
+        }
     }
 }

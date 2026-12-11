@@ -114,6 +114,8 @@ data class Identity(
     val order: Double,
     val archived: Boolean,
     val createdAt: String,
+    /** N8: the identity's own free-text note (hold the ring to open it). Files from before N8 have none: "". Not written when empty, so the file stays web-identical. */
+    @EncodeDefault(EncodeDefault.Mode.NEVER) val note: String = "",
 )
 
 @Serializable

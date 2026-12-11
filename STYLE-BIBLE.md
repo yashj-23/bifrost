@@ -72,3 +72,11 @@ Lab: design/motion-lab/index.html → https://claude.ai/artifact/NkoZ3rcdNCwKB5u
 | Home rows (Identity, To-do) | No black edge fade, no dots or peek; everything else unchanged | Yash | clear edges |
 
 NO: bigger papers or balls in folders (F1, F2), a different frost, page dots or peeking items on Home rows.
+
+## Native N8: identity note (2026-12-11, boards design/boards/n8/note.html → note-4.html)
+| Element | Decision | Reference | Keywords |
+|---|---|---|---|
+| Hold animation | **F1** = round 3's E6 "Cinematic" eclipse + bokeh + light wave: photo goes dark, colour-fringed corona (stronger top-right), diamond ring top-right with a long horizontal film streak and hexagon lens ghosts, darker screen edges; soft bokeh discs drifting up; one light wave rolls out at the flare; fine film grain | note-4.html F1 (mode 11 shader) | eclipse, cinematic, subtle extras |
+| Note opening | **N1 bloom**: a soft glowing shape grows out of the diamond-ring point and becomes the note, blur → sharp, ~1.5 s; the eclipse stays alive behind it at ~40 %, slowly breathing | note.html N1, note-4.html | bloom, alive behind |
+| Note look | **L2 starlit**: deep dark card #0D0D13, a few faint still stars, thin rim light in the identity colour, deep shadow; photo + name + ✕ header, big text | note.html L2 | starlit, calm |
+| Rejected | Round 1 H1–H4 (too simple), round 2 R1/R2/R4, eclipse E0–E10 except E6 as base | Yash | — |

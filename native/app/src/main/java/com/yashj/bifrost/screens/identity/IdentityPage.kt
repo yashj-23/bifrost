@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import com.yashj.bifrost.nav.collectShown
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -44,7 +46,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -107,6 +113,30 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
     val color = hex(i.color)
     val bursts = LocalBursts.current
     var todayAt by remember { mutableStateOf<Offset?>(null) }
+    // N8: the note, opened by holding the ring 4 s (or TalkBack's "Open note").
+    val hold = remember(id) { RingHoldState() }
+    var noteOpen by remember(id) { mutableStateOf(false) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var stopBeat by remember { mutableStateOf<(() -> Unit)?>(null) }
+    fun endBeat() { stopBeat?.invoke(); stopBeat = null }
+    // The note's opening, 0 → 1: ~1.5 s blooming in, ~0.9 s back out; a quick fade with reduced motion (N8).
+    val morph = remember(id) { androidx.compose.animation.core.Animatable(0f) }
+    var closing by remember(id) { mutableStateOf(false) }
+    fun openNote() {
+        // From a full hold the note's glow is already .55 grown (as in the prototype); TalkBack starts from 0.
+        val from = if (hold.progress >= .99f) .55f else 0f
+        endBeat(); store.feel.play(Moment.NoteOpen); noteOpen = true; closing = false
+        scope.launch {
+            morph.snapTo(from)
+            morph.animateTo(1f, tween(if (nav.reduced) 200 else NOTE_OPEN_MS, easing = androidx.compose.animation.core.LinearEasing))
+        }
+    }
+    fun closeNote() {
+        store.feel.play(Moment.Close); closing = true
+        scope.launch { morph.animateTo(0f, tween(if (nav.reduced) 200 else NOTE_CLOSE_MS)); noteOpen = false; closing = false }
+    }
+    // Where the ring sits on the screen, for the eclipse.
+    var ringAt by remember { mutableStateOf(Offset.Zero) }
 
     fun tick(k: Int) {
         val on = !ticks[k]
@@ -116,6 +146,11 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
         if (ticks.count { it } == 3) { store.feel.play(Moment.Done); store.toast(FULL_FLOWER) } else store.feel.play(Moment.On)
     }
 
+    // Read only while drawing, so the page itself is not rebuilt every frame (N8 phone check).
+    val t = { if (noteOpen) (if (closing) morph.value else 1f) else hold.progress }
+    val m = { if (noteOpen) morph.value else .55f * ((t() - .8f) / .2f).coerceIn(0f, 1f) }
+    val shown by remember(id) { androidx.compose.runtime.derivedStateOf { noteOpen || hold.progress > 0f } }
+    Box(Modifier.fillMaxSize()) {
     PageFrame(color, "${area?.name ?: "Other"} · identity", i.name, onBack = { nav.pop() }) {
         if (siblings.size >= 2) {
             FlowRow(Modifier.padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -140,8 +175,12 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
                 customActions = listOfNotNull(
                     CustomAccessibilityAction("Add your photo") { pickNow(); true },
                     if (hasPhoto) CustomAccessibilityAction("Remove photo") { removePhoto(store, id); true } else null,
+                    CustomAccessibilityAction("Open note") { openNote(); true },
                 )
-            }) {
+            }.onGloballyPositioned { ringAt = it.positionInRoot() + Offset(it.size.width / 2f, it.size.height / 2f) }.ringHold(
+                hold, enabled = !buttons && !noteOpen, scope = scope,
+                onStart = { stopBeat = store.feel.noteHold() }, onCancel = ::endBeat, onOpen = ::openNote,
+            )) {
                 PhotoRing(ticks, color, i.photoId, photos, Modifier.size(210.dp), width = 9f, inset = 26.dp)
                 androidx.compose.animation.AnimatedVisibility(
                     buttons, Modifier.matchParentSize(),
@@ -169,7 +208,16 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
             }
             FlowerCalendar(days, color, today, onToday = { todayAt = it })
         }
-        BasicText("Tonight's check-in · hold to tick · double-tap to read all", Modifier.padding(start = 6.dp, top = 8.dp), style = txt(12.5f, FontWeight.SemiBold, Mut, TextAlign.Start))
+        // The hint shows when the page opens, then fades (Yash, N8 item 1); its space stays so nothing below moves.
+        var hint by remember(id) { mutableStateOf(true) }
+        LaunchedEffect(id) { kotlinx.coroutines.delay(HINT_MS); hint = false }
+        val hintAlpha by androidx.compose.animation.core.animateFloatAsState(if (hint) 1f else 0f, tween(600), label = "hint")
+        BasicText(
+            "Tonight's check-in · hold to tick · double-tap to read all",
+            Modifier.padding(start = 6.dp, top = 8.dp).testTag("identityHint").semantics { hintShown = hint }
+                .graphicsLayer { alpha = hintAlpha },
+            style = txt(12.5f, FontWeight.SemiBold, Mut, TextAlign.Start),
+        )
         for (row in 0..1) {
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (k in row * 2..row * 2 + 1) {
@@ -195,6 +243,42 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
             BasicText("Edit", Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0x12FFFFFF)).padding(horizontal = 12.dp, vertical = 8.dp), style = txt(13, FontWeight.SemiBold))
         }
     }
+    // The eclipse (Yash's F1): T follows the hold, stays full while the note is open and eases out as it closes; M is
+    // the note's glow, already growing over the last fifth of the hold. All of it is drawn in the app's top layer,
+    // over the page, so the page itself is never painted again while it plays (see TopLayer).
+    val top = com.yashj.bifrost.ui.LocalTopLayer.current
+    val layer: @Composable () -> Unit = {
+        // The hold's progress: one thin white light round the ring, so the 4 s can be read (N8).
+        Box(Modifier.fillMaxSize().testTag("holdArc").drawBehind {
+            val p = hold.progress
+            if (p > 0f && !noteOpen) {
+                val r = 210.dp.toPx() * .45f
+                val c = ringAt
+                drawArc(
+                    Color.White.copy(alpha = .85f), -90f, 360f * p, false,
+                    topLeft = Offset(c.x - r, c.y - r), size = androidx.compose.ui.geometry.Size(2 * r, 2 * r),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round),
+                )
+            }
+        })
+        if (nav.reduced || android.os.Build.VERSION.SDK_INT < 33) {
+            // No shader: the plain dimming alone (the shader draws its own).
+            Box(Modifier.fillMaxSize().testTag("eclipseDim").drawBehind { drawRect(Color.Black.copy(alpha = com.yashj.bifrost.ui.eclipse.EclipseTiming.dim(t(), m()))) })
+        } else {
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+                // The note card's box in dp (NoteOverlay: 92 dp from the top, 12 dp margins, 72 % of the rest).
+                val w = maxWidth.value; val hgt = .72f * (maxHeight.value - 116f)
+                val box = remember(w, hgt) { floatArrayOf(w / 2f, 92f + hgt / 2f, w / 2f - 12f, hgt / 2f) }
+                com.yashj.bifrost.ui.eclipse.EclipseLayer(t, m, { ringAt }, PHOTO_RADIUS_DP, color, box)
+            }
+        }
+        if (noteOpen) NoteOverlay(store, i, { morph.value }, androidx.compose.ui.graphics.TransformOrigin(.72f, .1f), dim = 0f, onClose = ::closeNote)
+    }
+    if (shown) {
+        SideEffect { top.content = layer }
+        DisposableEffect(top) { onDispose { top.content = null } }
+    }
+    }
 }
 
 /** Web .glow: radial-gradient(115% 85% at 50% 125%, colour, transparent 62%), drawn behind the content. */
@@ -205,6 +289,20 @@ fun Modifier.glowFromBelow(c: Color): Modifier = this.drawBehind {
         drawCircle(Brush.radialGradient(0f to c, .62f to Color.Transparent, center = center, radius = rx), rx, center)
     }
 }
+
+/** The photo's radius inside the 210 dp ring (26 dp inset). */
+private const val PHOTO_RADIUS_DP = 79f
+
+/** The note's opening and closing (N8, ~1.5 s in, ~0.9 s out). */
+private const val NOTE_OPEN_MS = 1500
+private const val NOTE_CLOSE_MS = 900
+
+/** How long the hint line under the month shows before it fades (N8). */
+private const val HINT_MS = 3500L
+
+/** Whether the identity hint line is showing (tests). */
+val HintShown = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("HintShown")
+private var androidx.compose.ui.semantics.SemanticsPropertyReceiver.hintShown by HintShown
 
 /** How long the photo buttons show when an identity page opens. */
 private const val PHOTO_BUTTONS_MS = 4000L

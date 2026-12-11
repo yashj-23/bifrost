@@ -8,6 +8,8 @@ object LIMITS {
     const val IAM = 120
     const val CARD = 280
     const val NAME = 32
+    /** N8: an identity's note; generous, but keeps the editor quick. */
+    const val NOTE = 5000
 }
 
 data class Clamped(val text: String, val cut: Boolean)

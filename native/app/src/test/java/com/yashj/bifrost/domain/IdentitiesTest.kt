@@ -108,4 +108,31 @@ class IdentitiesTest {
         assertEquals(listOf(false, false, false, false), ticksOf(f, id, today))
         assertEquals(listOf(true, true, true, true), ticksOf(f, id, "2026-12-07"))
     }
+
+    // N8: one free-text note per identity.
+    @Test fun `setNote stores the text and keeps line breaks`() {
+        val s = seed(); val id = first(s).id
+        assertEquals("I build.\n\nI ship.", first(setNote(s, id, "I build.\n\nI ship.")).note)
+    }
+
+    @Test fun `setNote stores a blank note as empty`() {
+        val s = seed(); val id = first(s).id
+        assertEquals("", first(setNote(setNote(s, id, "x"), id, "  \n ")).note)
+    }
+
+    @Test fun `setNote clamps to the note limit`() {
+        val s = seed(); val id = first(s).id
+        assertEquals(LIMITS.NOTE, first(setNote(s, id, "x".repeat(6000))).note.length)
+    }
+
+    @Test fun `setNote on an unknown id changes nothing`() {
+        val s = seed()
+        assertEquals(s, setNote(s, "nope", "hi"))
+    }
+
+    @Test fun `repair clamps a long note`() {
+        val s = seed()
+        val long = s.copy(identities = s.identities.mapIndexed { k, i -> if (k == 0) i.copy(note = "y".repeat(6000)) else i })
+        assertEquals(LIMITS.NOTE, first(tidy(long, mutableListOf())).note.length)
+    }
 }

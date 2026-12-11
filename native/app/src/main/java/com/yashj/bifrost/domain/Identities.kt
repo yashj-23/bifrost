@@ -61,6 +61,13 @@ fun editIdentity(s: AppState, id: Id, patch: IdentityPatch): AppState {
     }
 }
 
+/** N8: stores the identity's note as typed (line breaks kept), cut to LIMITS.NOTE; a blank note is "". */
+fun setNote(s: AppState, id: Id, text: String): AppState {
+    if (s.identities.none { it.id == id }) return s
+    val t = if (text.isBlank()) "" else clampText(text, LIMITS.NOTE).text
+    return mapIdentity(s, id) { it.copy(note = t) }
+}
+
 fun setPhoto(s: AppState, id: Id, photoId: Id?): AppState = mapIdentity(s, id) { it.copy(photoId = photoId) }
 
 /** Home shows at most 4 identities: turning on a fifth is blocked (second = true) and the state is unchanged. */

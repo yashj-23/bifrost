@@ -11,7 +11,7 @@ import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-enum class SoundName { Tap, Open, Close, On, Off, Done }
+enum class SoundName { Tap, Open, Close, On, Off, Done, NoteOpen }
 
 /**
  * The marimba kit of src/feedback/sound.ts, rendered to PCM ahead of time (SoundPool plays it with little delay).
@@ -41,6 +41,8 @@ object Synth {
         SoundName.Close to listOf(Note(659.25, dur = 0.45, vol = 0.08), Note(392.0, at = 0.06, dur = 0.55, vol = 0.08)),
         SoundName.On to listOf(Note(783.99, dur = 0.6, vol = 0.12), Note(1174.66, at = 0.06, dur = 0.5, vol = 0.05)),
         SoundName.Off to listOf(Note(329.63, dur = 0.35, vol = 0.09, bright = 0.45)),
+        // N8: the note opening, a deep chime an octave under Open: C4 then G4, ringing longer.
+        SoundName.NoteOpen to listOf(Note(261.63, dur = 0.9, vol = 0.11), Note(392.0, at = 0.08, dur = 0.9, vol = 0.09)),
         SoundName.Done to listOf(523.25, 659.25, 783.99, 1046.5, 1318.5).mapIndexed { i, f -> Note(f, at = i * 0.09, dur = 1.2, vol = 0.1) },
     )
 

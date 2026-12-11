@@ -66,6 +66,11 @@ class SynthTest {
         assertEquals(22050, (wav[24].toInt() and 0xff) or ((wav[25].toInt() and 0xff) shl 8) or ((wav[26].toInt() and 0xff) shl 16))
         assertEquals(44 + 6, wav.size)
     }
+
+    @Test fun `NoteOpen is a deep two-note chime about a second long`() {
+        // C4 then G4 (an octave under Open) at +0.08 s, ringing 0.9 s.
+        assertEquals(0.08 + 0.9 + 0.05, seconds(Synth.render(SoundName.NoteOpen)), 0.010)
+    }
 }
 
 private fun assertEquals(expected: Int, actual: Int, tolerance: Int) = assertTrue(abs(expected - actual) <= tolerance, "$expected vs $actual")
