@@ -49,6 +49,8 @@ class MainActivity : ComponentActivity() {
     private val probe = Probe()
     private val bursts = Bursts()
     private var boot by mutableStateOf<Boot?>(null)
+    /** N9: the one-time "Allow notifications?" (the answer needs no handling: Settings shows when they are off). */
+    private val askNotifications = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.RequestPermission()) {}
 
     override fun onResume() {
         super.onResume()
@@ -104,7 +106,10 @@ class MainActivity : ComponentActivity() {
         }
         lifecycleScope.launch {
             val b = app.boot()
-            if (b is Boot.Ready) wire(b)
+            if (b is Boot.Ready) {
+                wire(b)
+                if (com.yashj.bifrost.app.takeNotificationAsk(this@MainActivity)) askNotifications.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
             boot = b
             if (intent.getStringExtra("bench") == "data") launch { com.yashj.bifrost.debug.bench(this@MainActivity) }
             val runs = intent.getIntExtra("demo", 0)

@@ -71,6 +71,9 @@ fun SettingsSheet(store: AppStore) {
             }
             Toggle("Vibration", set.vibration, { on -> store.act { it.copy(settings = it.settings.copy(vibration = on)) } })
 
+            Label("Reminders", Modifier.padding(top = 18.dp))
+            RemindersGroup(store)
+
             Label("Streak rule", Modifier.padding(top = 18.dp))
             StreakRule(store)
 
