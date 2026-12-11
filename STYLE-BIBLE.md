@@ -63,3 +63,12 @@ Lab: design/motion-lab/index.html → https://claude.ai/artifact/NkoZ3rcdNCwKB5u
 | Folder switch knob + new-card + | **A1 ruby red** #E11D48: knob ruby with white text and a soft red glow; the + is a soft red ring (#E11D48 at ~12% fill, #FB7185 sign, #E11D48 at ~33% border) | FolderSwitch.kt, CardsPage.kt | refined, not blue |
 | Brain-dump ring | **R2 red comet**: a short red light (#FB7185 → #E11D48) travelling round a dark track, 3.5 s a round; the + stays dark with a red sign | DumpPane.kt | minimal, clean |
 | Streak check | **G2**: bright square with a light core, a fuller halo of its colour, today's checked square breathes slowly | DotGrid.kt, ref design/boards/n5/streak-glow-ref.jpg | glow, alive |
+
+## Native N6 (2026-12-11, board design/boards/n6/folders.html: none of F1–F3 / E1–E3 picked)
+| Element | Decision | Reference | Keywords |
+|---|---|---|---|
+| Folder | Keep N5's look exactly (papers 92 dp, photo balls 62 dp, rounded corners, frost, row spacing); only the folder gets smaller: inset 12 dp each side, front 88 dp tall | Yash 2026-12-11 | same look, smaller |
+| Folder close ring | Sits 10 dp outside the folder (like F3), never touching it | Yash | even gap |
+| Home rows (Identity, To-do) | No black edge fade, no dots or peek; everything else unchanged | Yash | clear edges |
+
+NO: bigger papers or balls in folders (F1, F2), a different frost, page dots or peeking items on Home rows.

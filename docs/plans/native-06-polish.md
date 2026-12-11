@@ -19,18 +19,18 @@
 
 ---
 
-### Task 0: Picks (Yash): folder shape F?, edge hint E?
-Board `design/boards/n6/folders.html`; record the picks in STYLE-BIBLE.
+### Task 0: Picks (Yash): none of the board's options
+Folder: same look, smaller (inset 12 dp, front 88 dp), ring 10 dp outside. Home rows: just no edge fade.
 
 ### Task 1: Balanced folder + ring gap (feedback 1, 2)
-- `GlassFolder` (`ui/Look.kt`): the picked proportions; papers and photos sized from the folder, not fixed dp.
+- `GlassFolder` (`ui/Look.kt`): inset 12 dp each side, front 88 dp; papers and photos unchanged. `NewFolder` matches.
 - The zoom ring is drawn a fixed gap outside the folder (the tracked rect stays the folder).
-- Tests: `folderPapersInProportion`, `landRingHasGap`; update `folderTileNearlySquare`/`landRingMatchesFolder`.
+- Tests: `folderSmallerThanTile`, `landRingHasGap`; `landRingMatchesFolder` stays.
 - Commit `style(native): balanced folders`.
 
 ### Task 2: Home rows without dark edges (feedback 3)
-- `FourRow` (`screens/home/HomeCards.kt`): remove the DstIn edge mask; the picked hint instead.
-- Tests: `homeRowHasNoEdgeFade` (no offscreen mask layer; items at the edges fully drawn), the hint shows only with 5+.
+- `FourRow` (`screens/home/HomeCards.kt`): remove the DstIn edge mask. Nothing else changes.
+- Check: phone screenshot of both rows, edge items fully lit.
 - Commit `style(native): clear Home rows`.
 
 ### Task 3: Phone pass and review
