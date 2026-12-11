@@ -51,3 +51,8 @@ Lab: design/motion-lab/index.html → https://claude.ai/artifact/NkoZ3rcdNCwKB5u
 | Folder switch (final) | Small centred bar under the title, teal→sky knob; A2 stretch move (front edge first, back catches up) + A3's fading glow behind it; swipe follows the finger (drag left = Cards) | round4.html A2+A3 | stretch, glow trail |
 | Brain dump type chips (final) | C1: chosen chip fills with its colour, a small tick pops in | round4.html C1 | fill, tick |
 | Brain dump field | Smaller and more refined than the 52 px field (not "immature"); keeps M3+'s turning gradient ring | round4.html | refined, compact |
+
+## Native N4: app-open intro (2026-12-11)
+| element | decision | reference | keywords |
+|---|---|---|---|
+| App-open intro | Yash picked **I1 Bridge** (board design/boards/n4/intro.html), asked for a more finished rainbow. Built: 5 soft pastel bands drawn one after another (45 ms apart) with a faint wide glow stroke under each (no blur) and a small light at the tip of the outer band; "Bifrost" rises in under it with a light sweep, flies up into Home's own title (Home's title stays hidden until it lands), then the dark lifts and the cards rise one by one. 1.5 s, once per app start, tap skips, off with reduced motion | native screens/home/Intro.kt | bridge, calm start |

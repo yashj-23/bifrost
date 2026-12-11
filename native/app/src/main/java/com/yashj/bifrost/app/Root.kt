@@ -38,6 +38,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.yashj.bifrost.screens.home.HomeScreen
 import com.yashj.bifrost.screens.home.SectionPlaceholder
 import com.yashj.bifrost.screens.home.homeModel
+import com.yashj.bifrost.screens.home.INTRO_MS
+import com.yashj.bifrost.screens.home.Intro
+import kotlinx.coroutines.launch
 import com.yashj.bifrost.ui.BurstLayer
 import com.yashj.bifrost.ui.Bursts
 import com.yashj.bifrost.ui.ProvideFontCap
@@ -45,11 +48,11 @@ import com.yashj.bifrost.ui.ToastHost
 
 /** Home with the store's live data: the model is worked out again only when the document or the day changes. */
 @Composable
-fun HomeRoot(store: AppStore, nav: Nav, photos: Photos?) {
+fun HomeRoot(store: AppStore, nav: Nav, photos: Photos?, introT: () -> Float = { com.yashj.bifrost.screens.home.INTRO_MS.toFloat() }) {
     val s by store.state.collectShown()
     val today by store.today.collectShown()
     val m = remember(s, today) { homeModel(s, today, store.zone()) }
-    HomeScreen(m, nav, photos, onCapture = { store.feel.play(Moment.Open); store.openSheet(DumpIt) }, onSettings = { store.feel.play(Moment.Open); store.openSheet(com.yashj.bifrost.screens.settings.Settings) })
+    HomeScreen(m, nav, photos, introT = introT, onCapture = { store.feel.play(Moment.Open); store.openSheet(DumpIt) }, onSettings = { store.feel.play(Moment.Open); store.openSheet(com.yashj.bifrost.screens.settings.Settings) })
 }
 
 /** The whole app: the zoom stack, then the confetti and the toast over everything. */
@@ -65,7 +68,24 @@ fun Root(store: AppStore, nav: Nav, photos: Photos?, bursts: Bursts) {
     ProvideFontCap {
         Box(Modifier.fillMaxSize()) {
             CompositionLocalProvider(LocalPhotos provides photos, LocalBursts provides bursts) {
-                App(nav, home = { HomeRoot(store, nav, photos) }) { r -> Page(store, nav, r) }
+                // The intro's clock (ms); Home's cards read it to rise as the dark lifts.
+                val introT = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(if (store.introPlayed) INTRO_MS.toFloat() else 0f) }
+                androidx.compose.runtime.LaunchedEffect(Unit) {
+                    if (nav.reduced) store.introPlayed = true
+                    if (!store.introPlayed) {
+                        // Let the first frames of app start settle, or the phone drops the bridge's drawing.
+                        repeat(3) { androidx.compose.runtime.withFrameNanos { } }
+                        kotlinx.coroutines.delay(120)
+                        introT.animateTo(INTRO_MS.toFloat(), androidx.compose.animation.core.tween(INTRO_MS, easing = androidx.compose.animation.core.LinearEasing))
+                        store.introPlayed = true
+                    }
+                }
+                val introNow = { if (store.introPlayed) INTRO_MS.toFloat() else introT.value }
+                App(nav, home = { HomeRoot(store, nav, photos, introNow) }) { r -> Page(store, nav, r) }
+                if (!store.introPlayed) {
+                    val scope = androidx.compose.runtime.rememberCoroutineScope()
+                    Intro(introNow) { store.introPlayed = true; scope.launch { introT.snapTo(INTRO_MS.toFloat()) } }
+                }
                 val ui by store.ui.collectAsState()
                 Sheets(store, nav, ui.sheet)
             }

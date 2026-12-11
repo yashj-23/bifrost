@@ -1,5 +1,6 @@
 package com.yashj.bifrost.screens.home
 
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,7 +40,7 @@ import com.yashj.bifrost.ui.txt
 
 /** Home, level 1 (web Home.tsx): the date and the title, then the 5 cards. Each card zooms into its section. */
 @Composable
-fun HomeScreen(m: HomeModel, nav: Nav, photos: Photos?, onCapture: () -> Unit = {}, onSettings: () -> Unit = {}) {
+fun HomeScreen(m: HomeModel, nav: Nav, photos: Photos?, introT: () -> Float = { INTRO_MS.toFloat() }, onCapture: () -> Unit = {}, onSettings: () -> Unit = {}) {
   androidx.compose.foundation.layout.Box(Modifier.fillMaxSize()) {
     Column(
         Modifier.fillMaxSize()
@@ -54,12 +55,23 @@ fun HomeScreen(m: HomeModel, nav: Nav, photos: Photos?, onCapture: () -> Unit = 
             BasicText(m.date, style = txt(12, color = Mut))
             BasicText(
                 "Bifrost",
+                // Hidden while the intro's own word flies here, so the two never show at once.
+                Modifier.graphicsLayer { alpha = if (introT() >= INTRO_MS) 1f else 0f },
                 style = TextStyle(fontFamily = Geist, fontSize = 26.sp, fontWeight = FontWeight.Bold, brush = Brush.horizontalGradient(listOf(Color(0xFFB4A0FF), Color(0xFF7DD3FC), Color(0xFF86EFAC)))),
             )
         }
-        for (look in SECTION_LOOKS) {
+        SECTION_LOOKS.forEachIndexed { i, look ->
             val route = Section(look.id)
             val key = navKey(route)
+            // Cards rise into place as the intro's dark lifts; read in the layer, so no frame recomposes.
+            androidx.compose.foundation.layout.Box(Modifier.graphicsLayer {
+                val e = cardIn(introT(), i)
+                translationY = 26.dp.toPx() * (1f - e)
+                val s = .97f + .03f * e
+                scaleX = s; scaleY = s
+                alpha = e
+                compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
+            }) {
             GlowCard(
                 look.a, look.b,
                 minHeight = look.minHeight.dp,
@@ -73,6 +85,7 @@ fun HomeScreen(m: HomeModel, nav: Nav, photos: Photos?, onCapture: () -> Unit = 
                     SectionId.Streaks -> StreaksBody(m)
                     SectionId.Playbook -> PlaybookBody(m)
                 }
+            }
             }
         }
         Spacer(Modifier.height(80.dp))

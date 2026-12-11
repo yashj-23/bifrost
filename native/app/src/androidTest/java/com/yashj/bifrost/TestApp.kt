@@ -25,6 +25,8 @@ class TestApp(
     daily: com.yashj.bifrost.data.DailyJobs? = null,
     /** The phone's text size, as Settings > Font size sets it (null = the test device's own). */
     fontScale: Float? = null,
+    /** Play the app-open intro on the first Home (off by default, so taps in other tests reach Home at once). */
+    intro: Boolean = false,
 ) {
     private class NoSave : SaveSink {
         override val pending = false
@@ -46,6 +48,7 @@ class TestApp(
     val s get() = store.state.value
 
     init {
+        store.introPlayed = !intro
         rule.setContent {
             val d = androidx.compose.ui.platform.LocalDensity.current
             androidx.compose.runtime.CompositionLocalProvider(

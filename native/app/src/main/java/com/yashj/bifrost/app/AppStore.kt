@@ -1,5 +1,7 @@
 package com.yashj.bifrost.app
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import com.yashj.bifrost.data.BackupRun
 import com.yashj.bifrost.data.DailyJobs
 import com.yashj.bifrost.data.SaveSink
@@ -49,6 +51,9 @@ class AppStore(
 
     private val _today = MutableStateFlow(dayNow())
     val today: StateFlow<DayKey> = _today.asStateFlow()
+
+    /** The app-open intro has played (or was skipped) since the app started; it plays once per start. */
+    var introPlayed by androidx.compose.runtime.mutableStateOf(false)
 
     private var nextToastId = 0L
     /** The day the once-a-day jobs last ran for; null until the first check. */
