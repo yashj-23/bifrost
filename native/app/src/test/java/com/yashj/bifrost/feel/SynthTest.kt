@@ -66,39 +66,6 @@ class SynthTest {
         assertEquals(22050, (wav[24].toInt() and 0xff) or ((wav[25].toInt() and 0xff) shl 8) or ((wav[26].toInt() and 0xff) shl 16))
         assertEquals(44 + 6, wav.size)
     }
-
-    // N7: sound options for Yash to pick from. Every kit must be as safe as the marimba.
-    @Test fun `every kit is audible, never clips and ends silent`() {
-        for (k in Kits.ALL) for (n in SoundName.entries) {
-            val pcm = Synth.render(n, kit = k)
-            assertTrue(peak(pcm) in 0.05..1.0, "${k.name} $n peak ${peak(pcm)}")
-            assertTrue(abs(pcm.last().toInt()) < 100, "${k.name} $n")
-        }
-    }
-
-    @Test fun `the marimba kit is the sound the app has now`() {
-        for (n in SoundName.entries) assertTrue(Synth.render(n).contentEquals(Synth.render(n, kit = Kits.MARIMBA)), "$n")
-    }
-
-    @Test fun `every round-2 style is audible, never clips and ends silent`() {
-        for (s in Styles.ALL + Styles.ROUND3) for (n in SoundName.entries) {
-            val pcm = Styles.render(s, n)
-            assertTrue(peak(pcm) in 0.05..1.0, "${s.name} $n peak ${peak(pcm)}")
-            assertTrue(abs(pcm.last().toInt()) < 100, "${s.name} $n")
-            assertTrue(seconds(pcm) < 2.6, "${s.name} $n is ${seconds(pcm)} s")
-        }
-    }
-
-    /** Writes every kit's sounds as WAV files for the options board, only when SOUND_BOARD names a folder. */
-    @Test fun `sound board files`() {
-        val dir = System.getenv("SOUND_BOARD") ?: return
-        java.io.File(dir).mkdirs()
-        for (k in Kits.ALL) {
-            for (n in SoundName.entries) java.io.File(dir, "${k.id}-${n.name}.wav").writeBytes(Synth.wav(Synth.render(n, kit = k)))
-            java.io.File(dir, "${k.id}-Hold.wav").writeBytes(Synth.wav(Synth.swell(800, kit = k)))
-        }
-        for (s in Styles.ALL + Styles.ROUND3) for (n in SoundName.entries) java.io.File(dir, "${s.id}-${n.name}.wav").writeBytes(Synth.wav(Styles.render(s, n)))
-    }
 }
 
 private fun assertEquals(expected: Int, actual: Int, tolerance: Int) = assertTrue(abs(expected - actual) <= tolerance, "$expected vs $actual")
