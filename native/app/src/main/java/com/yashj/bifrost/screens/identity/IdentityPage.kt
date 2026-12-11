@@ -125,6 +125,7 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
     fun openNote() {
         // From a full hold the note's glow is already .55 grown (as in the prototype); TalkBack starts from 0.
         val from = if (hold.progress >= .99f) .55f else 0f
+        if (noteOpen && !closing) return // already open: a second open would restart its bloom and sound
         endBeat(); store.feel.play(Moment.NoteOpen); noteOpen = true; closing = false
         scope.launch {
             morph.snapTo(from)
@@ -132,6 +133,7 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
         }
     }
     fun closeNote() {
+        if (closing || !noteOpen) return // a second tap (or Back) while it closes: one close, one sound
         store.feel.play(Moment.Close); closing = true
         scope.launch { morph.animateTo(0f, tween(if (nav.reduced) 200 else NOTE_CLOSE_MS)); noteOpen = false; closing = false }
     }
