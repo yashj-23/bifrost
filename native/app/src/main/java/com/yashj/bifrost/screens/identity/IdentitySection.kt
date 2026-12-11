@@ -36,7 +36,6 @@ import com.yashj.bifrost.ui.GlassFolder
 import com.yashj.bifrost.ui.NewFolder
 import com.yashj.bifrost.ui.Icon
 import com.yashj.bifrost.ui.IconName
-import com.yashj.bifrost.ui.cached
 import com.yashj.bifrost.ui.hex
 import com.yashj.bifrost.ui.mix
 import com.yashj.bifrost.ui.txt
@@ -64,7 +63,7 @@ fun IdentitySection(store: AppStore, nav: Nav) {
                 GlassFolder(
                     a, if (n == 1) "1 identity" else "$n identities", g.area?.name ?: "Other",
                     onClick = { nav.push(route, key) }, modifier = m,
-                    body = Modifier.track(nav, key, a, mix(a, Color.White, .4f), opens = route).ghost(nav, key).cached(),
+                    body = Modifier.track(nav, key, a, mix(a, Color.White, .4f), opens = route).ghost(nav, key),
                     pics = g.identities.take(PICS_MAX).map { hex(it.color) to it.photoId },
                 )
             }
