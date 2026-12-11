@@ -2,6 +2,7 @@ package com.yashj.bifrost.screens.identity
 
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -149,5 +150,16 @@ class IdentityPageTest {
         rule.waitForIdle()
         assertEquals(null, app.s.identities.first { it.id == id }.photoId)
         assertTrue(ring.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.CustomActions].any { it.label == "Add your photo" })
+    }
+
+    // N8 item 1: the hint line shows when the page opens, fades after ~3.5 s, and keeps its space.
+    @Test fun hintFadesAfter3_5sAndKeepsSpace() {
+        open("Independent Engineer")
+        val hint = rule.onNode(androidx.compose.ui.test.hasTestTag("identityHint"))
+        hint.performScrollTo().assert(SemanticsMatcher.expectValue(HintShown, true))
+        val tileTop = tile("Thought").fetchSemanticsNode().boundsInRoot.top
+        rule.mainClock.advanceTimeBy(4300); rule.waitForIdle()
+        hint.assert(SemanticsMatcher.expectValue(HintShown, false))
+        assertEquals(tileTop, tile("Thought").fetchSemanticsNode().boundsInRoot.top)
     }
 }

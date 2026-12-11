@@ -44,6 +44,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.geometry.Offset
@@ -169,7 +171,16 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
             }
             FlowerCalendar(days, color, today, onToday = { todayAt = it })
         }
-        BasicText("Tonight's check-in · hold to tick · double-tap to read all", Modifier.padding(start = 6.dp, top = 8.dp), style = txt(12.5f, FontWeight.SemiBold, Mut, TextAlign.Start))
+        // The hint shows when the page opens, then fades (Yash, N8 item 1); its space stays so nothing below moves.
+        var hint by remember(id) { mutableStateOf(true) }
+        LaunchedEffect(id) { kotlinx.coroutines.delay(HINT_MS); hint = false }
+        val hintAlpha by androidx.compose.animation.core.animateFloatAsState(if (hint) 1f else 0f, tween(600), label = "hint")
+        BasicText(
+            "Tonight's check-in · hold to tick · double-tap to read all",
+            Modifier.padding(start = 6.dp, top = 8.dp).testTag("identityHint").semantics { hintShown = hint }
+                .graphicsLayer { alpha = hintAlpha },
+            style = txt(12.5f, FontWeight.SemiBold, Mut, TextAlign.Start),
+        )
         for (row in 0..1) {
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (k in row * 2..row * 2 + 1) {
@@ -205,6 +216,13 @@ fun Modifier.glowFromBelow(c: Color): Modifier = this.drawBehind {
         drawCircle(Brush.radialGradient(0f to c, .62f to Color.Transparent, center = center, radius = rx), rx, center)
     }
 }
+
+/** How long the hint line under the month shows before it fades (N8). */
+private const val HINT_MS = 3500L
+
+/** Whether the identity hint line is showing (tests). */
+val HintShown = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("HintShown")
+private var androidx.compose.ui.semantics.SemanticsPropertyReceiver.hintShown by HintShown
 
 /** How long the photo buttons show when an identity page opens. */
 private const val PHOTO_BUTTONS_MS = 4000L
