@@ -48,6 +48,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -118,14 +120,23 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
     fun endBeat() { stopBeat?.invoke(); stopBeat = null }
     // The note's opening, 0 → 1: ~1.5 s blooming in, ~0.9 s back out; a quick fade with reduced motion (N8).
     val morph = remember(id) { androidx.compose.animation.core.Animatable(0f) }
+    var closing by remember(id) { mutableStateOf(false) }
     fun openNote() {
-        endBeat(); store.feel.play(Moment.NoteOpen); noteOpen = true
-        scope.launch { morph.animateTo(1f, tween(if (nav.reduced) 200 else NOTE_OPEN_MS, easing = androidx.compose.animation.core.LinearEasing)) }
+        // From a full hold the note's glow is already .55 grown (as in the prototype); TalkBack starts from 0.
+        val from = if (hold.progress >= .99f) .55f else 0f
+        endBeat(); store.feel.play(Moment.NoteOpen); noteOpen = true; closing = false
+        scope.launch {
+            morph.snapTo(from)
+            morph.animateTo(1f, tween(if (nav.reduced) 200 else NOTE_OPEN_MS, easing = androidx.compose.animation.core.LinearEasing))
+        }
     }
     fun closeNote() {
-        store.feel.play(Moment.Close)
-        scope.launch { morph.animateTo(0f, tween(if (nav.reduced) 200 else NOTE_CLOSE_MS)); noteOpen = false }
+        store.feel.play(Moment.Close); closing = true
+        scope.launch { morph.animateTo(0f, tween(if (nav.reduced) 200 else NOTE_CLOSE_MS)); noteOpen = false; closing = false }
     }
+    // Where the ring sits in this page's own box, for the eclipse.
+    var boxAt by remember { mutableStateOf(Offset.Zero) }
+    var ringAt by remember { mutableStateOf(Offset.Zero) }
 
     fun tick(k: Int) {
         val on = !ticks[k]
@@ -135,7 +146,7 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
         if (ticks.count { it } == 3) { store.feel.play(Moment.Done); store.toast(FULL_FLOWER) } else store.feel.play(Moment.On)
     }
 
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().onGloballyPositioned { boxAt = it.positionInRoot() }) {
     PageFrame(color, "${area?.name ?: "Other"} · identity", i.name, onBack = { nav.pop() }) {
         if (siblings.size >= 2) {
             FlowRow(Modifier.padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -162,7 +173,7 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
                     if (hasPhoto) CustomAccessibilityAction("Remove photo") { removePhoto(store, id); true } else null,
                     CustomAccessibilityAction("Open note") { openNote(); true },
                 )
-            }.ringHold(
+            }.onGloballyPositioned { ringAt = it.positionInRoot() + Offset(it.size.width / 2f, it.size.height / 2f) }.ringHold(
                 hold, enabled = !buttons && !noteOpen, scope = scope,
                 onStart = { stopBeat = store.feel.noteHold() }, onCancel = ::endBeat, onOpen = ::openNote,
             ).drawWithContent {
@@ -240,7 +251,21 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
             BasicText("Edit", Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0x12FFFFFF)).padding(horizontal = 12.dp, vertical = 8.dp), style = txt(13, FontWeight.SemiBold))
         }
     }
-    if (noteOpen) NoteOverlay(store, i, morph.value, androidx.compose.ui.graphics.TransformOrigin(.72f, .1f), dim = morph.value * .6f, onClose = ::closeNote)
+    // The eclipse (Yash's F1): T follows the hold, stays full while the note is open and eases out as it closes; M is
+    // the note's glow, already growing over the last fifth of the hold.
+    val t = if (noteOpen) (if (closing) morph.value else 1f) else hold.progress
+    val m = if (noteOpen) morph.value else .55f * ((t - .8f) / .2f).coerceIn(0f, 1f)
+    if (t > 0f || noteOpen) {
+        Box(Modifier.fillMaxSize().testTag("eclipseDim").background(Color.Black.copy(alpha = com.yashj.bifrost.ui.eclipse.EclipseTiming.dim(t, m))))
+        if (!nav.reduced && android.os.Build.VERSION.SDK_INT >= 33) {
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+                // The note card's box in dp (NoteOverlay: 92 dp from the top, 12 dp margins, 72 % of the rest).
+                val w = maxWidth.value; val hgt = .72f * (maxHeight.value - 116f)
+                com.yashj.bifrost.ui.eclipse.EclipseLayer(t, m, ringAt - boxAt, PHOTO_RADIUS_DP, color, floatArrayOf(w / 2f, 92f + hgt / 2f, w / 2f - 12f, hgt / 2f))
+            }
+        }
+    }
+    if (noteOpen) NoteOverlay(store, i, morph.value, androidx.compose.ui.graphics.TransformOrigin(.72f, .1f), dim = 0f, onClose = ::closeNote)
     }
 }
 
@@ -252,6 +277,9 @@ fun Modifier.glowFromBelow(c: Color): Modifier = this.drawBehind {
         drawCircle(Brush.radialGradient(0f to c, .62f to Color.Transparent, center = center, radius = rx), rx, center)
     }
 }
+
+/** The photo's radius inside the 210 dp ring (26 dp inset). */
+private const val PHOTO_RADIUS_DP = 79f
 
 /** The note's opening and closing (N8, ~1.5 s in, ~0.9 s out). */
 private const val NOTE_OPEN_MS = 1500
