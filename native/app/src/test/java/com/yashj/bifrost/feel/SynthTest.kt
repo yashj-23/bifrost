@@ -80,6 +80,15 @@ class SynthTest {
         for (n in SoundName.entries) assertTrue(Synth.render(n).contentEquals(Synth.render(n, kit = Kits.MARIMBA)), "$n")
     }
 
+    @Test fun `every round-2 style is audible, never clips and ends silent`() {
+        for (s in Styles.ALL) for (n in SoundName.entries) {
+            val pcm = Styles.render(s, n)
+            assertTrue(peak(pcm) in 0.05..1.0, "${s.name} $n peak ${peak(pcm)}")
+            assertTrue(abs(pcm.last().toInt()) < 100, "${s.name} $n")
+            assertTrue(seconds(pcm) < 2.6, "${s.name} $n is ${seconds(pcm)} s")
+        }
+    }
+
     /** Writes every kit's sounds as WAV files for the options board, only when SOUND_BOARD names a folder. */
     @Test fun `sound board files`() {
         val dir = System.getenv("SOUND_BOARD") ?: return
@@ -88,6 +97,7 @@ class SynthTest {
             for (n in SoundName.entries) java.io.File(dir, "${k.id}-${n.name}.wav").writeBytes(Synth.wav(Synth.render(n, kit = k)))
             java.io.File(dir, "${k.id}-Hold.wav").writeBytes(Synth.wav(Synth.swell(800, kit = k)))
         }
+        for (s in Styles.ALL) for (n in SoundName.entries) java.io.File(dir, "${s.id}-${n.name}.wav").writeBytes(Synth.wav(Styles.render(s, n)))
     }
 }
 

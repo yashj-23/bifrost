@@ -91,7 +91,7 @@ object Synth {
     }
 
     /** The master bus: echo, then the compressor with make-up gain, then 16-bit PCM with a 5 ms fade-out. */
-    private fun master(dry: DoubleArray, rate: Int, k: Kit): ShortArray {
+    internal fun master(dry: DoubleArray, rate: Int, k: Kit): ShortArray {
         val delay = DoubleArray((k.echoDelay * rate).roundToInt())
         val echoLp = Lowpass(k.echoLowpass, rate)
         var di = 0
