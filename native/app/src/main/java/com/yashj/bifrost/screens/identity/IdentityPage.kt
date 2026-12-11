@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -109,6 +110,13 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
     val color = hex(i.color)
     val bursts = LocalBursts.current
     var todayAt by remember { mutableStateOf<Offset?>(null) }
+    // N8: the note, opened by holding the ring 4 s (or TalkBack's "Open note").
+    val hold = remember(id) { RingHoldState() }
+    var noteOpen by remember(id) { mutableStateOf(false) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var stopBeat by remember { mutableStateOf<(() -> Unit)?>(null) }
+    fun endBeat() { stopBeat?.invoke(); stopBeat = null }
+    fun openNote() { endBeat(); store.feel.play(Moment.NoteOpen); noteOpen = true }
 
     fun tick(k: Int) {
         val on = !ticks[k]
@@ -118,6 +126,7 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
         if (ticks.count { it } == 3) { store.feel.play(Moment.Done); store.toast(FULL_FLOWER) } else store.feel.play(Moment.On)
     }
 
+    Box(Modifier.fillMaxSize()) {
     PageFrame(color, "${area?.name ?: "Other"} · identity", i.name, onBack = { nav.pop() }) {
         if (siblings.size >= 2) {
             FlowRow(Modifier.padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -142,7 +151,23 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
                 customActions = listOfNotNull(
                     CustomAccessibilityAction("Add your photo") { pickNow(); true },
                     if (hasPhoto) CustomAccessibilityAction("Remove photo") { removePhoto(store, id); true } else null,
+                    CustomAccessibilityAction("Open note") { openNote(); true },
                 )
+            }.ringHold(
+                hold, enabled = !buttons && !noteOpen, scope = scope,
+                onStart = { stopBeat = store.feel.noteHold() }, onCancel = ::endBeat, onOpen = ::openNote,
+            ).drawWithContent {
+                drawContent()
+                // The hold's progress: one thin white light round the ring, so the 4 s can be read (N8).
+                val p = hold.progress
+                if (p > 0f) {
+                    val r = size.minDimension * .45f
+                    drawArc(
+                        Color.White.copy(alpha = .85f), -90f, 360f * p, false,
+                        topLeft = Offset(center.x - r, center.y - r), size = androidx.compose.ui.geometry.Size(2 * r, 2 * r),
+                        style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round),
+                    )
+                }
             }) {
                 PhotoRing(ticks, color, i.photoId, photos, Modifier.size(210.dp), width = 9f, inset = 26.dp)
                 androidx.compose.animation.AnimatedVisibility(
@@ -205,6 +230,11 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
             }
             BasicText("Edit", Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0x12FFFFFF)).padding(horizontal = 12.dp, vertical = 8.dp), style = txt(13, FontWeight.SemiBold))
         }
+    }
+    if (noteOpen) Box(Modifier.fillMaxSize().background(Color(0xCC000000)), contentAlignment = Alignment.Center) {
+        // Replaced by the note card (Task 6).
+        BasicText("Your note", style = txt(16))
+    }
     }
 }
 
