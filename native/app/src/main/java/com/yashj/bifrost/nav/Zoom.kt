@@ -198,6 +198,7 @@ private fun LandRing(r: Rect, c: Pair<Color, Color>, nav: Nav, shine: Boolean = 
             blendMode = BlendMode.Screen
         }
     ) {
+        // 30 dp = a folder's 20 dp corner + FOLDER_RING_GAP, so the ring stays concentric with the folder.
         val rad = CornerRadius(30.dp.toPx())
         val brush = Brush.verticalGradient(listOf(lift(c.second, .5f), lift(c.first, .7f)))
         if (shine) {

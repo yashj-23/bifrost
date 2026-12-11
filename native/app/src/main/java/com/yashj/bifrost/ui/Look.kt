@@ -254,7 +254,7 @@ fun GlassFolder(
                 if (pics != null) {
                     val photos = LocalPhotos.current
                     pics.forEachIndexed { i, (c, id) ->
-                        Photo(id, c, photos, Modifier.offset(x = w * (.16f + i * .30f), y = 10.dp).size(62.dp))
+                        Photo(id, c, photos, Modifier.offset(x = picX(i, pics.size, w.value, 62f).dp, y = 10.dp).size(62.dp))
                     }
                 }
                 // The tab of the front, frosted like the front (it was a solid block).
@@ -271,6 +271,13 @@ fun GlassFolder(
         BasicText(name, Modifier.offset(y = -GLOW + 10.dp), style = txt(16, FontWeight.SemiBold))
     }
 }
+
+/**
+ * Where photo ball `i` of `n` sits across a folder `w` wide (balls `d` wide, all in dp). One or two keep their N5
+ * places; three spread evenly inside the folder, since its cached layer clips anything past the edge (review N6).
+ */
+internal fun picX(i: Int, n: Int, w: Float, d: Float): Float =
+    if (n < 3) w * (.16f + i * .30f) else (w - d) * i / (n - 1)
 
 /** The dashed "New …" folder (web .fd.new). */
 @Composable
