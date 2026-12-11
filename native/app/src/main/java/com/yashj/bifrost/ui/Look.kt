@@ -5,6 +5,7 @@ package com.yashj.bifrost.ui
 // The look, copied from the web app's CSS (PageCard.css, GlassFolder.css, tokens.css): glow cards and glass folders.
 // Everything here is drawn by Android's RenderThread from display lists; the folder front is a real live blur.
 
+import androidx.compose.ui.layout.layout
 import com.yashj.bifrost.debug.Exp
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -71,6 +72,24 @@ import androidx.compose.ui.unit.sp
  */
 fun Modifier.cached(): Modifier = if (Exp.off("nocache")) this else this.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
 
+/** How far a glow card's shadow and pool reach past the card: the room its one cached layer needs. */
+private val ROOM_X = 34.dp
+private val ROOM_TOP = 34.dp
+private val ROOM_BOTTOM = 74.dp
+
+/**
+ * One offscreen layer bigger than the card by the glow's reach, while the card keeps its own size in the layout.
+ * Everything inside is painted once and then only moved.
+ */
+fun Modifier.glowRoom(): Modifier = if (Exp.off("noroom")) this else this
+    .layout { m, c ->
+        val x = ROOM_X.roundToPx(); val top = ROOM_TOP.roundToPx(); val bottom = ROOM_BOTTOM.roundToPx()
+        val p = m.measure(c.copy(maxWidth = if (c.hasBoundedWidth) c.maxWidth + 2 * x else c.maxWidth, minWidth = c.minWidth + 2 * x))
+        layout(p.width - 2 * x, p.height - top - bottom) { p.place(-x, -top) }
+    }
+    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .padding(start = ROOM_X, end = ROOM_X, top = ROOM_TOP, bottom = ROOM_BOTTOM)
+
 /** The press: the card dips a little while held, like `.pgc:active{transform:scale(.975)}`. */
 @Composable
 fun pressScale(source: MutableInteractionSource): Float {
@@ -133,10 +152,13 @@ fun GlowCard(
 ) {
     val source = remember { MutableInteractionSource() }
     val s = pressScale(source)
-    Box(Modifier.fillMaxWidth().graphicsLayer { scaleX = s; scaleY = s }) {
+    // The whole card, glow and pool included, is painted once into one layer with room around it for the glow; a
+    // scroll then only moves that picture. Painting the shadows and pools again every frame was what made Home's
+    // scroll lag on the M13 (N5 Task 1: its GPU, not the app, was the limit).
+    Box(Modifier.fillMaxWidth().graphicsLayer { scaleX = s; scaleY = s }.glowRoom()) {
         Pool(a, b, Modifier.matchParentSize())
         Column(
-            face.fillMaxWidth().heightIn(min = minHeight).glowShadow(a).cached().glowFace(a, b)
+            face.fillMaxWidth().heightIn(min = minHeight).glowShadow(a).glowFace(a, b)
                 .clickable(source, indication = null, onClick = onClick)
                 .padding(horizontal = 20.dp, vertical = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally,

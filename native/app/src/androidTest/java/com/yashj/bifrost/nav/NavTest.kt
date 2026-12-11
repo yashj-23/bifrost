@@ -199,6 +199,7 @@ class NavTest {
     @Test fun pressBuildsThePageAndReleaseOpensThatSamePage() {
         startWithCard()
         rule.onNodeWithTag("card").performTouchInput { down(center) }
+        rule.mainClock.advanceTimeBy(120) // a finger that stays put
         rule.waitForIdle()
         val built = nav.entries.last()
         assertTrue(built.prepared)
@@ -208,6 +209,17 @@ class NavTest {
         assertEquals(listOf<Route>(identity), nav.stack)
         assertSame(built, nav.entries.last()) // the page built on the press is the one that opened
         assertFalse(built.prepared)
+    }
+
+    // N5 Task 1: building the page on a scroll's first touch made Home's scroll hitch (99th 130 ms on the M13).
+    @Test fun scrollStartingOnACardBuildsNothing() {
+        startWithCard()
+        var builds = 0
+        nav.onMove = { if (it.startsWith("prep")) builds++ }
+        rule.onNodeWithTag("card").performTouchInput { down(center); advanceEventTime(20); moveBy(Offset(0f, -60f)); advanceEventTime(20); moveBy(Offset(0f, -300f)); up() }
+        rule.mainClock.advanceTimeBy(300); rule.waitForIdle()
+        assertEquals(0, builds)
+        assertEquals(emptyList<Route>(), nav.stack)
     }
 
     @Test fun scrollFromACardDropsItsPage() {
