@@ -1,0 +1,181 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Bifrost N8: hold the ring, open the note</title>
+<style>
+@font-face{font-family:Geist;src:url(../../../native/app/src/main/res/font/geist.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#050507;color:#F4F4F6;font-family:Geist,-apple-system,Roboto,sans-serif;padding:24px 16px 80px;max-width:1420px}
+h1{font-size:24px;margin-bottom:6px}h2{font-size:19px;margin:34px 0 4px}
+.lead{color:#9A9CA6;font-size:14px;line-height:1.5;max-width:1000px;margin-bottom:14px}
+.bar{display:flex;gap:10px;align-items:center;margin:10px 0 4px;flex-wrap:wrap;font-size:13px;color:#9A9CA6}
+.sw{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid transparent}.sw.on{border-color:#fff}
+.btn{background:#191920;border:1px solid #2a2b35;color:#F4F4F6;border-radius:14px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+.btn.on{background:#E11D48;border-color:#E11D48}
+.row{display:flex;gap:18px;flex-wrap:wrap}
+.opt{width:328px;background:#0B0B10;border:1px solid #1d1e26;border-radius:22px;padding:14px}
+.code{font-size:19px;font-weight:800}.code b{color:#FACC15;font-size:13px;margin-left:6px}
+.feel{color:#B4B6C0;font-size:13px;margin:4px 0 12px;line-height:1.42;min-height:76px}
+.phone{position:relative;width:300px;height:610px;margin:0 auto;border-radius:34px;background:#060608;overflow:hidden;border:1px solid #1d1e26;user-select:none;-webkit-user-select:none}
+.page{position:absolute;inset:0;padding:22px 16px;transform-origin:50% 30%}
+.small{color:#9496A1;font-size:11px}.title{font-size:22px;font-weight:700;margin:2px 0 8px}
+.chips{display:flex;gap:6px;margin-bottom:6px}.chip{font-size:11px;padding:5px 10px;border-radius:12px;background:#ffffff0d;color:#9496A1}.chip.on{color:#060608;background:var(--c)}
+.ringwrap{display:flex;flex-direction:column;align-items:center}
+canvas.ring{width:200px;height:200px;touch-action:none;cursor:pointer}
+.iam{font-size:13px;color:#ffffffd0;margin-top:6px;text-align:center}
+.month{margin-top:12px;height:120px;border-radius:24px;background:#121217;position:relative;overflow:hidden}
+.month:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-60%;height:100%;background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 55%,transparent),transparent)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}.tile{height:48px;border-radius:18px;background:#121217}
+.dim{position:absolute;inset:0;background:#000;pointer-events:none;opacity:0}
+.hint{position:absolute;left:0;right:0;bottom:12px;text-align:center;font-size:11px;color:#5d5f6a}
+.note{position:absolute;left:12px;right:12px;top:118px;height:66%;border-radius:30px;padding:18px 18px 16px;display:flex;flex-direction:column;opacity:0;pointer-events:none;will-change:transform,opacity,filter}
+.note.live{pointer-events:auto}
+.nh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.av{width:30px;height:30px;border-radius:50%}
+.nn{font-size:15px;font-weight:700;flex:1}.nn small{display:block;font-size:10.5px;color:#9496A1;font-weight:500}
+.x{width:30px;height:30px;border-radius:50%;background:#ffffff12;border:1px solid #ffffff1c;color:#F4F4F6;cursor:pointer;font-size:14px}
+.txt{flex:1;font-size:16.5px;line-height:1.55;color:#ECEDF1;outline:none;overflow:auto;white-space:pre-wrap}
+.txt:empty:before{content:attr(data-ph);color:#5d5f6a}
+.foot{font-size:10.5px;color:#5d5f6a;text-align:center;margin-top:8px}
+/* looks */
+.L1{background:radial-gradient(120% 55% at 50% -8%,color-mix(in srgb,var(--c) 34%,transparent),transparent 70%),#121217;border:1px solid #ffffff14;box-shadow:0 30px 80px #000c}
+.L2{background:radial-gradient(1px 1px at 12% 22%,#fff8,transparent),radial-gradient(1px 1px at 78% 14%,#fff6,transparent),radial-gradient(1.2px 1.2px at 64% 70%,#fff5,transparent),radial-gradient(1px 1px at 30% 86%,#fff5,transparent),radial-gradient(1px 1px at 90% 52%,#fff4,transparent),radial-gradient(1px 1px at 45% 40%,#fff3,transparent),#0D0D13;border:1px solid #ffffff10;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--c) 70%,transparent),0 0 40px color-mix(in srgb,var(--c) 18%,transparent),0 30px 80px #000c}
+.L3{background:linear-gradient(180deg,color-mix(in srgb,var(--c) 22%,#121217) 0%,#121217 55%);border:1px solid color-mix(in srgb,var(--c) 25%,transparent);box-shadow:0 30px 80px #000c}
+.static .note{opacity:1;pointer-events:auto}.static .dim{opacity:.55}
+.plan{background:#0B0B10;border:1px solid #1d1e26;border-radius:22px;padding:16px;max-width:1000px;font-size:14px;line-height:1.55;color:#C9CAD2}
+.plan b{color:#F4F4F6}
+.answer{margin-top:30px;background:#11121a;border:1px solid #2a2b35;border-radius:22px;padding:18px;max-width:1000px;font-size:15px;line-height:1.7}
+.answer code{background:#1d1e28;padding:2px 7px;border-radius:7px}
+</style></head><body>
+<h1>Hold the ring → the note</h1>
+<p class="lead">Every phone here works. <b>Press and hold the ring for 4 seconds</b> (mouse or finger). Let go early and it settles back. Once the note is open you can type in it; ✕ closes it. Each option has a code; ★ is my suggestion. Reply with codes, e.g. "all ★" or "H3, rest ★".</p>
+<div class="bar">Identity colour (each identity has its own):
+<span class="sw on" data-c="#7DD3FC" style="background:#7DD3FC"></span><span class="sw" data-c="#FB7185" style="background:#FB7185"></span><span class="sw" data-c="#FBBF24" style="background:#FBBF24"></span><span class="sw" data-c="#34D399" style="background:#34D399"></span><span class="sw" data-c="#A78BFA" style="background:#A78BFA"></span>
+&nbsp; Timing: <button class="btn on" data-t="T1">T1 ★ note rises in the last second</button><button class="btn" data-t="T2">T2 glow 4 s, then the note</button>
+&nbsp; <button class="btn" id="snd">Sound demo: off</button></div>
+
+<h2>1 · While you hold (H)</h2>
+<p class="lead">All start from today's ring: the identity's soft colour glows. They move in circles, get brighter and small stars come in as time passes. A thin light runs once around the ring, so you can see how long is left.</p>
+<div class="row" id="H"></div>
+
+<h2>2 · How the note opens (N)</h2>
+<p class="lead">Same hold (H1), different openings. The page behind dims and sinks back a little.</p>
+<div class="row" id="N"></div>
+
+<h2>3 · How the note looks (L)</h2>
+<p class="lead">Covers about two thirds of the screen. Photo, name, ✕, then your text, large and easy to read. Tap the text to write; it saves by itself.</p>
+<div class="row" id="L"></div>
+
+<h2>4 · Feel: vibration and sound (I build these in the app, the browser can't vibrate)</h2>
+<div class="plan">
+<b>Vibration ★</b> — while you hold: very soft low taps, slow at first and getting a little closer and stronger, like a slow heartbeat speeding up (Android's "low tick", falling back to tiny pulses on phones without it). When the note opens: one deep, soft <b>thud</b>. Let go early: nothing more.<br>
+<b>Sound ★</b> — a low, warm swell under the hold that rises with the glow, then one soft deep chime when the note opens (from the app's marimba, an octave lower, so it matches the other sounds). Follows your Sound switch and volume. Try "Sound demo" above for a rough idea; the real one will be warmer.<br>
+<b>Reduce motion</b> (phone setting) — no drifting or stars; the ring's light still runs around for the 4 s and the note simply fades in.
+</div>
+
+<div class="answer"><b>Your answer</b> — one code per line, or "all ★":<br>
+<code>H ★ H1</code> &nbsp; <code>N ★ N1</code> &nbsp; <code>L ★ L1</code> &nbsp; <code>T ★ T1</code> &nbsp; <code>Feel ★</code><br>
+Quickest: <b>all suggested</b>, plus any changes.</div>
+
+<script>
+const HOLD=4000;let C='#7DD3FC',TIMING='T1',SOUND=false;
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+const css=(c,a=1)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+function hue(c,d){let[r,g,b]=c.map(v=>v/255),mx=Math.max(r,g,b),mn=Math.min(r,g,b),h,s,l=(mx+mn)/2;if(mx==mn)h=s=0;else{let e=mx-mn;s=l>.5?e/(2-mx-mn):e/(mx+mn);h=mx==r?(g-b)/e+(g<b?6:0):mx==g?(b-r)/e+2:(r-g)/e+4;h/=6}h=(h+d/360+1)%1;const f=(p,q,t)=>{t=(t+1)%1;return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p};let q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;return[f(p,q,h+1/3),f(p,q,h),f(p,q,h-1/3)].map(v=>Math.round(v*255))}
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));const eo=x=>1-Math.pow(1-x,3);const sm=x=>x*x*(3-2*x);
+function rnd(seed){return()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646}}
+const R0=rnd(7),STARS=Array.from({length:26},()=>({a:R0()*6.283,r:.15+R0()*.95,th:.12+R0()*.75,s:.6+R0()*1.6,tw:1.5+R0()*3,p:R0()*6}));
+const CON=[[-.55,-.35],[-.2,-.62],[.25,-.5],[.58,-.18],[.42,.3],[.05,.55],[-.38,.42],[-.6,.05],[-.1,-.05]];
+const R1=rnd(3),EMB=Array.from({length:30},()=>({x:R1()*1.6-.8,sp:.15+R1()*.35,ph:R1(),s:.6+R1()*1.4,th:R1()*.8}));
+
+function sparkle(g,x,y,s,a,c){g.globalAlpha=a;g.fillStyle=c;if(s<1.2){g.beginPath();g.arc(x,y,s,0,6.283);g.fill()}else{g.beginPath();g.moveTo(x,y-s*2.2);g.quadraticCurveTo(x,y,x+s*2.2,y);g.quadraticCurveTo(x,y,x,y+s*2.2);g.quadraticCurveTo(x,y,x-s*2.2,y);g.quadraticCurveTo(x,y,x,y-s*2.2);g.fill()}g.globalAlpha=1}
+function blob(g,x,y,r,c,a){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,css(c,a));gr.addColorStop(1,css(c,0));g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r)}
+
+// H styles: draw inside the photo (clipped) and over the ring
+const H={
+H1:{name:'Aurora orbit',star:1,feel:'The colour glows slowly circle the photo and pick up speed, a second softer hue joins them, and small stars fade in one by one and drift with them. Calm, like a slow aurora.',
+ inside(g,S,cx,cy,pr,t,tm,col){const a=tm*.35+t*t*5.5,o=pr*.32,L=mix(col,[255,255,255],.82-.42*t),D=mix(col,[0,0,0],.55),H2=hue(col,40);
+  blob(g,cx+o*Math.cos(a+3.9),cy+o*Math.sin(a+3.9),pr*1.2,L,.85+.15*t);blob(g,cx+o*1.1*Math.cos(a+.8),cy+o*1.1*Math.sin(a+.8),pr*1.35,D,.9-.5*t);
+  blob(g,cx+o*Math.cos(-a*1.3+2),cy+o*Math.sin(-a*1.3+2),pr*.95,H2,.65*t);blob(g,cx+o*.8*Math.cos(a+5.3),cy+o*.8*Math.sin(a+5.3),pr*.9,[255,255,255],.12+.12*t);
+  blob(g,cx,cy,pr*.9,mix(col,[255,255,255],.6),.22*t*t);
+  for(const s of STARS){const v=cl((t-s.th)/.15)*(.55+.45*Math.sin(tm*s.tw+s.p));if(v<=0)continue;const an=s.a+tm*.12+t*1.2;sparkle(g,cx+Math.cos(an)*s.r*pr,cy+Math.sin(an)*s.r*pr,s.s,v*.8,css(mix(col,[255,255,255],.75)))}}},
+H2:{name:'Nebula pull',feel:'The glows swirl into a slow spiral and are pulled toward the centre, stars stream in after them, and at the end the centre lights up softly. More dramatic, a "gathering" feeling.',
+ inside(g,S,cx,cy,pr,t,tm,col){const a=tm*.3+t*t*9,rr=pr*.4*(1-.6*t),L=mix(col,[255,255,255],.82-.42*t),H2=hue(col,40),D=mix(col,[0,0,0],.5);
+  blob(g,cx,cy,pr*1.3,D,.7-.4*t);[[L,.85],[col,.7],[H2,.6*cl(t*1.5)]].forEach(([c,al],i)=>blob(g,cx+rr*Math.cos(a+i*2.09),cy+rr*Math.sin(a+i*2.09),pr*(.9-.2*t),c,al));
+  for(const s of STARS){const v=cl((t-s.th*.8)/.15)*(.6+.4*Math.sin(tm*s.tw+s.p));if(v<=0)continue;const r=s.r*pr*(1-.65*t),an=s.a+t*5+tm*.2;sparkle(g,cx+Math.cos(an)*r,cy+Math.sin(an)*r,s.s,v*.8,css(mix(col,[255,255,255],.75)))}
+  if(t>.8)blob(g,cx,cy,pr*.7,[255,255,255],(t-.8)*1.6)}},
+H3:{name:'Constellation',feel:'The glows breathe in place while stars appear one by one and thin lines join them into a small constellation. When it is complete, it glows. Quiet and "meaningful".',
+ inside(g,S,cx,cy,pr,t,tm,col){const L=mix(col,[255,255,255],.82-.42*t),D=mix(col,[0,0,0],.55),b=1+.08*Math.sin(tm*2)*(.3+t),a=tm*.15;
+  blob(g,cx-pr*.3+Math.cos(a)*6,cy-pr*.35,pr*1.1*b,L,.85);blob(g,cx+pr*.45,cy+pr*.5+Math.sin(a)*6,pr*1.3,D,.85-.4*t);blob(g,cx+pr*.2,cy-pr*.1,pr*.8*b,hue(col,40),.5*t);
+  const n=CON.length,k=t*n*1.05,c=css(mix(col,[255,255,255],.8));g.strokeStyle=c;g.lineWidth=1;
+  for(let i=0;i<n-1;i++){const p=cl(k-i-1);if(p<=0)break;const[a1,b1]=CON[i],[a2,b2]=CON[i+1];g.globalAlpha=.35+(t>=1?.3:0);g.beginPath();g.moveTo(cx+a1*pr,cy+b1*pr);g.lineTo(cx+(a1+(a2-a1)*p)*pr,cy+(b1+(b2-b1)*p)*pr);g.stroke()}
+  g.globalAlpha=1;CON.forEach(([x,y],i)=>{const v=cl(k-i);if(v>0)sparkle(g,cx+x*pr,cy+y*pr,1.8,v*(.75+.25*Math.sin(tm*3+i)),c)})}},
+H4:{name:'Rising embers',feel:'The glows turn slowly while tiny points of light rise up through the photo like warm embers, more of them as you hold. Gentle and warm.',
+ inside(g,S,cx,cy,pr,t,tm,col){const a=tm*.25+t*2.5,o=pr*.3,L=mix(col,[255,255,255],.82-.42*t),D=mix(col,[0,0,0],.55);
+  blob(g,cx+o*Math.cos(a+3.9),cy+o*Math.sin(a+3.9),pr*1.2,L,.85+.15*t);blob(g,cx+o*Math.cos(a+.8),cy+o*Math.sin(a+.8),pr*1.35,D,.9-.45*t);blob(g,cx,cy+pr*.4,pr*.9,hue(col,-25),.45*t);
+  for(const e of EMB){if(t<e.th*.9)continue;const y=1-((tm*e.sp+e.ph)%1)*2,v=cl((t-e.th*.9)/.15)*Math.sin(Math.PI*(1-y)/2)*.8;sparkle(g,cx+(e.x+Math.sin(tm+e.ph*6)*.05)*pr,cy+y*pr,e.s*.8,v,css(mix(col,[255,255,255],.7)))}}},
+};
+function drawRing(cv,st){const dpr=devicePixelRatio||1,S=200,g=cv.getContext('2d');if(cv.width!=S*dpr){cv.width=cv.height=S*dpr}g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,S,S);
+ const col=rgb(C),cx=S/2,cy=S/2,r0=S/2-10,pr=r0-21,t=st.t,tm=performance.now()/1000;
+ // halo behind
+ if(t>0){blob(g,cx,cy,r0+10,col,.22*t)}
+ g.save();g.beginPath();g.arc(cx,cy,pr,0,6.283);g.clip();g.fillStyle='#0C0C12';g.fillRect(0,0,S,S);H[st.h].inside(g,S,cx,cy,pr,t,tm,col);g.restore();
+ // arcs (2 of 4 ticked)
+ g.lineCap='round';g.lineWidth=7;[1,1,0,0].forEach((on,i)=>{g.strokeStyle=on?css(col):'rgba(255,255,255,.08)';g.beginPath();g.arc(cx,cy,r0,(-90+i*90+9)*Math.PI/180,(-90+i*90+81)*Math.PI/180);g.stroke()});
+ // progress light
+ if(t>0){g.save();g.shadowColor=css(col);g.shadowBlur=10;g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2.5;g.beginPath();g.arc(cx,cy,r0,-Math.PI/2,-Math.PI/2+t*6.283);g.stroke();g.restore()}
+}
+
+// note opening styles: np 0..1
+const N={
+N1:{name:'Bloom from the ring',star:1,feel:'The note grows out of the ring\'s centre, starting soft and blurred and coming into focus as it settles. It feels like the note came out of the identity itself.',
+ apply(n,e){const dy=-30;n.style.transform=`translateY(${(1-e)*dy}px) scale(${.12+.88*e})`;n.style.transformOrigin='50% 5%';n.style.opacity=cl(e*1.8);n.style.filter=`blur(${(1-e)*14}px)`}},
+N2:{name:'Rise and settle',feel:'The note rises from the bottom and settles with the smallest soft bounce, the ring\'s glow spilling onto its top edge. Familiar, like a card being handed to you.',
+ apply(n,e){const b=e<1?1+2.7*Math.pow(e-1,3)+1.7*Math.pow(e-1,2):1;n.style.transform=`translateY(${(1-b)*420}px)`;n.style.transformOrigin='50% 50%';n.style.opacity=cl(e*2);n.style.filter='none'}},
+N3:{name:'Unfold',feel:'A thin line of light appears under the ring, stretches sideways, then opens downward into the note, like unfolding a letter. The most "special" and ceremonial.',
+ apply(n,e){const sx=cl(e/.45),sy=cl((e-.4)/.6);n.style.transform=`scale(${.02+.98*sm(sx)},${.01+.99*sm(sy)})`;n.style.transformOrigin='50% 0%';n.style.opacity=cl(e*3);n.style.filter='none'}},
+};
+const SAMPLE='I build things that last.\n\nI read code before I change it. I ship small and often, and I keep my tools sharp.\n\nWhen I\'m stuck, I take a walk, then I write the problem down in one sentence.';
+function phone(o){const w=document.createElement('div');w.className='opt';w.innerHTML=`<div class="code">${o.code}${o.star?'<b>★ suggested</b>':''} <span style="font-weight:600;font-size:15px">· ${o.name}</span></div><div class="feel">${o.feel}</div>
+<div class="phone ${o.static?'static':''}"><div class="page"><div class="small">Work · identity</div><div class="title">Software engineer</div>
+<div class="chips"><span class="chip on">Software</span><span class="chip">Writer</span></div><div class="ringwrap"><canvas class="ring"></canvas><div class="iam">I am someone who builds with care.</div></div>
+<div class="month"></div><div class="tiles"><div class="tile"></div><div class="tile"></div><div class="tile"></div><div class="tile"></div></div></div>
+<div class="dim"></div><div class="note ${o.l}"><div class="nh"><div class="av"></div><div class="nn">Software engineer<small>Your note</small></div><button class="x">✕</button></div>
+<div class="txt" contenteditable="true" data-ph="Describe who you are as a Software engineer…">${o.empty?'':SAMPLE}</div><div class="foot">Saved</div></div>
+${o.static?'':'<div class="hint">hold the ring 4 s</div>'}</div>`;
+ const st={h:o.h,t:0,np:o.static?1:0,holding:false,open:!!o.static,start:0,closing:false,n:o.n};
+ const cv=w.querySelector('canvas'),note=w.querySelector('.note'),dim=w.querySelector('.dim'),page=w.querySelector('.page'),av=w.querySelector('.av');
+ const down=e=>{if(st.open)return;e.preventDefault();st.holding=true;st.start=performance.now()-st.t*HOLD;cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);snd.start()};
+ const up=()=>{if(!st.holding)return;st.holding=false;if(!st.open)snd.stop()};
+ cv.addEventListener('pointerdown',down);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('pointerleave',up);
+ w.querySelector('.x').onclick=()=>{st.closing=true;st.open=false};
+ let last=performance.now();
+ function frame(now){const dt=now-last;last=now;
+  if(!o.static){
+   if(st.holding&&!st.open){st.t=cl((now-st.start)/HOLD);if(st.t>=1){st.open=true;st.holding=false;snd.open()}}
+   else if(!st.open){st.t=cl(st.t-dt/(st.closing?500:900))}
+   const target=TIMING=='T1'&&st.holding?cl((st.t-.75)/.25):0;
+   if(st.open)st.np=cl(st.np+dt/(TIMING=='T1'?400:750));
+   else if(st.closing){st.np=cl(st.np-dt/420);if(st.np<=0)st.closing=false}
+   else st.np=st.holding?target:cl(st.np-dt/300);
+  }
+  const e=eo(st.np);N[st.n].apply(note,e);note.classList.toggle('live',st.np>.95);dim.style.opacity=.6*e;page.style.transform=`scale(${1-.05*e})`;page.style.filter=`blur(${e*2}px)`;
+  av.style.background=`radial-gradient(circle at 35% 30%,${css(mix(rgb(C),[255,255,255],.85))},${C} 55%,${css(mix(rgb(C),[0,0,0],.5))})`;
+  w.style.setProperty('--c',C);drawRing(cv,st);requestAnimationFrame(frame)}
+ requestAnimationFrame(frame);return w}
+
+for(const[k,v]of Object.entries(H))document.getElementById('H').append(phone({code:k,star:v.star,name:v.name,feel:v.feel,h:k,n:'N1',l:'L1'}));
+for(const[k,v]of Object.entries(N))document.getElementById('N').append(phone({code:k,star:v.star,name:v.name,feel:v.feel,h:'H1',n:k,l:'L1'}));
+const LOOKS={L1:['Night glass',1,'The app\'s dark card with the identity\'s colour glowing softly from the top, a fine light edge and a deep shadow. Matches the month card and folders.'],
+L2:['Starlit',0,'A deeper dark with a few faint, still stars and a thin coloured rim light, as if the hold\'s stars stayed in the note.'],
+L3:['Colour wash',0,'The identity\'s colour washes down from the top and fades into the dark card. The most colourful of the three.']};
+for(const[k,[nm,s,f]]of Object.entries(LOOKS))document.getElementById('L').append(phone({code:k,star:s,name:nm,feel:f,h:'H1',n:'N1',l:k,static:1}));
+document.getElementById('L').append(phone({code:'L1',name:'empty note',feel:'A new identity: the note opens ready to write, with a soft hint line.',h:'H1',n:'N1',l:'L1',static:1,empty:1}));
+
+document.querySelectorAll('.sw').forEach(s=>s.onclick=()=>{document.querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));s.classList.add('on');C=s.dataset.c});
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-t]').forEach(x=>x.classList.remove('on'));b.classList.add('on');TIMING=b.dataset.t});
+// rough sound demo
+let ac,sw;const snd={start(){if(!SOUND)return;ac=ac||new AudioContext();const t=ac.currentTime,g=ac.createGain(),f=ac.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(500,t);f.frequency.linearRampToValueAtTime(2200,t+4);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.09,t+4);f.connect(g).connect(ac.destination);
+ const os=[220,330,440,880].map((fr,i)=>{const o=ac.createOscillator();o.type=i<2?'triangle':'sine';o.frequency.value=fr;o.detune.value=(i%2?4:-4);const og=ac.createGain();og.gain.value=[.6,.35,.3,.12][i];o.connect(og).connect(f);o.start(t);return o});sw={g,os}},
+ stop(){if(!sw)return;const t=ac.currentTime;sw.g.gain.cancelScheduledValues(t);sw.g.gain.setTargetAtTime(0,t,.15);sw.os.forEach(o=>o.stop(t+.8));sw=null},
+ open(){if(!SOUND)return;this.stop();const t=ac.currentTime;[[262,.5],[523,.35],[1047,.12],[131,.4]].forEach(([fr,a])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=fr;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*.35,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.7)})}};
+document.getElementById('snd').onclick=e=>{SOUND=!SOUND;e.target.textContent='Sound demo: '+(SOUND?'on':'off');e.target.classList.toggle('on',SOUND)};
+</script></body></html>
