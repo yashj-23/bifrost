@@ -78,6 +78,8 @@ class Nav {
     val routes = mutableMapOf<String, Route>()
     /** Where a tap opens each card, when that is only part of the card (Modifier.opensFrom). */
     val hits = mutableMapOf<String, Rect>()
+    /** Which level (screen) each card is drawn on, so a tap during a close looks only at the screen it uncovers. */
+    val levels = mutableMapOf<String, Entry>()
     /** How far outside a card its landing ring sits, in dp (folders keep a gap; Modifier.track ringGap). */
     val ringGaps = mutableMapOf<String, Float>()
     /** A zoom is running (opening or closing). Moves no longer wait for it: they turn it around. */
@@ -247,9 +249,13 @@ class Nav {
 
     /** A tap at `at` (root pixels) while the top page is closing: the card under it, if any, opens now. */
     fun tapDuringClose(at: androidx.compose.ui.geometry.Offset): Boolean {
-        val top = entries.last { !it.prepared }
+        val shown = entries.filter { !it.prepared }
+        val top = shown.last()
         if (top.route == null || !top.closing) return false
-        val key = cards.entries.firstOrNull { (k, r) -> (hits[k] ?: r).contains(at) && routes[k] != null }?.key ?: return false
+        // Only the screen the close uncovers: the screens under it still hold their cards (Home's big section cards
+        // lie under a section's folders), and picking one of those lost the tap (Yash, N7 feedback 1).
+        val under = shown.getOrNull(shown.size - 2) ?: return false
+        val key = cards.entries.firstOrNull { (k, r) -> levels[k] === under && (hits[k] ?: r).contains(at) && routes[k] != null }?.key ?: return false
         push(routes.getValue(key), key)
         return true
     }

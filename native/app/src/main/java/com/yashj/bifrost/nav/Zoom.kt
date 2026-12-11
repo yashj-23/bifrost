@@ -22,6 +22,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.composed
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateListOf
@@ -279,7 +282,7 @@ private fun Level(nav: Nav, e: Entry, above: Entry?, content: @Composable () -> 
         ) {
             val aboveNow by rememberUpdatedState(above)
             val hidden = remember { derivedStateOf { cover(aboveNow) >= 1f } }
-            CompositionLocalProvider(LocalHidden provides hidden) { content() }
+            CompositionLocalProvider(LocalHidden provides hidden, LocalEntry provides e) { content() }
         }
     }
 }
@@ -309,11 +312,20 @@ private fun Modifier.pinchToClose(nav: Nav): Modifier = pointerInput(nav) {
     }
 }
 
+/** The level a card is drawn on (Level provides it), for Nav.tapDuringClose. */
+val LocalEntry = staticCompositionLocalOf<Entry?> { null }
+
+private fun Modifier.onLevel(nav: Nav, key: String): Modifier = composed {
+    val e = LocalEntry.current
+    if (e != null) SideEffect { nav.levels[key] = e }
+    Modifier
+}
+
 /** How long a finger must rest on a card before its page is built ahead. */
 private const val PREP_WAIT_MS = 60L
 
 /** Remembers where a card is and what colours it has, for the zoom and the bloom. */
-fun Modifier.track(nav: Nav, key: String, a: Color, b: Color, opens: Route? = null, ringGap: Float = 0f): Modifier = this.onGloballyPositioned {
+fun Modifier.track(nav: Nav, key: String, a: Color, b: Color, opens: Route? = null, ringGap: Float = 0f): Modifier = this.onLevel(nav, key).onGloballyPositioned {
     nav.cards[key] = it.boundsInRoot()
     if (ringGap > 0f) nav.ringGaps[key] = ringGap else nav.ringGaps.remove(key)
     nav.colors[key] = a to b
@@ -324,7 +336,7 @@ fun Modifier.track(nav: Nav, key: String, a: Color, b: Color, opens: Route? = nu
  * The part of a tracked card that opens `opens`: a press here builds the page ahead, and a tap here during a close
  * opens it. For a card whose tracked picture is bigger than what opens it (a streak card's Check in button).
  */
-fun Modifier.opensFrom(nav: Nav, key: String, opens: Route): Modifier = this.onGloballyPositioned {
+fun Modifier.opensFrom(nav: Nav, key: String, opens: Route): Modifier = this.onLevel(nav, key).onGloballyPositioned {
     nav.hits[key] = it.boundsInRoot()
     nav.routes[key] = opens
 }.prepareOnPress(nav, key, opens)
