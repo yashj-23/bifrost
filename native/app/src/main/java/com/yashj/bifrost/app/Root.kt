@@ -67,7 +67,8 @@ fun Root(store: AppStore, nav: Nav, photos: Photos?, bursts: Bursts) {
     nav.closeSheet = store::closeSheet
     ProvideFontCap {
         Box(Modifier.fillMaxSize()) {
-            CompositionLocalProvider(LocalPhotos provides photos, LocalBursts provides bursts) {
+            val top = androidx.compose.runtime.remember { com.yashj.bifrost.ui.TopLayer() }
+            CompositionLocalProvider(LocalPhotos provides photos, LocalBursts provides bursts, com.yashj.bifrost.ui.LocalTopLayer provides top) {
                 // The intro's clock (ms); Home's cards read it to rise as the dark lifts.
                 val introT = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(if (store.introPlayed) INTRO_MS.toFloat() else 0f) }
                 androidx.compose.runtime.LaunchedEffect(Unit) {
@@ -82,6 +83,7 @@ fun Root(store: AppStore, nav: Nav, photos: Photos?, bursts: Bursts) {
                 }
                 val introNow = { if (store.introPlayed) INTRO_MS.toFloat() else introT.value }
                 App(nav, home = { HomeRoot(store, nav, photos, introNow) }) { r -> Page(store, nav, r) }
+                top.content?.invoke()
                 if (!store.introPlayed) {
                     val scope = androidx.compose.runtime.rememberCoroutineScope()
                     Intro(introNow) { store.introPlayed = true; scope.launch { introT.snapTo(INTRO_MS.toFloat()) } }

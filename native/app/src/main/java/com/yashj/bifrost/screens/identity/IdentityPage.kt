@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import com.yashj.bifrost.nav.collectShown
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -47,7 +49,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.graphics.drawscope.scale
@@ -134,8 +135,7 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
         store.feel.play(Moment.Close); closing = true
         scope.launch { morph.animateTo(0f, tween(if (nav.reduced) 200 else NOTE_CLOSE_MS)); noteOpen = false; closing = false }
     }
-    // Where the ring sits in this page's own box, for the eclipse.
-    var boxAt by remember { mutableStateOf(Offset.Zero) }
+    // Where the ring sits on the screen, for the eclipse.
     var ringAt by remember { mutableStateOf(Offset.Zero) }
 
     fun tick(k: Int) {
@@ -146,7 +146,11 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
         if (ticks.count { it } == 3) { store.feel.play(Moment.Done); store.toast(FULL_FLOWER) } else store.feel.play(Moment.On)
     }
 
-    Box(Modifier.fillMaxSize().onGloballyPositioned { boxAt = it.positionInRoot() }) {
+    // Read only while drawing, so the page itself is not rebuilt every frame (N8 phone check).
+    val t = { if (noteOpen) (if (closing) morph.value else 1f) else hold.progress }
+    val m = { if (noteOpen) morph.value else .55f * ((t() - .8f) / .2f).coerceIn(0f, 1f) }
+    val shown by remember(id) { androidx.compose.runtime.derivedStateOf { noteOpen || hold.progress > 0f } }
+    Box(Modifier.fillMaxSize()) {
     PageFrame(color, "${area?.name ?: "Other"} · identity", i.name, onBack = { nav.pop() }) {
         if (siblings.size >= 2) {
             FlowRow(Modifier.padding(bottom = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -176,19 +180,7 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
             }.onGloballyPositioned { ringAt = it.positionInRoot() + Offset(it.size.width / 2f, it.size.height / 2f) }.ringHold(
                 hold, enabled = !buttons && !noteOpen, scope = scope,
                 onStart = { stopBeat = store.feel.noteHold() }, onCancel = ::endBeat, onOpen = ::openNote,
-            ).drawWithContent {
-                drawContent()
-                // The hold's progress: one thin white light round the ring, so the 4 s can be read (N8).
-                val p = hold.progress
-                if (p > 0f) {
-                    val r = size.minDimension * .45f
-                    drawArc(
-                        Color.White.copy(alpha = .85f), -90f, 360f * p, false,
-                        topLeft = Offset(center.x - r, center.y - r), size = androidx.compose.ui.geometry.Size(2 * r, 2 * r),
-                        style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round),
-                    )
-                }
-            }) {
+            )) {
                 PhotoRing(ticks, color, i.photoId, photos, Modifier.size(210.dp), width = 9f, inset = 26.dp)
                 androidx.compose.animation.AnimatedVisibility(
                     buttons, Modifier.matchParentSize(),
@@ -252,20 +244,40 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
         }
     }
     // The eclipse (Yash's F1): T follows the hold, stays full while the note is open and eases out as it closes; M is
-    // the note's glow, already growing over the last fifth of the hold.
-    val t = if (noteOpen) (if (closing) morph.value else 1f) else hold.progress
-    val m = if (noteOpen) morph.value else .55f * ((t - .8f) / .2f).coerceIn(0f, 1f)
-    if (t > 0f || noteOpen) {
-        Box(Modifier.fillMaxSize().testTag("eclipseDim").background(Color.Black.copy(alpha = com.yashj.bifrost.ui.eclipse.EclipseTiming.dim(t, m))))
-        if (!nav.reduced && android.os.Build.VERSION.SDK_INT >= 33) {
+    // the note's glow, already growing over the last fifth of the hold. All of it is drawn in the app's top layer,
+    // over the page, so the page itself is never painted again while it plays (see TopLayer).
+    val top = com.yashj.bifrost.ui.LocalTopLayer.current
+    val layer: @Composable () -> Unit = {
+        // The hold's progress: one thin white light round the ring, so the 4 s can be read (N8).
+        Box(Modifier.fillMaxSize().testTag("holdArc").drawBehind {
+            val p = hold.progress
+            if (p > 0f && !noteOpen) {
+                val r = 210.dp.toPx() * .45f
+                val c = ringAt
+                drawArc(
+                    Color.White.copy(alpha = .85f), -90f, 360f * p, false,
+                    topLeft = Offset(c.x - r, c.y - r), size = androidx.compose.ui.geometry.Size(2 * r, 2 * r),
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round),
+                )
+            }
+        })
+        if (nav.reduced || android.os.Build.VERSION.SDK_INT < 33) {
+            // No shader: the plain dimming alone (the shader draws its own).
+            Box(Modifier.fillMaxSize().testTag("eclipseDim").drawBehind { drawRect(Color.Black.copy(alpha = com.yashj.bifrost.ui.eclipse.EclipseTiming.dim(t(), m()))) })
+        } else {
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
                 // The note card's box in dp (NoteOverlay: 92 dp from the top, 12 dp margins, 72 % of the rest).
                 val w = maxWidth.value; val hgt = .72f * (maxHeight.value - 116f)
-                com.yashj.bifrost.ui.eclipse.EclipseLayer(t, m, ringAt - boxAt, PHOTO_RADIUS_DP, color, floatArrayOf(w / 2f, 92f + hgt / 2f, w / 2f - 12f, hgt / 2f))
+                val box = remember(w, hgt) { floatArrayOf(w / 2f, 92f + hgt / 2f, w / 2f - 12f, hgt / 2f) }
+                com.yashj.bifrost.ui.eclipse.EclipseLayer(t, m, { ringAt }, PHOTO_RADIUS_DP, color, box)
             }
         }
+        if (noteOpen) NoteOverlay(store, i, { morph.value }, androidx.compose.ui.graphics.TransformOrigin(.72f, .1f), dim = 0f, onClose = ::closeNote)
     }
-    if (noteOpen) NoteOverlay(store, i, morph.value, androidx.compose.ui.graphics.TransformOrigin(.72f, .1f), dim = 0f, onClose = ::closeNote)
+    if (shown) {
+        SideEffect { top.content = layer }
+        DisposableEffect(top) { onDispose { top.content = null } }
+    }
     }
 }
 

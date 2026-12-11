@@ -29,7 +29,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
@@ -76,12 +75,12 @@ internal const val BEAD_ANGLE = -0.95f
 
 /**
  * An identity's note over its page (Yash, N8): the dimmed page, then the card, ~2/3 of the screen. [morph] runs
- * 0 → 1 as it opens: the card takes over from the eclipse's glow at 0.6, blur → sharp. The text saves itself
+ * 0 → 1 as it opens: the card takes over from the eclipse's glow at 0.6, fading and growing in. The text saves itself
  * 500 ms after typing stops, and at once on close, when the app goes to the background, or when the page leaves.
  */
 @OptIn(FlowPreview::class)
 @Composable
-fun NoteOverlay(store: AppStore, identity: Identity, morph: Float, beadOrigin: TransformOrigin, dim: Float, onClose: () -> Unit) {
+fun NoteOverlay(store: AppStore, identity: Identity, morph: () -> Float, beadOrigin: TransformOrigin, dim: Float, onClose: () -> Unit) {
     val id = identity.id
     // The live text: a save on stop may come before the next frame recomposes.
     val textState = remember(id) { mutableStateOf(identity.note) }
@@ -101,8 +100,8 @@ fun NoteOverlay(store: AppStore, identity: Identity, morph: Float, beadOrigin: T
     BackHandler { close() }
 
     val color = hex(identity.color)
-    val k = ((morph - .6f) / .4f).coerceIn(0f, 1f)
-    val e = k * k * (3 - 2 * k)
+    // The card's own opening, from [morph]: read only in the layer, so typing and the frame loop stay apart.
+    fun e(): Float { val k = ((morph() - .6f) / .4f).coerceIn(0f, 1f); return k * k * (3 - 2 * k) }
     val none = remember { MutableInteractionSource() }
     Box(
         Modifier.fillMaxSize().background(Color.Black.copy(alpha = dim)).testTag("noteOverlay")
@@ -111,8 +110,12 @@ fun NoteOverlay(store: AppStore, identity: Identity, morph: Float, beadOrigin: T
         Column(Modifier.fillMaxSize().imePadding().padding(top = 92.dp, bottom = 24.dp)) {
             Column(
                 Modifier.padding(horizontal = 12.dp).fillMaxWidth().fillMaxHeight(.72f)
-                    .graphicsLayer { alpha = e; scaleX = .96f + .04f * e; scaleY = .96f + .04f * e; transformOrigin = beadOrigin }
-                    .then(if (e < 1f) Modifier.blur(((1 - e) * 8).dp) else Modifier)
+                    .graphicsLayer {
+                        val e = e()
+                        alpha = e; scaleX = .96f + .04f * e; scaleY = .96f + .04f * e; transformOrigin = beadOrigin
+                        // (Tried: blur → sharp as it lands. On the M13 a live blur of the card cost more than the whole eclipse;
+                        // the shader's own glow already gives the soft start, so it fades and grows only.)
+                    }
                     .shadow(40.dp, RoundedCornerShape(30.dp), ambientColor = Color.Black, spotColor = Color.Black)
                     .clip(RoundedCornerShape(30.dp)).background(NoteBg)
                     .border(1.dp, Color(0x14FFFFFF), RoundedCornerShape(30.dp))
