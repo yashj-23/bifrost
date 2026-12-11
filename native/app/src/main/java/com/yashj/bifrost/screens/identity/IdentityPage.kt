@@ -116,7 +116,16 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var stopBeat by remember { mutableStateOf<(() -> Unit)?>(null) }
     fun endBeat() { stopBeat?.invoke(); stopBeat = null }
-    fun openNote() { endBeat(); store.feel.play(Moment.NoteOpen); noteOpen = true }
+    // The note's opening, 0 → 1: ~1.5 s blooming in, ~0.9 s back out; a quick fade with reduced motion (N8).
+    val morph = remember(id) { androidx.compose.animation.core.Animatable(0f) }
+    fun openNote() {
+        endBeat(); store.feel.play(Moment.NoteOpen); noteOpen = true
+        scope.launch { morph.animateTo(1f, tween(if (nav.reduced) 200 else NOTE_OPEN_MS, easing = androidx.compose.animation.core.LinearEasing)) }
+    }
+    fun closeNote() {
+        store.feel.play(Moment.Close)
+        scope.launch { morph.animateTo(0f, tween(if (nav.reduced) 200 else NOTE_CLOSE_MS)); noteOpen = false }
+    }
 
     fun tick(k: Int) {
         val on = !ticks[k]
@@ -231,10 +240,7 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
             BasicText("Edit", Modifier.clip(RoundedCornerShape(16.dp)).background(Color(0x12FFFFFF)).padding(horizontal = 12.dp, vertical = 8.dp), style = txt(13, FontWeight.SemiBold))
         }
     }
-    if (noteOpen) Box(Modifier.fillMaxSize().background(Color(0xCC000000)), contentAlignment = Alignment.Center) {
-        // Replaced by the note card (Task 6).
-        BasicText("Your note", style = txt(16))
-    }
+    if (noteOpen) NoteOverlay(store, i, morph.value, androidx.compose.ui.graphics.TransformOrigin(.72f, .1f), dim = morph.value * .6f, onClose = ::closeNote)
     }
 }
 
@@ -246,6 +252,10 @@ fun Modifier.glowFromBelow(c: Color): Modifier = this.drawBehind {
         drawCircle(Brush.radialGradient(0f to c, .62f to Color.Transparent, center = center, radius = rx), rx, center)
     }
 }
+
+/** The note's opening and closing (N8, ~1.5 s in, ~0.9 s out). */
+private const val NOTE_OPEN_MS = 1500
+private const val NOTE_CLOSE_MS = 900
 
 /** How long the hint line under the month shows before it fades (N8). */
 private const val HINT_MS = 3500L
