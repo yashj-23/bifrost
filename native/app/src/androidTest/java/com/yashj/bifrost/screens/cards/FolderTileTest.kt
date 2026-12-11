@@ -6,6 +6,7 @@ import com.yashj.bifrost.TestApp
 import com.yashj.bifrost.domain.Section
 import com.yashj.bifrost.domain.addFolder
 import com.yashj.bifrost.nav.SectionId
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -21,10 +22,25 @@ class FolderTileTest {
         return app to app.nav.cards.getValue("folder:$id")
     }
 
-    @Test fun folderTileNearlySquare() {
+    // Yash (N6): the same folder, just smaller: inset in its tile, about square.
+    @Test fun folderSmallerThanTile() {
         val (_, r) = open()
-        // Papers and front together are at least as tall as the tile is wide.
-        assertTrue("h=${r.height} w=${r.width}", r.height >= r.width)
+        val tile = rule.onNodeWithText("Goals").fetchSemanticsNode().boundsInRoot
+        val dp = rule.density.density
+        val inset = (tile.width - r.width) / 2 / dp
+        assertTrue("inset=$inset dp", inset in 10f..14f)
+        assertTrue("h=${r.height} w=${r.width}", r.height / r.width in .9f..1.1f)
+    }
+
+    // Yash (N6): the close ring sits 10 dp outside the folder, still inside the tile.
+    @Test fun landRingHasGap() {
+        val (app, r) = open()
+        val key = app.nav.cards.entries.first { it.value == r }.key
+        val gap = app.nav.ringGaps[key] ?: 0f
+        assertEquals(10f, gap, .01f)
+        val tile = rule.onNodeWithText("Goals").fetchSemanticsNode().boundsInRoot
+        val px = gap * rule.density.density
+        assertTrue(r.left - px >= tile.left - 1f && r.right + px <= tile.right + 1f)
     }
 
     @Test fun landRingMatchesFolder() {

@@ -63,7 +63,7 @@ fun IdentitySection(store: AppStore, nav: Nav) {
                 GlassFolder(
                     a, if (n == 1) "1 identity" else "$n identities", g.area?.name ?: "Other",
                     onClick = { nav.push(route, key) }, modifier = m,
-                    body = Modifier.track(nav, key, a, mix(a, Color.White, .4f), opens = route).ghost(nav, key),
+                    body = Modifier.track(nav, key, a, mix(a, Color.White, .4f), opens = route, ringGap = com.yashj.bifrost.ui.FOLDER_RING_GAP).ghost(nav, key),
                     pics = g.identities.take(PICS_MAX).map { hex(it.color) to it.photoId },
                 )
             }

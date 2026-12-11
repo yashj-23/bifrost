@@ -58,7 +58,7 @@ internal fun AreasGrid(store: AppStore, nav: Nav, s: AppState) {
             val key = navKey(f.route)
             GlassFolder(
                 f.color, f.count, f.name, onClick = { nav.push(f.route, key) }, modifier = m,
-                body = Modifier.track(nav, key, f.color, mix(f.color, Color.White, .4f), opens = f.route).ghost(nav, key),
+                body = Modifier.track(nav, key, f.color, mix(f.color, Color.White, .4f), opens = f.route, ringGap = com.yashj.bifrost.ui.FOLDER_RING_GAP).ghost(nav, key),
             )
         }
     } + listOf(@Composable { m: Modifier -> NewFolder("New area", m) { store.openSheet(AreaNew) } })
