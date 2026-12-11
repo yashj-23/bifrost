@@ -25,12 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -66,26 +62,21 @@ fun OverviewBody(m: HomeModel) {
 private fun Title(t: String) = BasicText(t, style = txt(17, FontWeight.SemiBold))
 
 /**
- * A row that shows 4 at a time and swipes on to the rest, snapping to whole items; when there are more than 4,
- * the edges fade so the cut-off ones read as "more this way".
+ * A row that shows 4 at a time and swipes on to the rest, snapping to whole items.
  */
 @Composable
 private fun <T> FourRow(items: List<T>, key: (T) -> Any, gap: Dp, modifier: Modifier = Modifier, item: @Composable (T, Dp) -> Unit) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val w = (maxWidth - gap * 3) / 4
         val state = rememberLazyListState()
-        val fade = items.size > 4
+        val more = items.size > 4
+        // No edge fade (Yash, N6): it hid the first and last items in black. The row still swipes with 5 or more.
         LazyRow(
-            Modifier.fillMaxWidth().then(
-                if (!fade) Modifier else Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
-                    drawContent()
-                    drawRect(Brush.horizontalGradient(0f to Color.Transparent, .06f to Color.Black, .94f to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
-                },
-            ),
+            Modifier.fillMaxWidth(),
             state = state,
             horizontalArrangement = Arrangement.spacedBy(gap),
             flingBehavior = rememberSnapFlingBehavior(state, SnapPosition.Start),
-            userScrollEnabled = fade,
+            userScrollEnabled = more,
         ) { rowItems(items, key) { item(it, w) } }
     }
 }
