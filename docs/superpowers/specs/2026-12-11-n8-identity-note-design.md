@@ -33,12 +33,16 @@ reuse the existing marimba engine). No change to how the ring's 4 arcs, ticks or
 - Saving: autosave as he types (debounced ~500 ms) and on close / app pause, through the normal store action
   (`important = true` on close so it is flushed). No Save button; the card footer says "Saved".
 - Empty or whitespace-only note is stored as "".
+- Web app: backups only travel web → native (the 1.0 move restores a web backup once); native backups are never read by
+  the retired web app, so its schema needs no `note` field.
 
 ### Opening rule (decided by Yash)
 - The hold works only **after the photo buttons (camera / remove) have faded** — they show for the first 4 s after the
   page opens (`PHOTO_BUTTONS_MS`). Before that, holding the ring does nothing.
 - **Hold the ring 4 s** → the note opens. Releasing earlier makes everything settle back smoothly (no note).
-- A hold that starts on a tick tile, chip or elsewhere is unaffected; a drag/scroll that moves beyond touch slop cancels.
+- Hold target (my call): anywhere inside the ring's circle (photo disk + the 4 arcs), not the corner tick labels.
+- Finger drift (my call): a hold survives drift up to ~24 dp (a 4 s hold drifts); moving further, or the page starting to
+  scroll, cancels it. A hold that starts on a tick tile, chip or elsewhere is unaffected.
 - TalkBack: the ring gets a custom action **"Open note"** (alongside the photo actions) that opens it directly.
 
 ### The hold animation (F1, decided)
