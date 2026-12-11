@@ -74,12 +74,13 @@ Timeline over the 4 s (fractions of the hold, as in the prototype):
   places the cursor and brings the keyboard. Empty note → opens straight into editing with placeholder
   "Describe who you are as a {name}…". The card stays fully visible above the keyboard (shrinks/scrolls), text scrolls.
 
-### Feel (my proposal, Yash to confirm)
+### Feel (decided by Yash: option B)
 - Haptic during the hold: soft low ticks, slow at first and getting closer and a little stronger (heartbeat speeding up),
   using `VibrationEffect.Composition` PRIMITIVE_LOW_TICK where `areAllPrimitivesSupported`, else short faint pulses.
-  At open: one soft deep thud (PRIMITIVE_THUD, else a 25–30 ms medium pulse). Release early: nothing more.
-- Sound: a low warm swell under the hold (existing `swell` path, rising with the glow), then one soft deep chime at open
-  from the marimba engine an octave lower. Follows the Sound / Vibration switches and volume.
+  Release early: the ticks stop, nothing more.
+- No sound during the hold (no swell).
+- At open: one soft deep thud (PRIMITIVE_THUD, else a 25–30 ms medium pulse) and one soft deep chime from the existing
+  marimba engine, an octave lower. Both follow the Sound / Vibration switches and volume.
 
 ### Reduce motion
 With the system "remove animations" setting: no corona/bokeh/wave; the ring's progress light still runs for the 4 s,
@@ -88,6 +89,8 @@ the note simply fades in (≤ 200 ms) and out.
 ### Performance (constraint)
 - Galaxy M13 (Android 14, Mali-G52, weak GPU). Target during hold and open: median frame ≤ 16.7 ms, worst ≤ 33 ms
   (`gfxinfo`), as for earlier N-rounds. The animation runs only while holding/open; nothing runs when idle.
+- If still too slow after lowering resolution, trim in this order (decided by Yash): 1. film grain, 2. dust specks,
+  3. hexagon lens ghosts. Never trimmed: corona, diamond ring + streak, bokeh discs, light wave.
 - Built as an AGSL `RuntimeShader` (API 33+). The shader may render at reduced resolution (e.g. ½ or ⅓, scaled up — it
   is all soft light) and with fewer octaves/particles if needed to hit the target. Below API 33 (minSdk 31): the
   reduce-motion version.
