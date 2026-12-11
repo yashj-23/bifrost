@@ -119,6 +119,9 @@ fun CardsPage(store: AppStore, nav: Nav, folderId: Id) {
                     Field(
                         draft, LIMITS.CARD, { draft = it }, store::toastOnce, if (notes) "Write a note…" else "Write a new card…", accent = color,
                         onSubmit = ::add, submitLabel = if (notes) "Add note" else "Add card", label = if (notes) "New note" else "New card",
+                        // Yash's N5 pick A1: a soft ruby ring, not the folder's colour.
+                        submitBrush = androidx.compose.ui.graphics.SolidColor(com.yashj.bifrost.ui.Ruby.copy(alpha = .12f)),
+                        submitIconColor = com.yashj.bifrost.ui.RubyLight, submitBorder = com.yashj.bifrost.ui.Ruby.copy(alpha = .33f),
                     )
                     Column(Modifier.padding(top = 14.dp)) {
                         for (c in cards) key(c.id) {
