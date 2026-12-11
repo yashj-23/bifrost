@@ -17,6 +17,8 @@ class Style(val id: String, val name: String, val room: Kit, val gain: Double, v
 /** A dry buffer to add voices to. Noise is seeded, so a style always renders the same. */
 class Bus(val rate: Int, seconds: Double) {
     val out = DoubleArray((seconds * rate).roundToInt())
+    /** Scales every voice added; lets a style borrow another style's sound at that style's level. */
+    var level = 1.0
     private val rnd = java.util.Random(7)
 
     /** A tone. `from` starts the pitch at f × from and settles in `glide` s; `fm` is a bell/EP index that fades. */
@@ -36,7 +38,7 @@ class Bus(val rate: Int, seconds: Double) {
             var x = sin(2 * PI * phase + mod)
             for ((m, g) in overtones) x += g * exp(-t / (dur * 0.3 / m)) * sin(2 * PI * phase * m)
             val env = if (t < attack) t / attack else exp(-6.9 * (t - attack) / dur)
-            out[i] += lp.step(x) * env * vol
+            out[i] += lp.step(x) * env * vol * level
         }
     }
 
@@ -50,7 +52,7 @@ class Bus(val rate: Int, seconds: Double) {
             if ((i - start) % 32 == 0) bp.set(f0 * (f1 / f0).pow(minOf(1.0, t / dur)), q)
             // A swoosh rises and falls; a click starts at once and dies.
             val env = if (swell) sin(PI * minOf(1.0, t / dur)).pow(1.5) else if (t < attack) t / attack else exp(-6.9 * (t - attack) / dur)
-            out[i] += bp.step(rnd.nextGaussian() * 0.5) * env * vol
+            out[i] += bp.step(rnd.nextGaussian() * 0.5) * env * vol * level
         }
     }
 
@@ -156,6 +158,40 @@ object Styles {
     ))
 
     val ALL = listOf(CLICK, DROP, WOOD, AIR, LOFI, KEYS, THOCK)
+
+    // Round 3 (Yash's picks): T7's thock for tap and tick off, T6's electric piano for tick on and all done;
+    // only open and close change. Rich sounds pitched low and cut short, as game UI designers do.
+    private fun at(level: Double, f: (Bus) -> Unit): (Bus) -> Unit = { b -> b.level = level; f(b); b.level = 1.0 }
+    private fun from(s: Style, n: SoundName) = at(s.gain, s.sounds.getValue(n))
+    private fun picks(id: String, name: String, room: Kit, gain: Double, open: (Bus) -> Unit, close: (Bus) -> Unit) =
+        Style(id, name, room, 1.0, mapOf(
+            SoundName.Tap to from(THOCK, SoundName.Tap), SoundName.Off to from(THOCK, SoundName.Off),
+            SoundName.On to from(KEYS, SoundName.On), SoundName.Done to from(KEYS, SoundName.Done),
+            SoundName.Open to at(gain, open), SoundName.Close to at(gain, close),
+        ))
+
+    private val felt = listOf(2.0 to 0.35, 3.0 to 0.12)
+    private const val D3 = 146.83; private const val G3 = 196.0; private const val A3 = 220.0; private const val C3 = 130.81
+
+    val R1 = picks("r1", "Low felt piano", room(0.14, 0.15, 0.12, 1000.0), 0.22,
+        { b -> b.tone(0.0, C3, 0.55, 0.32, attack = 0.006, overtones = felt, lowpass = 900.0); b.tone(0.06, G3, 0.6, 0.3, attack = 0.006, overtones = felt, lowpass = 900.0) },
+        { b -> b.tone(0.0, G3, 0.5, 0.3, attack = 0.006, overtones = felt, lowpass = 900.0); b.tone(0.06, C3, 0.65, 0.32, attack = 0.006, overtones = felt, lowpass = 900.0) })
+    val R2 = picks("r2", "Deep swell", room(0.12, 0.12, 0.1, 900.0), 0.25,
+        { b -> b.tone(0.0, 110.0, 0.28, 0.5, attack = 0.03, from = 0.7, glide = 0.07); b.noise(0.0, 0.22, 0.3, 250.0, 1100.0, q = 0.8, swell = true) },
+        { b -> b.tone(0.0, 98.0, 0.28, 0.5, attack = 0.03, from = 1.4, glide = 0.07); b.noise(0.0, 0.22, 0.3, 1100.0, 250.0, q = 0.8, swell = true) })
+    val R3 = picks("r3", "Low electric piano", room(0.18, 0.2, 0.16, 1600.0), 0.4,
+        { b -> b.tone(0.0, D3, 0.6, 0.22, attack = 0.004, fm = 1.4, lowpass = 1800.0); b.tone(0.05, A3, 0.6, 0.2, attack = 0.004, fm = 1.4, lowpass = 1800.0) },
+        { b -> b.tone(0.0, A3, 0.5, 0.2, attack = 0.004, fm = 1.4, lowpass = 1800.0); b.tone(0.05, D3, 0.65, 0.22, attack = 0.004, fm = 1.4, lowpass = 1800.0) })
+    val R4 = picks("r4", "Muted wood & air", room(0.09, 0.1, 0.07, 1200.0), 0.63,
+        { b -> b.noise(0.0, 0.16, 0.35, 300.0, 1600.0, q = 0.8, swell = true); b.tone(0.12, 300.0, 0.09, 0.4, attack = 0.001, overtones = listOf(2.7 to 0.2), lowpass = 1300.0) },
+        { b -> b.noise(0.0, 0.16, 0.35, 1600.0, 300.0, q = 0.8, swell = true); b.tone(0.12, 220.0, 0.1, 0.42, attack = 0.001, overtones = listOf(2.7 to 0.2), lowpass = 1100.0) })
+    val R5 = picks("r5", "Tape glide", room(0.08, 0.08, 0.06, 1200.0), 0.42,
+        { b -> b.tone(0.0, 200.0, 0.14, 0.5, attack = 0.002, from = 0.6, glide = 0.04); b.tone(0.03, 400.0, 0.3, 0.08, attack = 0.01, fm = 0.8) },
+        { b -> b.tone(0.0, 150.0, 0.16, 0.5, attack = 0.002, from = 1.6, glide = 0.04); b.tone(0.03, 300.0, 0.3, 0.08, attack = 0.01, fm = 0.8) })
+    val R6 = picks("r6", "Thock + soft tone", room(0.12, 0.12, 0.1, 1500.0), 0.62,
+        { b -> b.tone(0.0, 200.0, 0.05, 0.45, attack = 0.001, from = 1.8, glide = 0.008); b.tone(0.04, G3 * 2, 0.45, 0.1, attack = 0.008, fm = 0.6, lowpass = 2000.0) },
+        { b -> b.tone(0.0, 250.0, 0.05, 0.45, attack = 0.001, from = 1.8, glide = 0.008); b.tone(0.04, G3, 0.5, 0.12, attack = 0.008, fm = 0.6, lowpass = 1500.0) })
+    val ROUND3 = listOf(R1, R2, R3, R4, R5, R6)
 
     fun render(s: Style, name: SoundName, rate: Int = 44100): ShortArray {
         val b = Bus(rate, 2.4)

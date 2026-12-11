@@ -81,7 +81,7 @@ class SynthTest {
     }
 
     @Test fun `every round-2 style is audible, never clips and ends silent`() {
-        for (s in Styles.ALL) for (n in SoundName.entries) {
+        for (s in Styles.ALL + Styles.ROUND3) for (n in SoundName.entries) {
             val pcm = Styles.render(s, n)
             assertTrue(peak(pcm) in 0.05..1.0, "${s.name} $n peak ${peak(pcm)}")
             assertTrue(abs(pcm.last().toInt()) < 100, "${s.name} $n")
@@ -97,7 +97,7 @@ class SynthTest {
             for (n in SoundName.entries) java.io.File(dir, "${k.id}-${n.name}.wav").writeBytes(Synth.wav(Synth.render(n, kit = k)))
             java.io.File(dir, "${k.id}-Hold.wav").writeBytes(Synth.wav(Synth.swell(800, kit = k)))
         }
-        for (s in Styles.ALL) for (n in SoundName.entries) java.io.File(dir, "${s.id}-${n.name}.wav").writeBytes(Synth.wav(Styles.render(s, n)))
+        for (s in Styles.ALL + Styles.ROUND3) for (n in SoundName.entries) java.io.File(dir, "${s.id}-${n.name}.wav").writeBytes(Synth.wav(Styles.render(s, n)))
     }
 }
 
