@@ -35,7 +35,7 @@ class SettingsTest {
         val app = open()
         assertEquals(Settings, app.store.ui.value.sheet)
         rule.onNodeWithText("Last backup: never").performScrollTo()
-        rule.onNodeWithText("Version 0.8.0-next").performScrollTo()
+        rule.onNodeWithText("Version 0.9.0-next").performScrollTo()
     }
 
     @Test fun dailyBackupTogglePersists() {
