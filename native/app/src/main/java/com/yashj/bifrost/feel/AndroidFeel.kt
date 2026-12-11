@@ -14,7 +14,7 @@ import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 
 /** Bump when Synth changes, so the cached WAVs are made again. */
-private const val SOUND_VERSION = 1
+private const val SOUND_VERSION = 2
 private const val RATE = 44100
 private const val SWELL_MS = 900
 
@@ -80,6 +80,23 @@ class VibratorHaptics(context: Context) : Haptics {
         vibrator.vibrate(VibrationEffect.createWaveform(longArrayOf(0) + ms, -1))
         return { vibrator.cancel() }
     }
+
+    /** Low ticks as a composition where the phone has them, else the base class's short pulses. */
+    override fun beats(b: List<Beat>): () -> Unit {
+        if (b.isEmpty()) return {}
+        if (!vibrator.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_LOW_TICK)) return super.beats(b)
+        val c = VibrationEffect.startComposition()
+        var last = 0L
+        for (x in b) { c.addPrimitive(VibrationEffect.Composition.PRIMITIVE_LOW_TICK, x.strength, (x.atMs - last).toInt()); last = x.atMs }
+        vibrator.vibrate(c.compose())
+        return { vibrator.cancel() }
+    }
+
+    override fun thud() {
+        if (vibrator.areAllPrimitivesSupported(VibrationEffect.Composition.PRIMITIVE_THUD))
+            vibrator.vibrate(VibrationEffect.startComposition().addPrimitive(VibrationEffect.Composition.PRIMITIVE_THUD, 0.8f).compose())
+        else super.thud()
+    }
 }
 
 /**
@@ -96,6 +113,12 @@ private class OffMainFeel(private val core: Feel) : Feel {
     override fun hold(): () -> Unit {
         var stop: (() -> Unit)? = null
         handler.post { stop = core.hold() }
+        return { handler.post { stop?.invoke() } }
+    }
+
+    override fun noteHold(): () -> Unit {
+        var stop: (() -> Unit)? = null
+        handler.post { stop = core.noteHold() }
         return { handler.post { stop?.invoke() } }
     }
 }

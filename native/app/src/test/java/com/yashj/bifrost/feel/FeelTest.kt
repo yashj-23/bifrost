@@ -2,6 +2,7 @@ package com.yashj.bifrost.feel
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 // Port of src/feedback/feedback.test.ts: one call per moment, sound + haptic pattern.
 class FeelTest {
@@ -16,6 +17,10 @@ class FeelTest {
         val patterns = mutableListOf<List<Long>>()
         var cancels = 0
         override fun pattern(ms: LongArray): () -> Unit { patterns += ms.toList(); return { cancels++ } }
+        val beatRuns = mutableListOf<List<Beat>>()
+        var thuds = 0
+        override fun beats(b: List<Beat>): () -> Unit { beatRuns += b; return { cancels++ } }
+        override fun thud() { thuds++ }
     }
     private val player = FakePlayer()
     private val haptics = FakeHaptics()
@@ -78,6 +83,40 @@ class FeelTest {
         feel.prefs(FeelPrefs(sound = true, volume = 1f, vibration = false))
         feel.play(Moment.Done); feel.hold()()
         assertEquals(listOf(SoundName.Done), player.played)
+        assertEquals(emptyList(), haptics.patterns)
+    }
+
+    // N8: the note hold (Yash's feel B): heartbeat ticks that speed up and grow, no sound; a thud and low chime at open.
+    @Test fun `heartbeat speeds up and gets stronger within the hold`() {
+        val b = heartbeat(4000)
+        assertEquals(0L, b.first().atMs)
+        assertTrue(b.all { it.atMs < 4000 })
+        val gaps = b.zipWithNext { x, y -> y.atMs - x.atMs }
+        assertTrue(gaps.zipWithNext().all { (x, y) -> y < x || y == 180L }, "gaps $gaps")
+        assertTrue(gaps.last() >= 180L)
+        assertTrue(b.zipWithNext().all { (x, y) -> y.strength >= x.strength })
+        assertEquals(0.35f, b.first().strength, 0.01f)
+        assertTrue(b.last().strength <= 0.8f)
+    }
+
+    @Test fun `noteHold plays the heartbeat and no sound, and stops once`() {
+        val stop = feel.noteHold()
+        assertEquals(listOf(heartbeat(4000)), haptics.beatRuns)
+        assertEquals(emptyList(), player.played); assertEquals(0, player.swells)
+        stop(); stop()
+        assertEquals(1, haptics.cancels)
+    }
+
+    @Test fun `noteHold respects vibration off`() {
+        feel.prefs(FeelPrefs(vibration = false))
+        feel.noteHold()()
+        assertEquals(emptyList(), haptics.beatRuns)
+    }
+
+    @Test fun `NoteOpen plays the low chime and a thud`() {
+        feel.play(Moment.NoteOpen)
+        assertEquals(listOf(SoundName.NoteOpen), player.played)
+        assertEquals(1, haptics.thuds)
         assertEquals(emptyList(), haptics.patterns)
     }
 }
