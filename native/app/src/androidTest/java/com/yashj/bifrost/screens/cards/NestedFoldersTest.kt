@@ -12,6 +12,8 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.click
 import com.yashj.bifrost.TestApp
 import com.yashj.bifrost.domain.AppState
 import com.yashj.bifrost.domain.Section
@@ -129,5 +131,62 @@ class NestedFoldersTest {
         assertEquals(before.first.map { it.id }.toSet(), app.s.folders.map { it.id }.toSet())
         assertEquals(before.second.sortedBy { it.order }.map { it.id }, app.s.cards.sortedBy { it.order }.map { it.id })
         rule.onNodeWithText("Health").performScrollTo().assertIsDisplayed()
+    }
+
+    // Yash (N7): while a folder is closing, a tap on another folder opens it at once (as with sections on Home).
+    @Test fun tapAnotherFolderDuringCloseOpensIt() {
+        val app = TestApp(rule, { s -> addFolder(addFolder(s, Section.Overview, "Goals", "#22C55E"), Section.Overview, "Health", "#3B82F6") }).open(overview)
+        rule.onNodeWithText("Goals").performScrollTo().performClick(); rule.waitForIdle()
+        val health = app.nav.cards.getValue("folder:${id(app, "Health")}")
+        rule.mainClock.autoAdvance = false
+        rule.runOnUiThread { app.nav.pop() }
+        rule.mainClock.advanceTimeBy(80)
+        rule.onRoot().performTouchInput { click(health.center) }
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        assertEquals(listOf<Route>(overview, Folder(id(app, "Health"))), app.nav.stack)
+    }
+
+    /** In a folder, closing one subfolder and tapping its sibling opens the sibling, not a card on the screen below. */
+    @Test fun tapSiblingSubfolderDuringCloseOpensIt() {
+        val app = TestApp(rule, { s0 ->
+            var s = addFolder(s0, Section.Overview, "Goals", "#22C55E")
+            val goals = s.folders.last().id
+            s = addFolder(s, Section.Overview, "Body", "#3B82F6", goals)
+            addFolder(s, Section.Overview, "Mind", "#A78BFA", goals)
+        }).open(overview)
+        rule.onNodeWithText("Goals").performScrollTo().performClick(); rule.waitForIdle()
+        rule.onNodeWithText("Body").performScrollTo().performClick(); rule.waitForIdle()
+        val mind = app.nav.cards.getValue("folder:${id(app, "Mind")}")
+        rule.mainClock.autoAdvance = false
+        rule.runOnUiThread { app.nav.pop() }
+        rule.mainClock.advanceTimeBy(80)
+        rule.onRoot().performTouchInput { click(mind.center) }
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        assertEquals(listOf<Route>(overview, Folder(id(app, "Goals")), Folder(id(app, "Mind"))), app.nav.stack)
+    }
+
+    /** A deleted folder's old place is not a target: tapping the sibling that slid into it opens the sibling. */
+    @Test fun tapAfterDeletingASiblingOpensTheOneThere() {
+        val app = TestApp(rule, { s0 ->
+            var s = addFolder(s0, Section.Overview, "Goals", "#22C55E")
+            val goals = s.folders.last().id
+            s = addFolder(s, Section.Overview, "Body", "#3B82F6", goals)
+            addFolder(s, Section.Overview, "Mind", "#A78BFA", goals)
+        }).open(overview)
+        rule.onNodeWithText("Goals").performScrollTo().performClick(); rule.waitForIdle()
+        val body = id(app, "Body")
+        rule.runOnIdle { app.store.act { com.yashj.bifrost.domain.removeFolderWithUndo(it, body).first } }
+        rule.waitForIdle()
+        rule.onNodeWithText("Mind").performScrollTo().performClick(); rule.waitForIdle()
+        val mind = app.nav.cards.getValue("folder:${id(app, "Mind")}")
+        rule.mainClock.autoAdvance = false
+        rule.runOnUiThread { app.nav.pop() }
+        rule.mainClock.advanceTimeBy(80)
+        rule.onRoot().performTouchInput { click(mind.center) }
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        assertEquals(listOf<Route>(overview, Folder(id(app, "Goals")), Folder(id(app, "Mind"))), app.nav.stack)
     }
 }
