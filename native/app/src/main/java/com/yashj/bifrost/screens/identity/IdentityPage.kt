@@ -277,8 +277,9 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
         if (noteOpen) NoteOverlay(store, i, { morph.value }, androidx.compose.ui.graphics.TransformOrigin(.72f, .1f), dim = 0f, onClose = ::closeNote)
     }
     if (shown) {
-        SideEffect { top.content = layer }
-        DisposableEffect(top) { onDispose { top.content = null } }
+        val token = remember { Any() } // this page's own key: two pages of one identity must not share it
+        SideEffect { top.show(token, layer) }
+        DisposableEffect(top) { onDispose { top.clear(token) } }
     }
     }
 }

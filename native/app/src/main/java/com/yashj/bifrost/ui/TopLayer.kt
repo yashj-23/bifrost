@@ -13,6 +13,23 @@ import androidx.compose.runtime.staticCompositionLocalOf
  */
 class TopLayer {
     var content: (@Composable () -> Unit)? by mutableStateOf(null)
+        private set
+
+    /** Who drew [content]: only they can take it away. */
+    var owner: Any? by mutableStateOf(null)
+        private set
+
+    fun show(owner: Any, content: @Composable () -> Unit) {
+        this.owner = owner
+        this.content = content
+    }
+
+    /** Takes the overlay away if [owner] still owns it; a page that left late can't clear the page that came next. */
+    fun clear(owner: Any) {
+        if (this.owner !== owner) return
+        this.owner = null
+        content = null
+    }
 }
 
 val LocalTopLayer = staticCompositionLocalOf { TopLayer() }
