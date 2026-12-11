@@ -149,6 +149,24 @@ class BackupTest {
         assertContentEquals(Base64.getDecoder().decode(url.substringAfter(",")), r.photos["photo-1"])
     }
 
+    // N8: a backup made before notes existed has no "note" key; it restores with every note empty.
+    @Test fun `a pre-N8 backup restores with empty notes`() {
+        val text = Fixtures.text("backup-valid.json")
+        assertTrue(AppJson.parseToJsonElement(text).jsonObject["state"]!!.jsonObject["identities"]!!.jsonArray.none { "note" in it.jsonObject })
+        val r = ok(text)
+        assertTrue(r.state.identities.isNotEmpty())
+        assertTrue(r.state.identities.all { it.note == "" })
+        assertEquals(emptyList(), r.fixes)
+    }
+
+    @Test fun `a note survives a backup round trip`() {
+        val s = seedAt(now)
+        val noted = com.yashj.bifrost.domain.setNote(s, s.identities[0].id, "Line one\nLine two")
+        val r = ok(buildBackup(noted, emptyMap(), now, "0.1.1"))
+        assertEquals("Line one\nLine two", r.state.identities[0].note)
+        assertEquals(noted, r.state)
+    }
+
     private fun byValue(e: kotlinx.serialization.json.JsonElement): Any? = when (e) {
         is JsonObject -> e.mapValues { byValue(it.value) }
         is kotlinx.serialization.json.JsonArray -> e.map(::byValue)
@@ -166,4 +184,5 @@ class NewerBackupTest {
         kotlin.test.assertEquals("9", out["schemaVersion"].toString())
         kotlin.test.assertEquals(kotlinx.serialization.json.Json.parseToJsonElement(raw), out["state"])
     }
+
 }

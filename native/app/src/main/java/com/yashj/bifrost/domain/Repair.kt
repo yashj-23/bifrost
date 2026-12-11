@@ -123,7 +123,7 @@ fun tidy(s: AppState, fixes: MutableList<String>): AppState {
     var identities = s.identities.map {
         val l = it.lists
         it.copy(
-            name = clamp(it.name, LIMITS.NAME), iam = clamp(it.iam, LIMITS.IAM),
+            name = clamp(it.name, LIMITS.NAME), iam = clamp(it.iam, LIMITS.IAM), note = clamp(it.note, LIMITS.NOTE),
             lists = Lists(l.thought.clamp(LIMITS.LINE), l.choice.clamp(LIMITS.LINE), l.behavior.clamp(LIMITS.LINE), l.feel.clamp(LIMITS.LINE), l.drop.clamp(LIMITS.LINE)),
         )
     }
