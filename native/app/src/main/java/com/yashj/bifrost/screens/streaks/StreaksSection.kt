@@ -72,7 +72,7 @@ import com.yashj.bifrost.ui.Icon
 import com.yashj.bifrost.ui.IconName
 import com.yashj.bifrost.ui.LocalBursts
 import com.yashj.bifrost.ui.Mut
-import com.yashj.bifrost.ui.Segmented
+import com.yashj.bifrost.ui.SwipeTabs
 import com.yashj.bifrost.ui.cached
 import com.yashj.bifrost.ui.glyph
 import com.yashj.bifrost.ui.hex
@@ -117,18 +117,19 @@ fun StreaksSection(store: AppStore, nav: Nav) {
     val s by store.state.collectShown()
     val today by store.today.collectShown()
     val zone = store.zone()
-    val flowers = s.settings.streakMode == StreakMode.Flowers
     val list = remember(s, today) { rows(s, today, zone) }
     val bursts = LocalBursts.current
 
     fun choose(m: StreakMode) {
-        if (m == s.settings.streakMode) return
+        if (m == store.state.value.settings.streakMode) return // the live value (see TodoSection.choose)
         store.feel.play(Moment.Tap)
         store.act { st -> st.copy(settings = st.settings.copy(streakMode = m)) }
     }
 
     PageFrame(lookOf(SectionId.Streaks).a, headline(s, today, zone), "Streaks", onBack = { nav.pop() }) {
-        Segmented(listOf(StreakMode.Dots to "Dots", StreakMode.Flowers to "Flowers"), s.settings.streakMode, ::choose, "Show days as", Modifier.padding(bottom = 12.dp))
+        SwipeTabs(listOf(StreakMode.Dots to "Dots", StreakMode.Flowers to "Flowers"), s.settings.streakMode, ::choose, "Show days as", "streakSides") { m ->
+        val flowers = m == StreakMode.Flowers
+        run {
         for (pair in list.chunked(2)) {
             Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 for (r in pair) StreakCard(r, flowers, s.settings.streakMinTicks, nav, Modifier.weight(1f)) { at ->
@@ -154,6 +155,8 @@ fun StreaksSection(store: AppStore, nav: Nav) {
             BasicText("Brighter = more ticks · grey = slipped, never red", Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp), style = txt(12.5f, color = Mut))
         }
         BasicText("Tap a grid to open it big.", Modifier.fillMaxWidth().padding(top = 6.dp), style = txt(14, color = Mut))
+        }
+        }
     }
 }
 

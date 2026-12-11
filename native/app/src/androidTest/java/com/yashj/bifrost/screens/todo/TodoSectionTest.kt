@@ -14,6 +14,13 @@ import com.yashj.bifrost.domain.orderedAreas
 import com.yashj.bifrost.nav.Section
 import com.yashj.bifrost.nav.SectionId
 import org.junit.Assert.assertEquals
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.swipe
 import org.junit.Rule
 import org.junit.Test
 
@@ -34,7 +41,7 @@ class TodoSectionTest {
         val names = orderedAreas(app.s).map { it.name }
         assertEquals(names + "Routines", order(names + "Routines"))
         rule.onNodeWithText("#1 · ", substring = true).assertExists()
-        rule.onNodeWithText("New area").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("New area").also { app.scrollPageTo(it) }.assertIsDisplayed()
     }
 
     @Test fun tabPersists() {
@@ -51,7 +58,7 @@ class TodoSectionTest {
     @Test fun newAreaAppearsLast() {
         val app = start()
         val colour = nextColor(app.s)
-        rule.onNodeWithText("New area").performScrollTo().performClick()
+        rule.onNodeWithText("New area").also { app.scrollPageTo(it) }.performClick()
         rule.onNodeWithContentDescription("Area name").performTextInput("Music")
         rule.onNodeWithText("Create").performScrollTo().performClick()
         rule.waitForIdle()
@@ -60,6 +67,31 @@ class TodoSectionTest {
         assertEquals(colour, music.color)
         assertEquals("Music", orderedAreas(app.s).last().name)
         assert(app.store.ui.value.toasts.any { it.text == "Area added" })
-        rule.onNodeWithText("Music").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Music").also { app.scrollPageTo(it) }.assertIsDisplayed()
+    }
+
+    // N8 item 3: swipe between Areas and Brain dump, like Compass folders; the choice is saved.
+    private fun sides() = rule.onNode(hasTestTag("todoSides"))
+
+    @Test fun swipeLeftOpensBrainDumpAndSavesTab() {
+        val app = start()
+        assertEquals(TodoTab.Areas, app.s.settings.todoTab)
+        sides().performTouchInput { swipe(Offset(centerX + 300f, 900f), Offset(centerX - 300f, 900f), 200) }
+        rule.waitForIdle()
+        assertEquals(TodoTab.Dump, app.s.settings.todoTab)
+    }
+
+    @Test fun swipeRightBackToAreas() {
+        val app = start()
+        sides().performTouchInput { swipe(Offset(centerX + 300f, 900f), Offset(centerX - 300f, 900f), 200) }; rule.waitForIdle()
+        sides().performTouchInput { swipe(Offset(centerX - 300f, 900f), Offset(centerX + 300f, 900f), 200) }; rule.waitForIdle()
+        assertEquals(TodoTab.Areas, app.s.settings.todoTab)
+        rule.onNodeWithText("New area").also { app.scrollPageTo(it) }.assertIsDisplayed()
+    }
+
+    @Test fun verticalSwipeDoesNotTurnPage() {
+        val app = start()
+        sides().performTouchInput { swipeUp() }; rule.waitForIdle()
+        assertEquals(TodoTab.Areas, app.s.settings.todoTab)
     }
 }

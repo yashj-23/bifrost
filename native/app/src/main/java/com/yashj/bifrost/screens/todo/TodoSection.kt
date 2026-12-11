@@ -16,7 +16,7 @@ import com.yashj.bifrost.nav.collectShown
 import com.yashj.bifrost.screens.PageFrame
 import com.yashj.bifrost.screens.home.lookOf
 import com.yashj.bifrost.ui.Mut
-import com.yashj.bifrost.ui.Segmented
+import com.yashj.bifrost.ui.SwipeTabs
 import com.yashj.bifrost.ui.txt
 
 /** To-do, level 2 (web TodoSection.tsx): the Areas ⇄ Brain dump switch, saved in settings.todoTab. */
@@ -26,13 +26,15 @@ fun TodoSection(store: AppStore, nav: Nav) {
     val tab = s.settings.todoTab
     val n = s.dump.size
     fun choose(t: TodoTab) {
-        if (t == tab) return
+        // The live value, not this composition's: the switch and the pager may hold an older copy of this function.
+        if (t == store.state.value.settings.todoTab) return
         store.feel.play(Moment.Tap)
         store.act { st -> st.copy(settings = st.settings.copy(todoTab = t)) }
     }
     PageFrame(lookOf(SectionId.Todo).a, "Today", "To-do", onBack = { nav.pop() }) {
-        Segmented(listOf(TodoTab.Areas to "Areas", TodoTab.Dump to if (n > 0) "Brain dump · $n" else "Brain dump"), tab, ::choose, "To-do view", Modifier.padding(bottom = 12.dp))
-        if (tab == TodoTab.Areas) AreasGrid(store, nav, s) else DumpPane(store, s)
+        SwipeTabs(listOf(TodoTab.Areas to "Areas", TodoTab.Dump to if (n > 0) "Brain dump · $n" else "Brain dump"), tab, ::choose, "To-do view", "todoSides") { t ->
+            if (t == TodoTab.Areas) AreasGrid(store, nav, s) else DumpPane(store, s)
+        }
     }
 }
 
