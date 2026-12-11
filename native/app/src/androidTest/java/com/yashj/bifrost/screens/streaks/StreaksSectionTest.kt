@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
 import com.yashj.bifrost.TestApp
 import com.yashj.bifrost.domain.AppState
 import com.yashj.bifrost.domain.StreakMode
@@ -127,5 +128,27 @@ class StreaksSectionTest {
         rule.onNodeWithContentDescription("Open ${i.name}").performScrollTo().performClick()
         rule.waitForIdle()
         assertEquals(listOf(Section(SectionId.Streaks), Streak(i.id, false)), app.nav.stack)
+    }
+
+    // Yash (N5 feedback 10): going back from a streak page, the shine covers the whole card: title, grid and Check in.
+    @Test fun streakShineCoversWholeCard() {
+        val app = start()
+        val i = app.s.identities.filter { !it.archived }.minBy { it.order }
+        val card = app.nav.cards.getValue(com.yashj.bifrost.nav.navKey(Streak(i.id, false)))
+        val btn = rule.onNodeWithContentDescription("in ${i.name}", substring = true, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertTrue("card=$card btn=$btn", card.top <= btn.top && card.bottom >= btn.bottom && card.left <= btn.left && card.right >= btn.right)
+    }
+
+    // Review N5: a held press on Check in must not build the streak page (only the title and grid open it).
+    @Test fun holdOnCheckInBuildsNoPage() {
+        val app = start()
+        val i = app.s.identities.filter { !it.archived }.minBy { it.order }
+        val n = app.nav.entries.size
+        val btn = rule.onNodeWithContentDescription("Check in ${i.name}")
+        btn.performTouchInput { down(center) }
+        rule.mainClock.advanceTimeBy(200); rule.waitForIdle()
+        assertEquals(n, app.nav.entries.size)
+        btn.performTouchInput { up() }
+        rule.waitForIdle()
     }
 }

@@ -77,8 +77,10 @@ import java.time.Instant
 
 fun dumpColor(t: DumpType): Color = hex(DUMP_COLORS.getValue(t))
 
-private val RING = listOf(Color(0xFFEC4899), Color(0xFF8B5CF6), Color(0xFF0EA5E9), Color(0xFFEC4899))
-private val ADD = Brush.linearGradient(listOf(Color(0xFFEC4899), Color(0xFF8B5CF6)))
+// Yash's N5 pick R2: a short red comet running round a dark track (the stops place its bright head and short tail).
+private val RING = listOf(Color(0xFFFB7185), Color(0xFFE11D48), Color(0xFF3A0D16), Color(0xFF1E1F26), Color(0xFF1E1F26), Color(0xFFFB7185))
+private val RING_STOPS = listOf(0f, .03f, .16f, .3f, .97f, 1f)
+private val ADD = androidx.compose.ui.graphics.SolidColor(Color(0xFF1D1E25))
 
 /**
  * The brain dump's input (web DumpInput.tsx; Yash's N4a picks M3+ and C1). A compact field: while it has focus a
@@ -111,10 +113,10 @@ fun DumpInput(store: AppStore, onAdded: () -> Unit = {}) {
         onAdded()
     }
     // Its own layer, so the turning ring redraws only the field, not the whole page.
-    Box(Modifier.graphicsLayer().sweepRing(RING, 22.dp, 1.5.dp, { turn?.value ?: 0f }, { ring.value })) {
+    Box(Modifier.graphicsLayer().sweepRing(RING, 22.dp, 1.6.dp, { turn?.value ?: 0f }, { ring.value }, RING_STOPS)) {
         Field(
             text, LIMITS.LINE, { text = it }, store::toastOnce, "What's on your mind?", accent = dumpColor(type), onSubmit = ::add,
-            label = "Brain dump", compact = true, onFocusChange = { focused = it }, submitBrush = ADD,
+            label = "Brain dump", compact = true, onFocusChange = { focused = it }, submitBrush = ADD, submitIconColor = com.yashj.bifrost.ui.RubyLight,
         )
     }
     AnimatedVisibility(focused || text.isNotEmpty(), enter = expandVertically(tween(260)), exit = shrinkVertically(tween(200)) + fadeOut(tween(150))) {

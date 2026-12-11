@@ -22,6 +22,9 @@ val Line = Color(0x12FFFFFF)
 val Off = Color(0x14FFFFFF)
 /** The fallback accent (toast actions). */
 val Sky = Color(0xFF7DD3FC)
+/** Yash's N5 accent (A1): ruby, with a lighter ruby for signs on dark. */
+val Ruby = Color(0xFFE11D48)
+val RubyLight = Color(0xFFFB7185)
 
 /** --E: the ease every slide and press uses. */
 val E = CubicBezierEasing(.22f, 1f, .36f, 1f)

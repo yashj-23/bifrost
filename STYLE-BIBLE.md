@@ -56,3 +56,10 @@ Lab: design/motion-lab/index.html → https://claude.ai/artifact/NkoZ3rcdNCwKB5u
 | element | decision | reference | keywords |
 |---|---|---|---|
 | App-open intro | Yash picked **I1 Bridge** (board design/boards/n4/intro.html), asked for a more finished rainbow. Built: 5 soft pastel bands drawn one after another (45 ms apart) with a faint wide glow stroke under each (no blur) and a small light at the tip of the outer band; "Bifrost" rises in under it with a light sweep, flies up into Home's own title (Home's title stays hidden until it lands), then the dark lifts and the cards rise one by one. 1.5 s, once per app start, tap skips, off with reduced motion | native screens/home/Intro.kt | bridge, calm start |
+
+## Native N5 picks (2026-12-11, board design/boards/n5/colors.html)
+| element | decision | reference | keywords |
+|---|---|---|---|
+| Folder switch knob + new-card + | **A1 ruby red** #E11D48: knob ruby with white text and a soft red glow; the + is a soft red ring (#E11D48 at ~12% fill, #FB7185 sign, #E11D48 at ~33% border) | FolderSwitch.kt, CardsPage.kt | refined, not blue |
+| Brain-dump ring | **R2 red comet**: a short red light (#FB7185 → #E11D48) travelling round a dark track, 3.5 s a round; the + stays dark with a red sign | DumpPane.kt | minimal, clean |
+| Streak check | **G2**: bright square with a light core, a fuller halo of its colour, today's checked square breathes slowly | DotGrid.kt, ref design/boards/n5/streak-glow-ref.jpg | glow, alive |

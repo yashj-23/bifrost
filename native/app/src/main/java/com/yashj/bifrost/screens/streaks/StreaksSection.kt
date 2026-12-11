@@ -62,6 +62,7 @@ import com.yashj.bifrost.nav.Streak
 import com.yashj.bifrost.nav.ghost
 import com.yashj.bifrost.nav.navKey
 import com.yashj.bifrost.nav.track
+import com.yashj.bifrost.nav.opensFrom
 import com.yashj.bifrost.screens.PageFrame
 import com.yashj.bifrost.screens.home.lookOf
 import com.yashj.bifrost.ui.Card
@@ -161,16 +162,20 @@ private fun StreakCard(r: Row, flowers: Boolean, min: Int, nav: Nav, modifier: M
     val route = Streak(r.id, r.routine)
     val key = navKey(route)
     var todayAt by remember { mutableStateOf<Offset?>(null) }
+    // Under a page the level is still drawn, unseen: the breath would re-render it every frame (Shown.kt).
+    val hidden = com.yashj.bifrost.nav.LocalHidden.current.value
+    // The whole card is the tracked, ghosted picture, so the shine going back covers title, grid and Check in (N5).
     Column(
-        modifier.clip(RoundedCornerShape(26.dp))
+        modifier.track(nav, key, r.color, mix(r.color, Color.White, .4f)).ghost(nav, key).cached()
+            .clip(RoundedCornerShape(26.dp))
             .background(Brush.radialGradient(listOf(r.color.copy(alpha = .32f), Color.Transparent), radius = 420f, center = Offset(200f, 0f)))
             .background(Card.copy(alpha = .9f))
             .border(1.dp, r.color.copy(alpha = .3f), RoundedCornerShape(26.dp))
             .padding(start = 12.dp, top = 14.dp, end = 12.dp, bottom = 12.dp),
     ) {
         Column(
-            Modifier.track(nav, key, r.color, mix(r.color, Color.White, .4f), opens = route).ghost(nav, key).cached()
-                .clearAndSetSemantics { contentDescription = "Open ${r.name}"; role = Role.Button; onClick { nav.push(route, key); true } }
+            // Only the title and grid open the page (and build it on a press): not Check in.
+            Modifier.opensFrom(nav, key, route).clearAndSetSemantics { contentDescription = "Open ${r.name}"; role = Role.Button; onClick { nav.push(route, key); true } }
                 .clickable { nav.push(route, key) },
         ) {
             Row(Modifier.fillMaxWidth().padding(start = 4.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -183,7 +188,7 @@ private fun StreakCard(r: Row, flowers: Boolean, min: Int, nav: Nav, modifier: M
                     val b = c.boundsInRoot(); val n = r.days.size; val cell = b.width / 7
                     todayAt = Offset(b.left + ((n - 1) % 7 + .5f) * cell, b.top + ((n - 1) / 7 + .5f) * cell)
                 },
-                flowers = flowers,
+                flowers = flowers, breathe = !nav.reduced && !hidden,
             )
         }
         val shape = RoundedCornerShape(22.dp)

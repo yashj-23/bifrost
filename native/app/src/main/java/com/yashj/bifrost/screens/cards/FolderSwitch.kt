@@ -42,9 +42,10 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-private val Teal = Color(0xFF2DD4BF)
-private val Sky = Color(0xFF0EA5E9)
-private val OnKnob = Color(0xFF04211F)
+// Yash's N5 pick A1: a ruby knob with white text (was teal to sky).
+private val Knob = com.yashj.bifrost.ui.Ruby
+private val KnobDeep = Color(0xFFBE123C)
+private val OnKnob = Color.White
 private val TAB = 84.dp
 private const val PAD = 2f // dp
 
@@ -90,10 +91,10 @@ fun FolderSwitch(side: Int, folders: Int, cards: Int, onPick: (Int) -> Unit, mod
                     if (t < 1f) {
                         val a = from[0]; val b = left.targetValue
                         val x0 = minOf(a, b); val x1 = maxOf(a, b) + tabPx
-                        val fade = if (b > a) listOf(Teal.copy(alpha = 0f), Teal.copy(alpha = .45f)) else listOf(Teal.copy(alpha = .45f), Teal.copy(alpha = 0f))
+                        val fade = if (b > a) listOf(Knob.copy(alpha = 0f), Knob.copy(alpha = .45f)) else listOf(Knob.copy(alpha = .45f), Knob.copy(alpha = 0f))
                         drawRoundRect(Brush.horizontalGradient(fade, x0, x1), Offset(x0, padPx), Size(x1 - x0, h), r, alpha = 1f - t)
                     }
-                    drawRoundRect(Brush.linearGradient(listOf(Teal, Sky), Offset(left.value, 0f), Offset(right.value, size.height)), Offset(left.value, padPx), Size(right.value - left.value, h), r)
+                    drawRoundRect(Brush.verticalGradient(listOf(Knob, KnobDeep), padPx, padPx + h), Offset(left.value, padPx), Size(right.value - left.value, h), r)
                 },
         )
         Row {

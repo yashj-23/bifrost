@@ -1,5 +1,6 @@
 package com.yashj.bifrost.ui
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -71,6 +72,9 @@ fun Field(
     onFocusChange: ((Boolean) -> Unit)? = null,
     /** Paints the add button instead of `accent`. */
     submitBrush: androidx.compose.ui.graphics.Brush? = null,
+    /** The add button's sign colour, and an optional thin ring around the button. */
+    submitIconColor: Color = Color.White,
+    submitBorder: Color? = null,
 ) {
     var tfv by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
     // The owner changed the text (cleared after a submit): follow it, caret at the end.
@@ -113,10 +117,11 @@ fun Field(
             Box(
                 Modifier.size(if (compact) 36.dp else 44.dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(CircleShape)
                     .then(if (submitBrush != null) Modifier.background(submitBrush) else Modifier.background(accent))
+                    .then(if (submitBorder != null) Modifier.border(1.dp, submitBorder, CircleShape) else Modifier)
                     .clickable(press, null, onClickLabel = submitLabel, onClick = onSubmit)
                     .semantics { contentDescription = submitLabel },
                 contentAlignment = Alignment.Center,
-            ) { Icon(submitIcon, Color.White, if (compact) 18.dp else 20.dp) }
+            ) { Icon(submitIcon, submitIconColor, if (compact) 18.dp else 20.dp) }
         }
     }
 }

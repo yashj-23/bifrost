@@ -66,7 +66,11 @@ class PhotoShrinkTest {
         val app = TestApp(rule, f = { s -> setPhoto(s, s.identities[0].id, "p1") })
         val id = app.s.identities[0].id
         app.open(Section(SectionId.Identity), IdentityPage(id))
-        rule.onNodeWithContentDescription("Remove photo").assertIsDisplayed().performClick()
+        // Through the ring's action: the button itself hides after 4 s, which a slow run can pass.
+        val name = app.s.identities.first { it.id == id }.name
+        val remove = rule.onNodeWithContentDescription("$name photo").fetchSemanticsNode()
+            .config[androidx.compose.ui.semantics.SemanticsActions.CustomActions].first { it.label == "Remove photo" }
+        rule.runOnUiThread { remove.action() }
         rule.waitForIdle()
         assertNull(app.s.identities.first { it.id == id }.photoId)
         val t = app.store.ui.value.toasts.single { it.text == "Photo removed" }

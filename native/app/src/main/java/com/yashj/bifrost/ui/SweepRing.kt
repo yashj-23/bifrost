@@ -16,10 +16,10 @@ import androidx.compose.ui.unit.Dp
  * the brain dump field's turning edge, and the sweep around a newly added item). Both are read while drawing, so an
  * animation only redraws the ring, never recomposes. Nothing is drawn while alpha is 0.
  */
-fun Modifier.sweepRing(colors: List<Color>, radius: Dp, width: Dp, angle: () -> Float, alpha: () -> Float): Modifier =
+fun Modifier.sweepRing(colors: List<Color>, radius: Dp, width: Dp, angle: () -> Float, alpha: () -> Float, stops: List<Float>? = null): Modifier =
     drawWithCache {
         val cx = size.width / 2; val cy = size.height / 2
-        val shader = SweepGradient(cx, cy, colors.map { it.toArgb() }.toIntArray(), null)
+        val shader = SweepGradient(cx, cy, colors.map { it.toArgb() }.toIntArray(), stops?.toFloatArray())
         val brush = ShaderBrush(shader)
         val m = Matrix()
         val w = width.toPx()

@@ -1,5 +1,9 @@
 package com.yashj.bifrost.screens.identity
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.runtime.LaunchedEffect
 import com.yashj.bifrost.nav.collectShown
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -119,9 +123,32 @@ private fun IdentityBody(store: AppStore, nav: Nav, id: Id, onSwitch: (Id) -> Un
             }
         }
         Column(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.size(210.dp)) {
-                PhotoRing(ticks, color, i.photoId, LocalPhotos.current, Modifier.size(210.dp), width = 9f, inset = 26.dp)
-                PhotoButtons(store, id, hasPhoto = i.photoId != null)
+            // The photo buttons show for 4 s when the page opens, then fade (Yash, N5 feedback 5); TalkBack keeps both
+            // as actions on the ring.
+            var buttons by remember(id) { mutableStateOf(true) }
+            LaunchedEffect(id) { kotlinx.coroutines.delay(PHOTO_BUTTONS_MS); buttons = false }
+            val photos = LocalPhotos.current
+            val context = LocalContext.current
+            val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+                if (uri != null && photos != null) pickPhoto(store, photos, id) { context.contentResolver.openInputStream(uri) }
+            }
+            val pickNow = { pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+            val hasPhoto = i.photoId != null
+            // One merged, spoken node, so TalkBack can land on it and offer both actions after the buttons hide.
+            Box(Modifier.size(210.dp).semantics(mergeDescendants = true) {
+                contentDescription = "${i.name} photo"
+                customActions = listOfNotNull(
+                    CustomAccessibilityAction("Add your photo") { pickNow(); true },
+                    if (hasPhoto) CustomAccessibilityAction("Remove photo") { removePhoto(store, id); true } else null,
+                )
+            }) {
+                PhotoRing(ticks, color, i.photoId, photos, Modifier.size(210.dp), width = 9f, inset = 26.dp)
+                androidx.compose.animation.AnimatedVisibility(
+                    buttons, Modifier.matchParentSize(),
+                    enter = androidx.compose.animation.fadeIn(tween(200)), exit = androidx.compose.animation.fadeOut(tween(300)),
+                ) {
+                    Box(Modifier.fillMaxSize()) { PhotoButtons(store, id, hasPhoto, pickNow) }
+                }
                 val at = listOf(Alignment.TopEnd to Offset(14f, 4f), Alignment.BottomEnd to Offset(14f, -4f), Alignment.BottomStart to Offset(-18f, -4f), Alignment.TopStart to Offset(-14f, 4f))
                 for ((k, n) in TICK_NAMES.withIndex()) {
                     val (al, o) = at[k]
@@ -179,17 +206,13 @@ fun Modifier.glowFromBelow(c: Color): Modifier = this.drawBehind {
     }
 }
 
+/** How long the photo buttons show when an identity page opens. */
+private const val PHOTO_BUTTONS_MS = 4000L
+
 /** The camera (pick a photo) and, with a photo, the remove button, on the ring (web .pr label / .rm). */
 @Composable
-private fun BoxScope.PhotoButtons(store: AppStore, id: Id, hasPhoto: Boolean) {
-    val photos = LocalPhotos.current
-    val context = LocalContext.current
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        if (uri != null && photos != null) pickPhoto(store, photos, id) { context.contentResolver.openInputStream(uri) }
-    }
-    Glass(Modifier.align(Alignment.BottomEnd).offset((-30).dp, (-30).dp).size(44.dp), "Add your photo") {
-        pick.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-    }
+private fun BoxScope.PhotoButtons(store: AppStore, id: Id, hasPhoto: Boolean, pick: () -> Unit) {
+    Glass(Modifier.align(Alignment.BottomEnd).offset((-30).dp, (-30).dp).size(44.dp), "Add your photo") { pick() }
     if (hasPhoto) Glass(Modifier.align(Alignment.BottomStart).offset(30.dp, (-30).dp).size(36.dp), "Remove photo", IconName.X, 16.dp) { removePhoto(store, id) }
 }
 

@@ -30,7 +30,6 @@ import com.yashj.bifrost.nav.track
 import com.yashj.bifrost.screens.home.nextLine
 import com.yashj.bifrost.ui.GlassFolder
 import com.yashj.bifrost.ui.NewFolder
-import com.yashj.bifrost.ui.cached
 import com.yashj.bifrost.ui.hex
 import com.yashj.bifrost.ui.mix
 
@@ -59,7 +58,7 @@ internal fun AreasGrid(store: AppStore, nav: Nav, s: AppState) {
             val key = navKey(f.route)
             GlassFolder(
                 f.color, f.count, f.name, onClick = { nav.push(f.route, key) }, modifier = m,
-                body = Modifier.track(nav, key, f.color, mix(f.color, Color.White, .4f), opens = f.route).ghost(nav, key).cached(),
+                body = Modifier.track(nav, key, f.color, mix(f.color, Color.White, .4f), opens = f.route).ghost(nav, key),
             )
         }
     } + listOf(@Composable { m: Modifier -> NewFolder("New area", m) { store.openSheet(AreaNew) } })

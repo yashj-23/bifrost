@@ -127,4 +127,27 @@ class IdentityPageTest {
         app.open(com.yashj.bifrost.nav.Section(com.yashj.bifrost.nav.SectionId.Identity), com.yashj.bifrost.nav.IdentityPage(first.id))
         rule.onNodeWithText(second.substringBefore(" ")).assertExists() // chips show the first word
     }
+
+    // Yash (N5 feedback 5): the photo buttons show for 4 s when the page opens, then go away.
+    @Test fun photoButtonsHideAfter4s() {
+        val (_, _) = open("Independent Engineer", { s -> com.yashj.bifrost.domain.setPhoto(s, s.identities.first { it.name == "Independent Engineer" }.id, "p1") })
+        rule.onNodeWithContentDescription("Add your photo").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Remove photo").assertIsDisplayed()
+        rule.mainClock.advanceTimeBy(4600); rule.waitForIdle()
+        rule.onNodeWithContentDescription("Add your photo").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Remove photo").assertDoesNotExist()
+    }
+
+    // TalkBack can still add or remove the photo after the buttons go.
+    @Test fun photoActionsStayForTalkBack() {
+        val (app, id) = open("Independent Engineer", { s -> com.yashj.bifrost.domain.setPhoto(s, s.identities.first { it.name == "Independent Engineer" }.id, "p1") })
+        rule.mainClock.advanceTimeBy(4600); rule.waitForIdle()
+        // One node TalkBack can land on (merged, spoken), carrying both actions.
+        val ring = rule.onNodeWithContentDescription("Independent Engineer photo")
+        val remove = ring.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.CustomActions].first { it.label == "Remove photo" }
+        rule.runOnUiThread { remove.action() }
+        rule.waitForIdle()
+        assertEquals(null, app.s.identities.first { it.id == id }.photoId)
+        assertTrue(ring.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.CustomActions].any { it.label == "Add your photo" })
+    }
 }

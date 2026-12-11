@@ -22,7 +22,6 @@ import com.yashj.bifrost.nav.ghost
 import com.yashj.bifrost.nav.navKey
 import com.yashj.bifrost.nav.track
 import com.yashj.bifrost.ui.GlassFolder
-import com.yashj.bifrost.ui.cached
 import com.yashj.bifrost.ui.hex
 import com.yashj.bifrost.ui.mix
 
@@ -32,7 +31,7 @@ fun RouteFolder(nav: Nav, route: Route, color: Color, count: String, name: Strin
     val key = navKey(route)
     GlassFolder(
         color, count, name, onClick = { nav.push(route, key) }, modifier = modifier,
-        body = Modifier.track(nav, key, color, mix(color, Color.White, .4f), opens = route).ghost(nav, key).cached(),
+        body = Modifier.track(nav, key, color, mix(color, Color.White, .4f), opens = route).ghost(nav, key),
         onLongClick = onLongClick,
     )
 }

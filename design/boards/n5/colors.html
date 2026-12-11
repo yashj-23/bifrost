@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bifrost N5: accent, ring and glow options</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#050507;color:#F4F4F6;font-family:-apple-system,"SF Pro Text",Inter,Roboto,sans-serif;padding:24px 18px 60px}
+h1{font-size:24px;margin-bottom:4px}h2{font-size:18px;margin:28px 0 4px}.lead{color:#9A9CA6;font-size:14px;margin-bottom:14px;max-width:980px;line-height:1.45}
+.row{display:flex;gap:20px;flex-wrap:wrap}
+.opt{width:280px;background:#0B0B10;border:1px solid #1d1e26;border-radius:22px;padding:16px}
+.code{font-size:19px;font-weight:800}.code b{color:#FACC15;font-size:13px;margin-left:6px}
+.feel{color:#B4B6C0;font-size:13px;margin:4px 0 14px;line-height:1.4;min-height:54px}
+/* folder switch + new card */
+.bar{display:flex;align-items:center;gap:12px}
+.sw{position:relative;width:176px;height:34px;border-radius:11px;background:#121318;border:1px solid #ffffff10;display:flex}
+.sw span{flex:1;display:grid;place-items:center;font-size:13px;font-weight:600;color:#8B8D98;position:relative;z-index:1}
+.sw .on{color:var(--on)}
+.knob{position:absolute;top:3px;left:3px;width:84px;height:26px;border-radius:8px;background:var(--k);box-shadow:0 4px 16px -4px var(--g)}
+.plus{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:300;background:var(--pb);color:var(--pc);border:1px solid var(--pbd)}
+/* field ring */
+.field{position:relative;height:56px;border-radius:22px;padding:1.6px;margin-top:4px}
+.field .in{height:100%;border-radius:21px;background:#15161c;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px;color:#8B8D98;font-size:14px}
+.field .add{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:20px;background:var(--add)}
+.field::before{content:"";position:absolute;inset:0;border-radius:22px;padding:1.6px;background:var(--ring);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 3.5s linear infinite}
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes spin{to{--a:360deg}}
+/* streak card */
+.card{border-radius:24px;padding:14px 12px 12px;background:radial-gradient(120% 70% at 30% 0%,color-mix(in srgb,var(--c) 30%,transparent),transparent 70%),#111217;border:1px solid color-mix(in srgb,var(--c) 32%,transparent)}
+.card h4{font-size:14px;font-weight:600;margin:0 4px 10px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.grid i{aspect-ratio:1;border-radius:7px;background:color-mix(in srgb,var(--c) 7%,#1e1f26)}
+.grid i.on{background:var(--c)}
+.g1 .grid i.on{box-shadow:0 0 10px 1px color-mix(in srgb,var(--c) 75%,transparent)}
+.g2 .grid i.on{background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--c) 55%,#fff),var(--c) 70%);box-shadow:0 0 14px 3px color-mix(in srgb,var(--c) 70%,transparent),0 0 3px color-mix(in srgb,var(--c) 90%,#fff)}
+.g3 .grid i.on{box-shadow:0 0 6px 0 color-mix(in srgb,var(--c) 55%,transparent)}
+.g2 .grid i.today{animation:breathe 2.6s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:0 0 20px 5px color-mix(in srgb,var(--c) 70%,transparent)}}
+.btn{margin-top:10px;height:42px;border-radius:21px;display:grid;place-items:center;font-weight:700;font-size:14px;background:color-mix(in srgb,var(--c) 30%,#15161c)}
+.opt.wide{width:420px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ans{margin-top:30px;background:#0B0B10;border:1px solid #1d1e26;border-radius:18px;padding:16px;max-width:620px;font-size:14px;line-height:1.7;color:#cfd0d6}
+</style></head><body>
+<h1>N5 picks: accent, ring, glow</h1>
+<p class="lead">Three small picks before I build N5. Each option is drawn with the app's real parts. The rings turn here like in the app. Reply with three codes, like <b>A1 R1 G2</b>, or "all suggested".</p>
+
+<h2>A · Folder switch and the new-card +</h2>
+<p class="lead">Replaces the teal/blue knob and the blue +.</p>
+<div class="row">
+ <div class="opt" style="--k:#E11D48;--g:#E11D4899;--on:#fff;--pb:#E11D481f;--pc:#FB7185;--pbd:#E11D4855"><div class="code">A1<b>★ suggested</b></div><div class="feel">Ruby red. Deep, not loud; white text on the knob. The + is a soft red ring.</div>
+  <div class="bar"><div class="sw"><div class="knob"></div><span class="on">Folders</span><span>Cards</span></div><div class="plus">+</div></div></div>
+ <div class="opt" style="--k:linear-gradient(180deg,#B91C1C,#7F1D1D);--g:#B91C1C88;--on:#fff;--pb:#1d1e25;--pc:#F87171;--pbd:#ffffff14"><div class="code">A2</div><div class="feel">Dark crimson, almost wine. Calmer; the + stays dark with a red sign.</div>
+  <div class="bar"><div class="sw"><div class="knob"></div><span class="on">Folders</span><span>Cards</span></div><div class="plus">+</div></div></div>
+ <div class="opt" style="--k:#F4F4F6;--g:#ffffff44;--on:#0B0B10;--pb:#F4F4F6;--pc:#0B0B10;--pbd:transparent"><div class="code">A3</div><div class="feel">Plain white, like the Dots/Flowers switch on Streaks. Most neutral, matches the rest of the app.</div>
+  <div class="bar"><div class="sw"><div class="knob"></div><span class="on">Folders</span><span>Cards</span></div><div class="plus">+</div></div></div>
+ <div class="opt" style="--k:#F97316;--g:#F9731688;--on:#fff;--pb:#F973161f;--pc:#FDBA74;--pbd:#F9731655"><div class="code">A4</div><div class="feel">Warm coral-orange. Friendlier than red, still not blue.</div>
+  <div class="bar"><div class="sw"><div class="knob"></div><span class="on">Folders</span><span>Cards</span></div><div class="plus">+</div></div></div>
+</div>
+
+<h2>R · Brain-dump ring while you write</h2>
+<p class="lead">Replaces the pink/purple/blue strip. Same slow turn (3.5 s a round).</p>
+<div class="row">
+ <div class="opt" style="--ring:conic-gradient(from var(--a),#E11D48,#7F1D1D 30%,#0B0B10 50%,#7F1D1D 70%,#E11D48);--add:#E11D48"><div class="code">R1<b>★ suggested</b></div><div class="feel">Red fading into black and back: one soft red glow that travels round. Clean, matches A1.</div>
+  <div class="field"><div class="in">What's on your mind?<div class="add">+</div></div></div></div>
+ <div class="opt" style="--ring:conic-gradient(from var(--a),#FB7185 0deg,#E11D48 14deg,#2a0a10 60deg,#16161c 180deg,#16161c 330deg,#FB7185 360deg);--add:#1d1e25"><div class="code">R2</div><div class="feel">A short red comet on a dark track. The most minimal; the + stays dark.</div>
+  <div class="field"><div class="in">What's on your mind?<div class="add" style="color:#FB7185">+</div></div></div></div>
+ <div class="opt" style="--ring:conic-gradient(from var(--a),#F4F4F6,#6b6d78 25%,#16161c 50%,#6b6d78 75%,#F4F4F6);--add:#F4F4F6"><div class="code">R3</div><div class="feel">Silver light on black. Neutral and calm, no colour at all.</div>
+  <div class="field"><div class="in">What's on your mind?<div class="add" style="color:#0B0B10">+</div></div></div></div>
+</div>
+
+<h2>G · Glow on a checked streak square</h2>
+<p class="lead">Like the old app's picture (bright square with a soft halo in its colour), then made better.</p>
+<div class="row">
+ <div class="opt wide g1"><div class="code">G1</div><div class="feel">Same as the old app: bright square, soft halo of its colour.</div>
+  <div class="two">
+   <div class="card" style="--c:#22C55E"><h4>Engineer</h4><div class="grid"><i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on today"></i></div><div class="btn">Check in</div></div>
+   <div class="card" style="--c:#F43F5E"><h4>Student</h4><div class="grid"><i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on today"></i></div><div class="btn">Check in</div></div>
+  </div></div>
+ <div class="opt wide g2"><div class="code">G2<b>★ suggested</b></div><div class="feel">Better: a light core inside each square, a fuller halo, and today's square breathes slowly.</div>
+  <div class="two">
+   <div class="card" style="--c:#22C55E"><h4>Engineer</h4><div class="grid"><i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on today"></i></div><div class="btn">Check in</div></div>
+   <div class="card" style="--c:#F43F5E"><h4>Student</h4><div class="grid"><i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on today"></i></div><div class="btn">Check in</div></div>
+  </div></div>
+ <div class="opt wide g3"><div class="code">G3</div><div class="feel">Subtle: a faint halo only. Quietest, keeps the grid calm.</div>
+  <div class="two">
+   <div class="card" style="--c:#22C55E"><h4>Engineer</h4><div class="grid"><i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i class="on today"></i></div><div class="btn">Check in</div></div>
+   <div class="card" style="--c:#F43F5E"><h4>Student</h4><div class="grid"><i></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on today"></i></div><div class="btn">Check in</div></div>
+  </div></div>
+</div>
+
+<div class="ans"><b>How to answer:</b> three codes, one per row: <b>A? R? G?</b><br>Quickest: <b>all suggested</b> = A1 R1 G2.</div>
+</body></html>

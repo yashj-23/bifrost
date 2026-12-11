@@ -308,6 +308,9 @@ private fun Modifier.pinchToClose(nav: Nav): Modifier = pointerInput(nav) {
     }
 }
 
+/** How long a finger must rest on a card before its page is built ahead. */
+private const val PREP_WAIT_MS = 60L
+
 /** Remembers where a card is and what colours it has, for the zoom and the bloom. */
 fun Modifier.track(nav: Nav, key: String, a: Color, b: Color, opens: Route? = null): Modifier = this.onGloballyPositioned {
     nav.cards[key] = it.boundsInRoot()
@@ -316,12 +319,33 @@ fun Modifier.track(nav: Nav, key: String, a: Color, b: Color, opens: Route? = nu
 }.then(if (opens == null) Modifier else Modifier.prepareOnPress(nav, key, opens))
 
 /**
+ * The part of a tracked card that opens `opens`: a press here builds the page ahead, and a tap here during a close
+ * opens it. For a card whose tracked picture is bigger than what opens it (a streak card's Check in button).
+ */
+fun Modifier.opensFrom(nav: Nav, key: String, opens: Route): Modifier = this.onGloballyPositioned {
+    nav.hits[key] = it.boundsInRoot()
+    nav.routes[key] = opens
+}.prepareOnPress(nav, key, opens)
+
+/**
  * A finger down on a card builds the page it opens (Nav.prepare); when the touch ends without opening it (a scroll,
  * a cancelled press), the page is dropped. Only watches: the card's own click still opens it.
  */
 private fun Modifier.prepareOnPress(nav: Nav, key: String, opens: Route): Modifier = pointerInput(nav, key, opens) {
     awaitEachGesture {
-        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        val first = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        // Build only once the finger has stayed put a moment: a scroll moves within it, and building on its first
+        // touch made Home's scroll hitch (N5 Task 1). A tap that lets go sooner still opens, just unprepared.
+        val slop = viewConfiguration.touchSlop / 2
+        val still = withTimeoutOrNull(PREP_WAIT_MS) {
+            while (true) {
+                val ev = awaitPointerEvent(PointerEventPass.Final)
+                val c = ev.changes.firstOrNull { it.id == first.id } ?: return@withTimeoutOrNull false
+                if (!c.pressed || (c.position - first.position).getDistance() > slop) return@withTimeoutOrNull false
+            }
+            @Suppress("UNREACHABLE_CODE") false
+        } ?: true
+        if (!still) return@awaitEachGesture
         nav.prepare(opens, key)
         // The Final pass comes after the click (Main pass) has run, so a release that opened the page keeps it.
         while (true) {

@@ -47,6 +47,16 @@ class EditIdentityTest {
         assertNull(app.store.ui.value.sheet)
     }
 
+    // Yash (N5 feedback 4): the edit sheet has no "Old emotions to drop"; the lines already there are kept.
+    @Test fun editHasNoOldEmotions() {
+        val (app, id) = edit({ s -> s.copy(identities = s.identities.mapIndexed { n, i -> if (n == 0) i.copy(lists = i.lists.copy(drop = listOf("Old fear"))) else i }) })
+        rule.onNodeWithText("Old emotions to drop").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Identity name").performTextInput("!")
+        rule.onNodeWithText("Save").performScrollTo().performClick()
+        rule.waitForIdle()
+        assertEquals(listOf("Old fear"), app.s.identities.first { it.id == id }.lists.drop)
+    }
+
     @Test fun addAndRemoveLinesEmptyDropped() {
         val (app, id) = edit()
         val before = app.s.identities.first { it.id == id }.lists
