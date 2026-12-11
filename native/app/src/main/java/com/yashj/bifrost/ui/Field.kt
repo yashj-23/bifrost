@@ -22,6 +22,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -59,17 +65,26 @@ fun Field(
     label: String = placeholder,
     /** Lets the owner put the cursor here (an empty area focuses its add box). */
     focus: androidx.compose.ui.focus.FocusRequester? = null,
+    /** Smaller and quieter (the brain dump, Yash's N4a pick): 48 dp tall, 15 sp text, a 36 dp button. */
+    compact: Boolean = false,
+    /** Told when the field gains or loses focus. */
+    onFocusChange: ((Boolean) -> Unit)? = null,
+    /** Paints the add button instead of `accent`. */
+    submitBrush: androidx.compose.ui.graphics.Brush? = null,
 ) {
     var tfv by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
     // The owner changed the text (cleared after a submit): follow it, caret at the end.
     if (tfv.text != value) tfv = TextFieldValue(value, TextRange(value.length))
 
     Row(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(Card2).padding(start = 18.dp, top = 6.dp, end = 6.dp, bottom = 6.dp),
+        // Corners are concentric: the box's radius is the button's radius plus the padding around it.
+        modifier.fillMaxWidth().clip(RoundedCornerShape(if (compact) 22.dp else 26.dp)).background(Card2)
+            .padding(start = if (compact) 16.dp else 18.dp, top = if (compact) 4.dp else 6.dp, end = if (compact) 4.dp else 6.dp, bottom = if (compact) 4.dp else 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.weight(1f).heightIn(min = 44.dp), contentAlignment = Alignment.CenterStart) {
-            if (tfv.text.isEmpty()) BasicText(placeholder, style = txt(16, color = Mut, align = TextAlign.Start))
+        val textSize = if (compact) 15 else 16
+        Box(Modifier.weight(1f).heightIn(min = if (compact) 40.dp else 44.dp), contentAlignment = Alignment.CenterStart) {
+            if (tfv.text.isEmpty()) BasicText(placeholder, style = txt(textSize, color = Mut, align = TextAlign.Start))
             BasicTextField(
                 tfv,
                 onValueChange = { next ->
@@ -78,8 +93,9 @@ fun Field(
                     if (r.cut) onCutToast("Cut to $max characters")
                     if (r.text != value) onChange(r.text)
                 },
-                modifier = Modifier.fillMaxWidth().then(if (focus != null) Modifier.focusRequester(focus) else Modifier).testTag("field").semantics { contentDescription = label },
-                textStyle = txt(16, align = TextAlign.Start),
+                modifier = Modifier.fillMaxWidth().then(if (focus != null) Modifier.focusRequester(focus) else Modifier).testTag("field").semantics { contentDescription = label }
+                    .then(if (onFocusChange != null) Modifier.onFocusChanged { onFocusChange(it.isFocused) } else Modifier),
+                textStyle = txt(textSize, align = TextAlign.Start),
                 cursorBrush = SolidColor(accent),
                 singleLine = lines == 1,
                 minLines = lines,
@@ -91,11 +107,16 @@ fun Field(
             BasicText("${graphemeCount(value)}/$max", Modifier.padding(horizontal = 8.dp), style = txt(12, FontWeight.SemiBold, Mut))
         }
         if (onSubmit != null) {
+            val press = remember { MutableInteractionSource() }
+            val pressed by press.collectIsPressedAsState()
+            val scale by animateFloatAsState(if (pressed) .92f else 1f, tween(120), label = "press")
             Box(
-                Modifier.size(44.dp).clip(CircleShape).background(accent).clickable(onClickLabel = submitLabel, onClick = onSubmit)
+                Modifier.size(if (compact) 36.dp else 44.dp).graphicsLayer { scaleX = scale; scaleY = scale }.clip(CircleShape)
+                    .then(if (submitBrush != null) Modifier.background(submitBrush) else Modifier.background(accent))
+                    .clickable(press, null, onClickLabel = submitLabel, onClick = onSubmit)
                     .semantics { contentDescription = submitLabel },
                 contentAlignment = Alignment.Center,
-            ) { Icon(submitIcon, Color.White) }
+            ) { Icon(submitIcon, Color.White, if (compact) 18.dp else 20.dp) }
         }
     }
 }

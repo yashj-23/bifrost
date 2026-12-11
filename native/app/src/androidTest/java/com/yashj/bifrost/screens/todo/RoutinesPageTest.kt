@@ -2,7 +2,7 @@ package com.yashj.bifrost.screens.todo
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -20,6 +20,7 @@ import com.yashj.bifrost.nav.Routines
 import com.yashj.bifrost.nav.Section
 import com.yashj.bifrost.nav.SectionId
 import org.junit.Assert.assertEquals
+import androidx.compose.ui.test.swipeUp
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -51,8 +52,7 @@ class RoutinesPageTest {
     @Test fun tickThenNextDayUnticked() {
         val app = open()
         val r = routinesForToday(app.s, app.today).first()
-        rule.onNodeWithText(r.name).performScrollTo().performClick()
-        rule.waitForIdle()
+        hold(r.name)
         assertTrue(isTicked(app.s, r.id, app.today))
         assertTrue(Moment.On in app.feel.played)
         app.now = app.now.plus(Duration.ofDays(1))
@@ -62,8 +62,7 @@ class RoutinesPageTest {
         rule.waitForIdle()
         val tomorrow = app.store.today.value
         assertFalse(isTicked(app.s, r.id, tomorrow))
-        rule.onNodeWithText(r.name).performScrollTo().performClick()
-        rule.waitForIdle()
+        hold(r.name)
         assertTrue(isTicked(app.s, r.id, tomorrow))
     }
 
@@ -78,10 +77,55 @@ class RoutinesPageTest {
         rule.onNodeWithText("Stretch 5 min").performScrollTo().assertIsDisplayed()
     }
 
-    @Test fun longPressOpensRoutineSheet() {
+    private fun hold(name: String, ms: Long = 900) {
+        rule.onNodeWithText(name).performScrollTo().performTouchInput { down(center); advanceEventTime(ms); up() }
+        rule.waitForIdle()
+    }
+
+    // Yash (N3 feedback 16): routines tick by hold, so a stray tap ticks nothing.
+    @Test fun routineTapDoesNotTick() {
         val app = open()
         val r = routinesForToday(app.s, app.today).first()
-        rule.onNodeWithText(r.name).performScrollTo().performTouchInput { longClick() }
+        rule.onNodeWithText(r.name).performScrollTo().performClick()
+        rule.mainClock.advanceTimeBy(1000); rule.waitForIdle()
+        assertFalse(isTicked(app.s, r.id, app.today))
+        rule.onNodeWithText("Hold to tick").assertExists()
+    }
+
+    @Test fun routineHoldTicks() {
+        val app = open()
+        val r = routinesForToday(app.s, app.today).first()
+        hold(r.name)
+        assertTrue(isTicked(app.s, r.id, app.today))
+        assertTrue(Moment.On in app.feel.played)
+        hold(r.name)
+        assertFalse(isTicked(app.s, r.id, app.today))
+    }
+
+    // Review Focus 4: letting go early ticks nothing.
+    @Test fun routineEarlyReleaseNoTick() {
+        val app = open()
+        val r = routinesForToday(app.s, app.today).first()
+        hold(r.name, 300)
+        rule.mainClock.advanceTimeBy(1000); rule.waitForIdle()
+        assertFalse(isTicked(app.s, r.id, app.today))
+    }
+
+    // Final review: a scroll or quick touch that starts on a row must not buzz, sound or fill.
+    @Test fun scrollOrQuickTouchNoHoldFeel() {
+        val app = open()
+        val r = routinesForToday(app.s, app.today).first()
+        rule.onNodeWithText(r.name).performScrollTo().performTouchInput { down(center); advanceEventTime(60); up() }
+        rule.onNodeWithText(r.name).performTouchInput { swipeUp(durationMillis = 200) }
+        rule.mainClock.advanceTimeBy(1000); rule.waitForIdle()
+        assertEquals(0, app.feel.holds)
+        assertFalse(isTicked(app.s, r.id, app.today))
+    }
+
+    @Test fun doubleTapOpensRoutineSheet() {
+        val app = open()
+        val r = routinesForToday(app.s, app.today).first()
+        rule.onNodeWithText(r.name).performScrollTo().performTouchInput { doubleClick() }
         rule.waitForIdle()
         assertEquals(RoutineEdit(r.id), app.store.ui.value.sheet)
     }

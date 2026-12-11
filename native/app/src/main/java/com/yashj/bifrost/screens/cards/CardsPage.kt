@@ -1,5 +1,16 @@
 package com.yashj.bifrost.screens.cards
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.testTag
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,7 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -44,7 +54,6 @@ import com.yashj.bifrost.nav.Nav
 import com.yashj.bifrost.nav.collectShown
 import com.yashj.bifrost.screens.PageFrame
 import com.yashj.bifrost.ui.Card
-import com.yashj.bifrost.ui.Chip
 import com.yashj.bifrost.ui.Field
 import com.yashj.bifrost.ui.Icon
 import com.yashj.bifrost.ui.IconName
@@ -60,9 +69,9 @@ data class FolderEdit(val id: Id) : Sheet
 data class CardEdit(val id: Id) : Sheet
 
 /**
- * A folder, level 3 and deeper (web CardsPage.tsx): Playbook folders, Notes and own Overview folders share it. Its
- * sub-folders come first (long press one for its menu), then write a card (newest first), then the cards (main line
- * only; tap one to edit or delete it). A folder that only holds folders hides the card box behind "+ New card here".
+ * A folder, level 3 and deeper (web CardsPage.tsx): Playbook folders, Notes and own Overview folders share it. Two
+ * sides behind a small centred switch, swiped like pages: Folders (its sub-folders, long press one for its menu, and
+ * "New folder") and Cards (write a card, newest first, then the cards: main line only; tap one to edit or delete it).
  */
 @Composable
 fun CardsPage(store: AppStore, nav: Nav, folderId: Id) {
@@ -75,14 +84,16 @@ fun CardsPage(store: AppStore, nav: Nav, folderId: Id) {
     val subs = remember(s) { childFolders(s, folderId) }
     val parent = folder.parentId?.let { p -> s.folders.firstOrNull { it.id == p }?.name }
     val notes = folder.kind == FolderKind.Notes
-    val section = if (folder.section == Part.Playbook) "Playbook" else "Overview"
-    var writing by remember { mutableStateOf(false) }
-    val boxed = subs.isEmpty() || cards.isNotEmpty() || writing
-    val small = if (parent != null) "$section · $parent" else if (notes) "Overview" else "$section folder"
+    val section = if (folder.section == Part.Playbook) "Playbook" else "Compass"
+    val small = if (parent != null) "$section · $parent" else if (notes) "Compass" else "$section folder"
     val color = hex(folder.color)
     var draft by remember { mutableStateOf("") }
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(writing) { if (writing) runCatching { focus.requestFocus() } }
+    // Two sides (Yash's N4a pick): Folders | Cards. A folder that holds folders opens on Folders, otherwise on Cards.
+    val pager = rememberPagerState(initialPage = if (subs.isNotEmpty()) 0 else 1) { 2 }
+    val scope = rememberCoroutineScope()
+    // The bottom hint shows for 4.5 s after the page opens, then fades (Yash, N3 feedback 10).
+    var hint by remember { mutableStateOf(true) }
+    LaunchedEffect(Unit) { delay(4500); hint = false }
 
     fun add() {
         if (draft.isBlank()) return
@@ -93,43 +104,49 @@ fun CardsPage(store: AppStore, nav: Nav, folderId: Id) {
 
     Box(Modifier.imePadding()) {
         PageFrame(color, small, folder.name, onBack = { nav.pop() }, right = { CardsPageButtons(store, folder) }) {
-            if (subs.isNotEmpty()) {
-                FolderGrid(subs.map { f -> @Composable { m: Modifier -> FolderTile(store, nav, s, f, FolderRoute(f.id), m) } } +
-                    listOf(@Composable { m: Modifier -> NewFolder("New folder", m) { store.openSheet(FolderNew(folder.section, folder.id)) } }))
-            } else {
-                Box(Modifier.padding(bottom = 12.dp)) { Chip("+ New folder inside", false, { store.openSheet(FolderNew(folder.section, folder.id)) }) }
-            }
-            if (boxed) {
-                Field(
-                    draft, LIMITS.CARD, { draft = it }, store::toastOnce, if (notes) "Write a note…" else "Write a new card…", accent = color,
-                    onSubmit = ::add, submitLabel = if (notes) "Add note" else "Add card", label = if (notes) "New note" else "New card", focus = focus,
-                )
-            } else {
-                Box(Modifier.padding(top = 4.dp)) { Chip("+ New card here", false, { writing = true }) }
-            }
-            Column(Modifier.padding(top = 14.dp)) {
-                for (c in cards) key(c.id) {
-                    BasicText(
-                        mainLine(c.text),
-                        Modifier.padding(bottom = 8.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Card)
-                            .border(1.dp, Color(0x14FFFFFF), RoundedCornerShape(20.dp))
-                            .clickable { store.feel.play(Moment.Open); store.openSheet(CardEdit(c.id)) }
-                            .heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 16.dp),
-                        style = txt(16, align = TextAlign.Start), maxLines = 1, overflow = TextOverflow.Ellipsis,
+            FolderSwitch(pager.targetPage, subs.size, cards.size, { i ->
+                if (i != pager.targetPage) store.feel.play(Moment.Tap)
+                scope.launch { pager.animateScrollToPage(i) }
+            }, Modifier.padding(bottom = 12.dp))
+            // At least the rest of the screen tall, so a swipe anywhere below the switch turns the page, even when the
+            // side showing is short (a folder with one sub-folder).
+            val rest = (LocalConfiguration.current.screenHeightDp - 190).coerceAtLeast(200).dp
+            HorizontalPager(pager, Modifier.fillMaxWidth().heightIn(min = rest).testTag("folderSides"), verticalAlignment = Alignment.Top, pageSpacing = 16.dp) { page ->
+                if (page == 0) {
+                    FolderGrid(subs.map { f -> @Composable { m: Modifier -> FolderTile(store, nav, s, f, FolderRoute(f.id), m) } } +
+                        listOf(@Composable { m: Modifier -> NewFolder("New folder", m) { store.openSheet(FolderNew(folder.section, folder.id)) } }))
+                } else Column {
+                    Field(
+                        draft, LIMITS.CARD, { draft = it }, store::toastOnce, if (notes) "Write a note…" else "Write a new card…", accent = color,
+                        onSubmit = ::add, submitLabel = if (notes) "Add note" else "Add card", label = if (notes) "New note" else "New card",
                     )
+                    Column(Modifier.padding(top = 14.dp)) {
+                        for (c in cards) key(c.id) {
+                            BasicText(
+                                mainLine(c.text),
+                                Modifier.padding(bottom = 8.dp).fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Card)
+                                    .border(1.dp, Color(0x14FFFFFF), RoundedCornerShape(20.dp))
+                                    .clickable { store.feel.play(Moment.Open); store.openSheet(CardEdit(c.id)) }
+                                    .heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 16.dp),
+                                style = txt(16, align = TextAlign.Start), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                    AnimatedVisibility(hint, enter = fadeIn(), exit = fadeOut(tween(600))) {
+                        BasicText(
+                            if (cards.isNotEmpty()) "Tap a card to edit or delete it." else "No cards yet. Write the first one above.",
+                            Modifier.padding(6.dp), style = txt(13, color = Mut, align = TextAlign.Start),
+                        )
+                    }
                 }
             }
-            if (cards.isNotEmpty()) BasicText("Tap a card to edit or delete it.", Modifier.padding(6.dp), style = txt(13, color = Mut, align = TextAlign.Start))
-            else if (boxed) BasicText("No cards yet. Write the first one above.", Modifier.padding(6.dp), style = txt(14, color = Mut, align = TextAlign.Start))
         }
     }
 }
 
-/** The top bar's buttons: ▶ plays every card inside (if any); the pen edits an own folder. */
+/** The top bar's button: the pen edits an own folder. */
 @Composable
 private fun CardsPageButtons(store: AppStore, folder: Folder) {
-    val s by store.state.collectShown()
-    if (remember(s) { com.yashj.bifrost.domain.treeCards(s, folder.id).isNotEmpty() }) RoundButton(IconName.Play, "Play cards") { play(store, folder.id) }
     if (folder.kind == FolderKind.Cards) RoundButton(IconName.Pen, "Edit folder") { store.feel.play(Moment.Open); store.openSheet(FolderEdit(folder.id)) }
 }
 

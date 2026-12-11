@@ -1,0 +1,119 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#050507;color:#F4F4F6;font-family:-apple-system,"SF Pro Text",Inter,Roboto,sans-serif;padding:28px}
+.sec{page-break-after:always;margin-bottom:40px}
+h1{font-size:26px;margin-bottom:4px}.lead{color:#9A9CA6;font-size:14px;margin-bottom:20px;max-width:900px}
+.row{display:flex;gap:26px;align-items:flex-start}
+.opt{width:300px}.code{font-size:20px;font-weight:800;margin-bottom:4px}.code b{color:#FACC15;font-size:14px;margin-left:6px}
+.feel{color:#B4B6C0;font-size:13px;margin:6px 0 10px;min-height:52px}
+.ph{width:300px;height:600px;border-radius:34px;background:linear-gradient(#141418,#0B0B0E 40%);border:1px solid #2a2b33;padding:22px 16px;position:relative;overflow:hidden}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.bk{width:38px;height:38px;border-radius:50%;background:#1D1E25;display:grid;place-items:center;color:#ddd;font-size:18px}
+.small{color:#8B8D98;font-size:11px}.ttl{font-size:24px;font-weight:800}
+/* priorities */
+.pr{position:relative;border-radius:24px;margin-bottom:11px;overflow:hidden;display:flex;align-items:center;padding:0 12px;height:58px}
+.pr.one{height:84px}
+.up{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#ffffff1c;display:grid;place-items:center;font-size:15px;color:#fff}
+.nm{font-weight:700;font-size:17px}.one .nm{font-size:22px}
+/* P1 */ .p1{background:linear-gradient(90deg,var(--c) 0%,color-mix(in srgb,var(--c) 55%,#0B0B0E) 55%,#17181E 100%);box-shadow:inset 0 1px 0 #ffffff30}
+.p1 .n{font-size:28px;font-weight:300;width:34px;font-variant-numeric:tabular-nums;color:#fff}.p1.one .n{font-size:44px;width:46px}
+/* P2 */ .p2{background:color-mix(in srgb,var(--c) 22%,#14151A);border:1px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.p2 .n{width:34px;height:34px;border-radius:12px;background:var(--c);display:grid;place-items:center;font-weight:800;font-size:16px;margin-right:12px;box-shadow:0 0 18px color-mix(in srgb,var(--c) 70%,transparent)}
+.p2.one .n{width:46px;height:46px;font-size:22px;border-radius:15px}
+/* P3 */ .p3{background:#17181E;border:1px solid #ffffff14}
+.p3:before{content:"";position:absolute;left:0;top:10px;bottom:10px;width:5px;border-radius:4px;background:var(--c);box-shadow:0 0 14px var(--c)}
+.p3 .n{font-size:30px;font-weight:800;width:38px;color:var(--c);font-variant-numeric:tabular-nums;margin-left:6px}.p3.one .n{font-size:46px;width:52px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.chip{padding:8px 13px;border-radius:999px;background:#1B1C22;font-size:13px;color:#ddd;border:1px solid #ffffff12}
+/* folder page */
+.btns{display:flex;gap:8px;margin-bottom:16px}
+.sb{padding:8px 13px;border-radius:999px;font-size:13px;font-weight:600;background:#1B1C22;border:1px solid #ffffff14;color:#E8E8EE}
+.sb.acc{background:color-mix(in srgb,#14B8A6 22%,#14151A);border-color:#14B8A655;color:#99F6E4}
+.card{background:#16171D;border:1px solid #ffffff12;border-radius:18px;padding:14px 15px;font-size:14px;margin-bottom:8px}
+.lab{color:#8B8D98;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:16px 4px 8px}
+.minif{display:flex;gap:10px;margin-bottom:6px}.mf{flex:1;height:74px;border-radius:16px;background:linear-gradient(#2a6f68,#173a37);position:relative}.mf span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:12px}
+.seg{display:flex;background:#16171D;border-radius:999px;padding:4px;margin-bottom:16px}.seg div{flex:1;text-align:center;padding:8px;border-radius:999px;font-size:13px;color:#999}.seg .on{background:#F4F4F6;color:#111;font-weight:700}
+.field{background:#16171D;border-radius:18px;padding:14px;font-size:14px;color:#777;display:flex;align-items:center;justify-content:space-between;border:1px solid #ffffff10}
+.plus{width:30px;height:30px;border-radius:50%;background:#14B8A6;color:#fff;display:grid;place-items:center}
+.menu{position:absolute;right:16px;top:68px;background:#1F2027;border-radius:16px;padding:6px;border:1px solid #ffffff18;box-shadow:0 12px 30px #000a}.menu div{padding:10px 14px;font-size:13px}
+.ghost{opacity:.35}
+/* dump */
+.tchips{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0 4px}.tc{padding:6px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#1B1C22}
+.item{display:flex;align-items:center;gap:10px;background:#16171D;border-radius:16px;padding:12px 13px;margin-bottom:7px;font-size:13.5px}
+.dot{width:8px;height:8px;border-radius:50%}
+.sort{border-radius:18px;padding:13px 15px;background:linear-gradient(90deg,#7C3AED,#EC4899);font-weight:700;font-size:14px;margin-bottom:12px}
+.hint{color:#666;font-size:11px;text-align:center;margin-top:6px}
+.arrow{color:#FACC15;font-size:11px;margin:4px 2px}
+</style></head><body>
+
+<div class="sec"><h1>P · Priorities rows</h1><p class="lead">Brighter, fuller colour; the glow stays inside the rounded edge (no rectangle showing). Number font changes with each option.</p>
+<div class="row">
+<div class="opt"><div class="code">P1<b>★ suggested</b></div><div class="feel">The row is painted with its colour, bright on the left, fading into dark. Thin, light number.</div>
+<div class="ph"><div class="top"><div class="bk">‹</div><div><div class="small">Compass</div><div class="ttl">Priorities</div></div></div>
+<div class="pr p1 one" style="--c:#3B82F6"><span class="n">1</span><span class="nm">Study</span></div>
+<div class="pr p1" style="--c:#8B5CF6"><span class="n">2</span><span class="nm">Coding</span><span class="up">↑</span></div>
+<div class="pr p1" style="--c:#F97316"><span class="n">3</span><span class="nm">Gym</span><span class="up">↑</span></div>
+<div class="chips"><span class="chip">+ Friends</span></div></div></div>
+<div class="opt"><div class="code">P2</div><div class="feel">A soft colour tint with a glowing colour badge holding the number. Calmer.</div>
+<div class="ph"><div class="top"><div class="bk">‹</div><div><div class="small">Compass</div><div class="ttl">Priorities</div></div></div>
+<div class="pr p2 one" style="--c:#3B82F6"><span class="n">1</span><span class="nm">Study</span></div>
+<div class="pr p2" style="--c:#8B5CF6"><span class="n">2</span><span class="nm">Coding</span><span class="up">↑</span></div>
+<div class="pr p2" style="--c:#F97316"><span class="n">3</span><span class="nm">Gym</span><span class="up">↑</span></div>
+<div class="chips"><span class="chip">+ Friends</span></div></div></div>
+<div class="opt"><div class="code">P3</div><div class="feel">Dark rows with a glowing colour bar on the left and a big number in the area's colour.</div>
+<div class="ph"><div class="top"><div class="bk">‹</div><div><div class="small">Compass</div><div class="ttl">Priorities</div></div></div>
+<div class="pr p3 one" style="--c:#3B82F6"><span class="n">1</span><span class="nm">Study</span></div>
+<div class="pr p3" style="--c:#8B5CF6"><span class="n">2</span><span class="nm">Coding</span><span class="up">↑</span></div>
+<div class="pr p3" style="--c:#F97316"><span class="n">3</span><span class="nm">Gym</span><span class="up">↑</span></div>
+<div class="chips"><span class="chip">+ Friends</span></div></div></div>
+</div></div>
+
+<div class="sec"><h1>F · Folder page: new folder vs cards</h1><p class="lead">Two small, separate choices. The card box only shows after "Add cards" (or once the folder has cards). The bottom hint fades after 4–5 s in all three.</p>
+<div class="row">
+<div class="opt"><div class="code">F1<b>★ suggested</b></div><div class="feel">Two small pills under the title. Folders, then a "Cards" label and the cards. Clear and quiet.</div>
+<div class="ph"><div class="top"><div class="bk">‹</div><div><div class="small">Playbook folder</div><div class="ttl">Environment</div></div></div>
+<div class="btns"><span class="sb">+ New folder</span><span class="sb acc">+ Add cards</span></div>
+<div class="lab">Folders</div><div class="minif"><div class="mf"><span>Desk</span></div><div class="mf" style="opacity:0"></div></div>
+<div class="lab" style="margin-top:28px">Cards</div>
+<div class="card">Work at the desk, never on the bed.</div><div class="card">Phone in another room while studying.</div><div class="card">Water bottle filled before I sit down.</div>
+<div class="hint">Tap a card to edit or delete it.</div></div></div>
+<div class="opt"><div class="code">F2</div><div class="feel">A Folders | Cards switch, like To-do's tabs. Each side shows only its own things and its own add button.</div>
+<div class="ph"><div class="top"><div class="bk">‹</div><div><div class="small">Playbook folder</div><div class="ttl">Environment</div></div></div>
+<div class="seg"><div>Folders · 1</div><div class="on">Cards · 3</div></div>
+<div class="field">Write a new card…<span class="plus">+</span></div><div style="height:12px"></div>
+<div class="card">Work at the desk, never on the bed.</div><div class="card">Phone in another room while studying.</div><div class="card">Water bottle filled before I sit down.</div></div></div>
+<div class="opt"><div class="code">F3</div><div class="feel">Nothing extra on the page: one + in the top bar opens a tiny menu (New folder / Add cards).</div>
+<div class="ph"><div class="top"><div class="bk">‹</div><div style="flex:1"><div class="small">Playbook folder</div><div class="ttl">Environment</div></div><div class="bk">+</div></div>
+<div class="menu"><div>New folder</div><div>Add cards</div></div>
+<div class="minif ghost"><div class="mf"><span>Desk</span></div><div class="mf" style="opacity:0"></div></div><div style="height:26px"></div>
+<div class="card ghost">Work at the desk, never on the bed.</div><div class="card ghost">Phone in another room while studying.</div></div></div>
+</div></div>
+
+<div class="sec"><h1>B · Brain dump input</h1><p class="lead">The five type chips are hidden until you tap the field, then rise in one by one. The list sits clearly apart below.</p>
+<div class="row">
+<div class="opt"><div class="code">B1<b>★ suggested</b></div><div class="feel">Before: just the field. After you tap it (see the arrow), chips rise in under it. The list has its own small label.</div>
+<div class="ph"><div class="top"><div class="bk">‹</div><div><div class="small">Today</div><div class="ttl">To-do</div></div></div>
+<div class="seg"><div>Areas</div><div class="on">Brain dump · 4</div></div>
+<div class="field">What's on your mind?<span class="plus" style="background:#EC4899">+</span></div>
+<div class="arrow">↳ after you tap it:</div>
+<div class="tchips"><span class="tc" style="color:#60A5FA">Task</span><span class="tc" style="color:#FACC15">Idea</span><span class="tc" style="color:#F87171">Worry</span><span class="tc" style="color:#34D399">Question</span><span class="tc" style="color:#C084FC">Note</span></div>
+<div class="lab">On your mind · 4</div>
+<div class="sort">Sort it · 4 items</div>
+<div class="item"><span class="dot" style="background:#60A5FA"></span>Email the landlord</div><div class="item"><span class="dot" style="background:#FACC15"></span>App idea: streak flowers</div></div></div>
+<div class="opt"><div class="code">B2</div><div class="feel">One sheet: tapping the field opens a small writing card with the chips inside it; the list never moves.</div>
+<div class="ph"><div class="top"><div class="bk">‹</div><div><div class="small">Today</div><div class="ttl">To-do</div></div></div>
+<div class="seg"><div>Areas</div><div class="on">Brain dump · 4</div></div>
+<div style="background:#1B1C23;border-radius:22px;padding:12px;border:1px solid #ffffff18"><div style="font-size:14px;color:#ddd;padding:4px 4px 10px">Call the dentist|</div>
+<div class="tchips" style="margin:0"><span class="tc" style="color:#60A5FA;background:#60A5FA22">Task</span><span class="tc" style="color:#FACC15">Idea</span><span class="tc" style="color:#F87171">Worry</span><span class="tc" style="color:#34D399">Question</span><span class="tc" style="color:#C084FC">Note</span></div></div>
+<div class="lab">On your mind · 4</div><div class="sort">Sort it · 4 items</div>
+<div class="item"><span class="dot" style="background:#60A5FA"></span>Email the landlord</div></div></div>
+<div class="opt"><div class="code">B3</div><div class="feel">Type later: you just write. Each new item gets a small type dot you can tap to change; no chips at all while writing.</div>
+<div class="ph"><div class="top"><div class="bk">‹</div><div><div class="small">Today</div><div class="ttl">To-do</div></div></div>
+<div class="seg"><div>Areas</div><div class="on">Brain dump · 4</div></div>
+<div class="field">What's on your mind?<span class="plus" style="background:#EC4899">+</span></div>
+<div class="lab">On your mind · 4</div><div class="sort">Sort it · 4 items</div>
+<div class="item"><span class="tc" style="color:#60A5FA">Task</span>Email the landlord</div><div class="item"><span class="tc" style="color:#FACC15">Idea</span>App idea: streak flowers</div></div></div>
+</div></div>
+
+<div class="sec"><h1>How to answer</h1><p class="lead" style="font-size:17px;color:#ddd">One code per row, e.g. <b>"P1 F1 B1"</b>, or <b>"all suggested"</b> plus changes. Mixes are fine ("P1 colours with P2's badge").</p>
+<p class="lead" style="font-size:15px">P · Priorities rows: P1★ / P2 / P3<br>F · Folder page: F1★ / F2 / F3<br>B · Brain dump input: B1★ / B2 / B3</p>
+<p class="lead">Already decided from your list (no choice needed): no description lines · no Play cards · taps and backs overlap (done) · no border on today's flower · rounder dots · undo today's check-in · routines tick by hold with a glow around the row · hints fade after 4–5 s · closing Streaks: the whole 30-day box glows softly instead of the white line.</p></div>
+</body></html>

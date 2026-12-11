@@ -21,7 +21,7 @@ import com.yashj.bifrost.domain.Section as Part
 fun PlaybookSection(store: AppStore, nav: Nav) {
     val s by store.state.collectShown()
     val list = remember(s) { topFolders(s, Part.Playbook) }
-    PageFrame(lookOf(SectionId.Playbook).a, "Rules and knowledge", "Playbook", onBack = { nav.pop() }, intro = "Your rules and what you've learned. A few cards come back each day.") {
+    PageFrame(lookOf(SectionId.Playbook).a, "Rules and knowledge", "Playbook", onBack = { nav.pop() }) {
         FolderGrid(list.map { f -> @Composable { m: Modifier -> FolderTile(store, nav, s, f, Folder(f.id), m) } } +
             listOf(@Composable { m: Modifier -> NewFolder("New folder", m) { store.feel.play(Moment.Open); store.openSheet(FolderNew(Part.Playbook, null)) } }))
     }

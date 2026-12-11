@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.yashj.bifrost.data.Photos
 import com.yashj.bifrost.nav.App
@@ -37,6 +38,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.yashj.bifrost.screens.home.HomeScreen
 import com.yashj.bifrost.screens.home.SectionPlaceholder
 import com.yashj.bifrost.screens.home.homeModel
+import com.yashj.bifrost.screens.home.INTRO_MS
+import com.yashj.bifrost.screens.home.Intro
+import kotlinx.coroutines.launch
 import com.yashj.bifrost.ui.BurstLayer
 import com.yashj.bifrost.ui.Bursts
 import com.yashj.bifrost.ui.ProvideFontCap
@@ -44,30 +48,51 @@ import com.yashj.bifrost.ui.ToastHost
 
 /** Home with the store's live data: the model is worked out again only when the document or the day changes. */
 @Composable
-fun HomeRoot(store: AppStore, nav: Nav, photos: Photos?) {
+fun HomeRoot(store: AppStore, nav: Nav, photos: Photos?, introT: () -> Float = { com.yashj.bifrost.screens.home.INTRO_MS.toFloat() }) {
     val s by store.state.collectShown()
     val today by store.today.collectShown()
     val m = remember(s, today) { homeModel(s, today, store.zone()) }
-    HomeScreen(m, nav, photos, onCapture = { store.feel.play(Moment.Open); store.openSheet(DumpIt) }, onSettings = { store.feel.play(Moment.HoldStart); store.toast("Settings come in the next build") })
+    HomeScreen(m, nav, photos, introT = introT, onCapture = { store.feel.play(Moment.Open); store.openSheet(DumpIt) }, onSettings = { store.feel.play(Moment.Open); store.openSheet(com.yashj.bifrost.screens.settings.Settings) })
 }
 
 /** The whole app: the zoom stack, then the confetti and the toast over everything. */
 @Composable
 fun Root(store: AppStore, nav: Nav, photos: Photos?, bursts: Bursts) {
     nav.sheetOpen = { store.ui.value.sheet != null }
+    // The Settings switches reach the sounds and buzzes as soon as they change.
+    val settings = store.state.collectAsState().value.settings
+    androidx.compose.runtime.LaunchedEffect(settings.sound, settings.volume, settings.vibration) {
+        store.feel.prefs(com.yashj.bifrost.feel.FeelPrefs(settings.sound, settings.volume.toFloat(), settings.vibration))
+    }
     nav.closeSheet = store::closeSheet
-    nav.overlayOpen = { store.ui.value.player != null }
-    nav.closeOverlay = { store.feel.play(com.yashj.bifrost.feel.Moment.Close); store.closePlayer() }
     ProvideFontCap {
         Box(Modifier.fillMaxSize()) {
             CompositionLocalProvider(LocalPhotos provides photos, LocalBursts provides bursts) {
-                App(nav, home = { HomeRoot(store, nav, photos) }) { r -> Page(store, nav, r) }
+                // The intro's clock (ms); Home's cards read it to rise as the dark lifts.
+                val introT = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(if (store.introPlayed) INTRO_MS.toFloat() else 0f) }
+                androidx.compose.runtime.LaunchedEffect(Unit) {
+                    if (nav.reduced) store.introPlayed = true
+                    if (!store.introPlayed) {
+                        // Let the first frames of app start settle, or the phone drops the bridge's drawing.
+                        repeat(3) { androidx.compose.runtime.withFrameNanos { } }
+                        kotlinx.coroutines.delay(120)
+                        introT.animateTo(INTRO_MS.toFloat(), androidx.compose.animation.core.tween(INTRO_MS, easing = androidx.compose.animation.core.LinearEasing))
+                        store.introPlayed = true
+                    }
+                }
+                val introNow = { if (store.introPlayed) INTRO_MS.toFloat() else introT.value }
+                App(nav, home = { HomeRoot(store, nav, photos, introNow) }) { r -> Page(store, nav, r) }
+                if (!store.introPlayed) {
+                    val scope = androidx.compose.runtime.rememberCoroutineScope()
+                    Intro(introNow) { store.introPlayed = true; scope.launch { introT.snapTo(INTRO_MS.toFloat()) } }
+                }
                 val ui by store.ui.collectAsState()
                 Sheets(store, nav, ui.sheet)
-                ui.player?.let { com.yashj.bifrost.screens.player.Player(store, it) }
             }
             BurstLayer(bursts)
             val ui by store.ui.collectAsState()
+            val context = androidx.compose.ui.platform.LocalContext.current
+            com.yashj.bifrost.ui.SaveBanner(ui.saveFailed, { com.yashj.bifrost.screens.settings.backUpNow(context, store) }, Modifier.align(Alignment.TopCenter))
             ToastHost(ui.toast, store::dismissToast)
         }
     }
@@ -105,6 +130,8 @@ private fun Sheets(store: AppStore, nav: Nav, sheet: Sheet?) {
         is com.yashj.bifrost.screens.todo.AreaEdit -> com.yashj.bifrost.screens.todo.EditAreaSheet(store, nav, sheet)
         com.yashj.bifrost.screens.todo.SortIt -> com.yashj.bifrost.screens.todo.SortSheet(store)
         DumpIt -> com.yashj.bifrost.screens.home.DumpItSheet(store)
+        is com.yashj.bifrost.screens.recovery.Fixed -> com.yashj.bifrost.screens.recovery.FixedSheet(store, sheet)
+        com.yashj.bifrost.screens.settings.Settings -> com.yashj.bifrost.screens.settings.SettingsSheet(store)
         is com.yashj.bifrost.screens.cards.PriorityRemove -> com.yashj.bifrost.screens.cards.PriorityRemoveSheet(store, sheet)
         is com.yashj.bifrost.screens.cards.FolderEdit -> com.yashj.bifrost.screens.cards.FolderEditSheet(store, nav, sheet)
         is com.yashj.bifrost.screens.cards.CardEdit -> com.yashj.bifrost.screens.cards.CardSheet(store, sheet)

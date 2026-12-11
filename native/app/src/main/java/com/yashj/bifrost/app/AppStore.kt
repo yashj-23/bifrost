@@ -1,5 +1,7 @@
 package com.yashj.bifrost.app
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import com.yashj.bifrost.data.BackupRun
 import com.yashj.bifrost.data.DailyJobs
 import com.yashj.bifrost.data.SaveSink
@@ -38,7 +40,8 @@ class AppStore(
     private val clock: () -> Instant,
     val zone: () -> ZoneId,
     private val scope: CoroutineScope,
-    private val daily: DailyJobs? = null,
+    /** The files the daily jobs and a restore touch; null in screen tests. */
+    val daily: DailyJobs? = null,
 ) {
     private val _state = MutableStateFlow(initial)
     val state: StateFlow<AppState> = _state.asStateFlow()
@@ -48,6 +51,9 @@ class AppStore(
 
     private val _today = MutableStateFlow(dayNow())
     val today: StateFlow<DayKey> = _today.asStateFlow()
+
+    /** The app-open intro has played (or was skipped) since the app started; it plays once per start. */
+    var introPlayed by androidx.compose.runtime.mutableStateOf(false)
 
     private var nextToastId = 0L
     /** The day the once-a-day jobs last ran for; null until the first check. */
@@ -84,9 +90,6 @@ class AppStore(
 
     fun openSheet(sheet: Sheet) = _ui.update { it.copy(sheet = sheet) }
     fun closeSheet() = _ui.update { it.copy(sheet = null) }
-
-    fun openPlayer(folderId: String, cardIds: List<String>) = _ui.update { it.copy(sheet = null, player = Play(folderId, cardIds)) }
-    fun closePlayer() = _ui.update { it.copy(player = null) }
 
     /** The saver's onFail: a toast every time, the sticky banner from the 3rd. */
     fun onSaveFail(failures: Int) {
@@ -127,6 +130,14 @@ class AppStore(
                 BackupRun.Skipped -> Unit
             }
         }
+    }
+
+    /** Puts a whole new document in (a restore) and writes it now. */
+    suspend fun replace(s: AppState) {
+        _state.value = s
+        _today.value = dayNow()
+        saver.important()
+        saver.flush()
     }
 
     /** Work that must outlive the screen that started it (a photo still shrinking when the page closes). */

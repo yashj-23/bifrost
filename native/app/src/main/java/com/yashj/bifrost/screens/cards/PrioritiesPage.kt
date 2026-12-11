@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -58,7 +59,6 @@ import com.yashj.bifrost.ui.TopBar
 import com.yashj.bifrost.ui.cached
 import com.yashj.bifrost.ui.hex
 import com.yashj.bifrost.ui.mix
-import com.yashj.bifrost.ui.num
 import com.yashj.bifrost.ui.txt
 
 data class PriorityRemove(val areaId: Id) : Sheet
@@ -75,7 +75,7 @@ fun PrioritiesPage(store: AppStore, nav: Nav) {
     val free = remember(s) { s.areas.filter { a -> !a.archived && s.priorities.none { it.areaId == a.id } } }
     val c = lookOf(SectionId.Overview).a
     Column(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(mix(c, Color(0xFF0B0B0E), .06f), Bg))).padding(horizontal = 16.dp)) {
-        TopBar("Overview", "Priorities", onBack = { nav.pop() }, edge = 2.dp)
+        TopBar("Compass", "Priorities", onBack = { nav.pop() }, edge = 2.dp)
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             items(rows.withIndex().toList(), key = { it.value.id }) { (i, a) ->
                 PriorityRow(a, i, Modifier.animateItem(), onOpen = { store.feel.play(Moment.Open); store.openSheet(PriorityRemove(a.id)) }) {
@@ -97,15 +97,21 @@ fun PrioritiesPage(store: AppStore, nav: Nav) {
 private fun PriorityRow(a: Area, i: Int, modifier: Modifier, onOpen: () -> Unit, onUp: () -> Unit) {
     val color = hex(a.color)
     val top = i == 0
+    val dark = Color(0xFF0D0E12)
+    val shape = RoundedCornerShape(26.dp)
     Box(modifier.fillMaxWidth()) {
+        // PB "neon" (Yash, N4a picks): a bright colour fill clipped to the rounded row (nothing spills past its edge),
+        // a full-colour outline and a white rank badge with the number in a deeper shade of the colour.
         Row(
-            Modifier.fillMaxWidth().cached()
+            Modifier.fillMaxWidth().cached().clip(shape)
+                .background(Brush.horizontalGradient(listOf(mix(color, dark, .62f), mix(color, dark, .26f))))
                 .drawBehind {
-                    // The area's glow, behind the glass (web .orb).
-                    val w = size.width * if (top) .9f else .7f
-                    drawCircle(Brush.radialGradient(listOf(color.copy(alpha = if (top) .7f else .52f), Color.Transparent), Offset(w * .45f, size.height / 2), w * .55f), w * .55f, Offset(w * .45f, size.height / 2))
+                    // A soft light behind the badge, inside the row.
+                    val c = Offset(if (top) 38.dp.toPx() else 32.dp.toPx(), size.height / 2)
+                    drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = .22f), Color.Transparent), c, 46.dp.toPx()), 46.dp.toPx(), c)
+                    drawLine(Color.White.copy(alpha = .25f), Offset(26.dp.toPx(), .5.dp.toPx()), Offset(size.width - 26.dp.toPx(), .5.dp.toPx()), 1.dp.toPx())
                 }
-                .clip(RoundedCornerShape(26.dp)).background(Color(0x0CFFFFFF)).border(1.dp, Color(0x14FFFFFF), RoundedCornerShape(26.dp))
+                .border(1.5.dp, color, shape)
                 .padding(start = 8.dp, end = 10.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -115,14 +121,20 @@ private fun PriorityRow(a: Area, i: Int, modifier: Modifier, onOpen: () -> Unit,
                     .clickable(onClick = onOpen).padding(horizontal = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                BasicText("${i + 1}", Modifier.width(if (top) 46.dp else 32.dp), style = num(if (top) 52 else 30, color = Color.White))
-                BasicText(a.name, style = txt(if (top) 24 else 18, FontWeight.Bold, align = TextAlign.Start))
+                val side = if (top) 46.dp else 34.dp
+                Box(
+                    Modifier.padding(end = 12.dp).size(side).clip(RoundedCornerShape(if (top) 15.dp else 12.dp)).background(Color.White),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    BasicText("${i + 1}", style = txt(if (top) 22 else 16, FontWeight.ExtraBold, mix(color, Color.Black, .62f)).merge(TextStyle(fontFeatureSettings = "tnum")))
+                }
+                BasicText(a.name, style = txt(if (top) 22 else 17, FontWeight.Bold, align = TextAlign.Start))
             }
             if (i > 0) {
                 Box(
-                    Modifier.size(44.dp).clip(CircleShape).background(Color(0x14FFFFFF)).semantics { contentDescription = "Move ${a.name} up" }.clickable(onClick = onUp),
+                    Modifier.size(44.dp).clip(CircleShape).background(Color(0x26FFFFFF)).semantics { contentDescription = "Move ${a.name} up" }.clickable(onClick = onUp),
                     contentAlignment = Alignment.Center,
-                ) { Icon(IconName.Arrow, Mut, modifier = Modifier.rotate(-90f)) }
+                ) { Icon(IconName.Arrow, Color.White, modifier = Modifier.rotate(-90f)) }
             }
         }
     }

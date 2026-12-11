@@ -7,9 +7,10 @@ import kotlin.test.assertEquals
 class FeelTest {
     private class FakePlayer : SoundPlayer {
         val played = mutableListOf<SoundName>()
+        val volumes = mutableListOf<Float>()
         var swells = 0; var swellStops = 0
-        override fun play(name: SoundName) { played += name }
-        override fun swell(): () -> Unit { swells++; return { swellStops++ } }
+        override fun play(name: SoundName, volume: Float) { played += name; volumes += volume }
+        override fun swell(volume: Float): () -> Unit { swells++; volumes += volume; return { swellStops++ } }
     }
     private class FakeHaptics : Haptics {
         val patterns = mutableListOf<List<Long>>()
@@ -50,11 +51,33 @@ class FeelTest {
 
     @Test fun `a player that throws never crashes a tap`() {
         val f = FeelCore(object : SoundPlayer {
-            override fun play(name: SoundName) = error("no audio")
-            override fun swell(): () -> Unit = error("no audio")
+            override fun play(name: SoundName, volume: Float) = error("no audio")
+            override fun swell(volume: Float): () -> Unit = error("no audio")
         }, haptics)
         f.play(Moment.Done)
         f.hold()()
         assertEquals(2, haptics.patterns.size)
+    }
+
+    // Settings (DESIGN §1.8): sound, volume and vibration.
+    @Test fun `sound off plays nothing but still buzzes`() {
+        feel.prefs(FeelPrefs(sound = false, volume = 1f, vibration = true))
+        feel.play(Moment.Done); feel.hold()()
+        assertEquals(emptyList(), player.played)
+        assertEquals(0, player.swells)
+        assertEquals(2, haptics.patterns.size)
+    }
+
+    @Test fun `volume reaches the player`() {
+        feel.prefs(FeelPrefs(sound = true, volume = .4f, vibration = true))
+        feel.play(Moment.Tap); feel.hold()
+        assertEquals(listOf(.4f, .4f), player.volumes)
+    }
+
+    @Test fun `vibration off plays the sound but no buzz`() {
+        feel.prefs(FeelPrefs(sound = true, volume = 1f, vibration = false))
+        feel.play(Moment.Done); feel.hold()()
+        assertEquals(listOf(SoundName.Done), player.played)
+        assertEquals(emptyList(), haptics.patterns)
     }
 }

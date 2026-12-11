@@ -1,0 +1,70 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bifrost Next: app-open intro options</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#050507;color:#F4F4F6;font-family:-apple-system,"SF Pro Text",Inter,Roboto,sans-serif;padding:24px 18px 60px}
+h1{font-size:24px;margin-bottom:4px}.lead{color:#9A9CA6;font-size:14px;margin-bottom:18px;max-width:980px;line-height:1.45}
+.row{display:flex;gap:24px;flex-wrap:wrap}
+.opt{width:300px}.code{font-size:20px;font-weight:800;margin-bottom:4px}.code b{color:#FACC15;font-size:14px;margin-left:6px}
+.feel{color:#B4B6C0;font-size:13px;margin:6px 0 10px;min-height:72px;line-height:1.4}
+.ph{width:300px;height:600px;border-radius:34px;background:radial-gradient(120% 60% at 50% 0%,#15151c,#060608 60%);border:1px solid #2a2b33;padding:20px 14px;position:relative;overflow:hidden;cursor:pointer}
+.date{color:#8B8D98;font-size:10px;text-align:center}
+.brand{font-size:21px;font-weight:800;text-align:center;margin:2px 0 12px;background:linear-gradient(90deg,#B4A0FF,#7DD3FC,#86EFAC);-webkit-background-clip:text;color:transparent;background-size:200% 100%}
+.card{height:92px;border-radius:22px;margin-bottom:10px;background:#101016;border:1px solid var(--c);box-shadow:0 10px 34px -10px var(--c);display:grid;place-items:center;font-weight:700;font-size:14px}
+.replay{margin-top:10px;background:#1B1C22;color:#ddd;border:1px solid #ffffff1a;border-radius:999px;padding:7px 14px;font-size:12px;cursor:pointer}
+.arc{position:absolute;left:50%;top:38%;width:220px;margin-left:-110px}
+.big{position:absolute;left:0;right:0;top:46%;text-align:center;font-size:34px;font-weight:800;background:linear-gradient(90deg,#B4A0FF,#7DD3FC,#86EFAC,#B4A0FF);-webkit-background-clip:text;color:transparent;background-size:300% 100%}
+.line{position:absolute;left:14px;right:14px;top:58px;height:2px;border-radius:2px;background:linear-gradient(90deg,#C4B5FD,#93C5FD,#5EEAD4,#FDE68A,#F9A8D4);transform-origin:left}
+/* I1 Bridge (today's web intro, tightened) */
+.i1 .arc path{stroke-dasharray:420;stroke-dashoffset:420}
+.i1.go .arc path{animation:draw .7s cubic-bezier(.22,1,.36,1) forwards}
+.i1.go .arc{animation:fadeup .45s .95s cubic-bezier(.22,1,.36,1) forwards}
+.i1 .big{opacity:0}.i1.go .big{animation:bigin .45s .2s ease-out forwards, fly .6s .95s cubic-bezier(.22,1,.36,1) forwards, sheen 1.2s .2s linear, out .12s 1.55s forwards}
+.i1 .card{opacity:0;transform:translateY(26px) scale(.97)}.i1.go .card{animation:rise .6s cubic-bezier(.22,1,.36,1) forwards}
+.i1 .brand{opacity:0}.i1.go .brand{animation:show .12s 1.55s forwards}
+/* I2 Glow wake */
+.i2 .card{opacity:0;transform:translateY(26px) scale(.97);box-shadow:none}
+.i2.go .card{animation:rise .6s cubic-bezier(.22,1,.36,1) forwards, glow .9s ease-out forwards}
+.i2 .brand{opacity:0}.i2.go .brand{animation:show .4s forwards, sheen 1.4s .1s linear}
+/* I3 Light bridge */
+.i3 .line{transform:scaleX(0)}.i3.go .line{animation:sweep .55s cubic-bezier(.65,0,.35,1) forwards, out .4s 1.2s forwards}
+.i3 .card{opacity:0;transform-origin:top;transform:scaleY(.6) translateY(-20px)}
+.i3.go .card{animation:unfold .55s cubic-bezier(.22,1,.36,1) forwards}
+.i3 .brand,.i3 .date{opacity:0}.i3.go .brand,.i3.go .date{animation:show .4s .45s forwards}
+/* I4 Quiet */
+.i4 .ph-in{opacity:0;transform:scale(1.03)}.i4.go .ph-in{animation:settle .45s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fadeup{to{opacity:0;transform:translateY(-30px)}}
+@keyframes bigin{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes fly{to{transform:translateY(-252px) scale(.62)}}
+@keyframes sheen{from{background-position:100% 0}to{background-position:0 0}}
+@keyframes show{to{opacity:1}}
+@keyframes rise{to{opacity:1;transform:none}}
+@keyframes glow{0%{box-shadow:none}60%{box-shadow:0 0 46px -4px var(--c)}100%{box-shadow:0 10px 34px -10px var(--c)}}
+@keyframes sweep{to{transform:scaleX(1)}}
+@keyframes out{to{opacity:0}}
+@keyframes unfold{to{opacity:1;transform:none}}
+@keyframes settle{to{opacity:1;transform:none}}
+</style></head><body>
+<h1>App-open intro: pick one</h1>
+<p class="lead">This plays once, when the app starts. Tap a phone (or Replay) to watch it again. All four move only position and fade, so they stay smooth on the M13, and a tap skips to the end. ★ is my suggestion.</p>
+<div class="row" id="row"></div>
+<script>
+const opts=[
+ ["I1","Bridge","Today's web intro, tighter: the rainbow arc draws itself, “Bifrost” fades in under it, then flies up into the title. 1.5 s.",""],
+ ["I2","Glow wake","No big title. The cards rise one after another and each glow brightens, then settles; the title shimmers once. 0.9 s. Feels alive, not a splash screen.","★"],
+ ["I3","Light bridge","A thin rainbow line sweeps across the top, then the cards unfold down from it. 1 s.",""],
+ ["I4","Quiet","Home just settles in from slightly too big. 0.45 s. Nothing to watch.",""]];
+const looks=[["Compass","#CBD5E1"],["Identity","#8B5CF6"],["To-do","#3B82F6"],["Streaks","#F59E0B"],["Playbook","#2DD4BF"]];
+const arc=`<svg class="arc" viewBox="0 0 280 140"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#C4B5FD"/><stop offset=".3" stop-color="#93C5FD"/><stop offset=".55" stop-color="#5EEAD4"/><stop offset=".8" stop-color="#FDE68A"/><stop offset="1" stop-color="#F9A8D4"/></linearGradient></defs><path d="M12 136 A128 128 0 0 1 268 136" stroke="url(#g)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M28 136 A112 112 0 0 1 252 136" stroke="url(#g)" stroke-width="2" fill="none" opacity=".55"/><path d="M44 136 A96 96 0 0 1 236 136" stroke="url(#g)" stroke-width="1.5" fill="none" opacity=".3"/></svg>`;
+const row=document.getElementById('row');
+opts.forEach(([c,n,f,s],k)=>{
+ const cards=looks.map(([t,col],i)=>`<div class="card" style="--c:${col};animation-delay:${k==0?1050+i*70:k==1?i*90:k==2?400+i*70:0}ms">${t}</div>`).join('');
+ const extra=k==0?arc+'<div class="big">Bifrost</div>':k==2?'<div class="line"></div>':'';
+ const d=document.createElement('div');d.className='opt';
+ d.innerHTML=`<div class="code">${c} ${n}<b>${s}</b></div><div class="feel">${f}</div><div class="ph i${k+1}"><div class="ph-in"><div class="date">Thursday, 10 December</div><div class="brand">Bifrost</div>${cards}</div>${extra}</div><button class="replay">Replay</button>`;
+ row.appendChild(d);
+ const ph=d.querySelector('.ph');const play=()=>{ph.classList.remove('go');void ph.offsetWidth;ph.classList.add('go')};
+ ph.onclick=play;d.querySelector('.replay').onclick=play;setTimeout(play,300+k*150);
+});
+</script></body></html>

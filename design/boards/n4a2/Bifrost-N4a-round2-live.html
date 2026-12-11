@@ -1,0 +1,158 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bifrost N4a round 2 (live)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:#050507;color:#F4F4F6;font-family:-apple-system,"SF Pro Text",Inter,Roboto,sans-serif;padding:24px 18px 60px}
+h1{font-size:24px;margin:34px 0 4px}h1:first-child{margin-top:0}.lead{color:#9A9CA6;font-size:14px;margin-bottom:18px;max-width:980px;line-height:1.45}
+.row{display:flex;gap:24px;flex-wrap:wrap}
+.opt{width:300px}.code{font-size:20px;font-weight:800;margin-bottom:4px}.code b{color:#FACC15;font-size:14px;margin-left:6px}
+.feel{color:#B4B6C0;font-size:13px;margin:6px 0 10px;min-height:54px;line-height:1.4}
+.ph{width:300px;height:560px;border-radius:34px;background:linear-gradient(#141418,#0B0B0E 40%);border:1px solid #2a2b33;padding:22px 16px;position:relative;overflow:hidden;user-select:none;touch-action:pan-y}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.bk{width:38px;height:38px;border-radius:50%;background:#1D1E25;display:grid;place-items:center;color:#ddd;font-size:18px}
+.small{color:#8B8D98;font-size:11px}.ttl{font-size:24px;font-weight:800}
+.replay{margin-top:10px;background:#1B1C22;color:#ddd;border:1px solid #ffffff1a;border-radius:999px;padding:7px 14px;font-size:12px;cursor:pointer}
+/* ---- P bright ---- */
+.pr{position:relative;border-radius:24px;margin-bottom:11px;display:flex;align-items:center;padding:0 12px;height:58px;overflow:hidden}
+.pr.one{height:84px}.nm{font-weight:700;font-size:17px}.one .nm{font-size:22px}
+.up{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#ffffff22;display:grid;place-items:center;font-size:15px}
+.n{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:16px;margin-right:12px;color:#fff}
+.one .n{width:46px;height:46px;font-size:22px;border-radius:15px}
+.pa{background:linear-gradient(100deg,color-mix(in srgb,var(--c) 58%,#101116),color-mix(in srgb,var(--c) 22%,#101116));border:1px solid color-mix(in srgb,var(--c) 75%,transparent)}
+.pa .n{background:var(--c);box-shadow:0 0 20px color-mix(in srgb,var(--c) 80%,transparent)}
+.pb{background:linear-gradient(100deg,color-mix(in srgb,var(--c) 62%,#0d0e12),color-mix(in srgb,var(--c) 26%,#0d0e12));border:1.5px solid var(--c);box-shadow:0 0 22px -6px var(--c),inset 0 1px 0 #ffffff40}
+.pb .n{background:#fff;color:var(--d);box-shadow:0 0 22px var(--c)}
+/* ---- F switch ---- */
+.sw{position:relative;margin-bottom:16px;height:44px;display:flex}
+.sw .t{flex:1;display:grid;place-items:center;font-size:14px;color:#8B8D98;font-weight:600;position:relative;z-index:2;cursor:pointer;transition:color .25s}
+.sw .t.on{color:#fff}
+/* S1 glowing underline */
+.s1 .bar{position:absolute;bottom:2px;height:3px;width:30%;left:10%;border-radius:3px;background:#2DD4BF;box-shadow:0 0 12px #2DD4BF,0 0 26px #2DD4BF88;transition:left .35s cubic-bezier(.3,1.4,.5,1)}
+.s1{border-bottom:1px solid #ffffff12}
+/* S2 folder tabs */
+.s2{height:46px;align-items:flex-end;border-bottom:1.5px solid #2DD4BF55}
+.s2 .t{height:40px;margin:0 2px;border-radius:16px 16px 0 0;background:#15161c;border:1px solid #ffffff10;border-bottom:none;transition:all .3s}
+.s2 .t.on{height:46px;background:linear-gradient(#1f4b47,#15302e);border-color:#2DD4BF77;box-shadow:0 -6px 18px -8px #2DD4BF}
+/* S3 liquid drop */
+.s3{background:#121318;border-radius:16px;padding:4px;border:1px solid #ffffff10}
+.s3 .blob{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:12px;background:linear-gradient(135deg,#2DD4BF,#0EA5E9);box-shadow:0 0 18px #2DD4BF77;z-index:1}
+.s3 .t.on{color:#062a27}
+.pane{display:flex;width:200%;transition:transform .38s cubic-bezier(.25,1,.4,1)}
+.pane>div{width:50%;padding-right:2px}
+.card{background:#16171D;border:1px solid #ffffff12;border-radius:18px;padding:13px 15px;font-size:14px;margin-bottom:8px}
+.minif{display:flex;gap:10px}.mf{flex:1;height:84px;border-radius:16px;background:linear-gradient(#2a8f86,#174a46);box-shadow:inset 0 1px 0 #ffffff30}
+.mfl{display:flex;gap:10px;margin:6px 0 12px}.mfl span{flex:1;text-align:center;font-size:12px}
+.add{border:1.5px dashed #2DD4BF66;color:#7FF0E0;border-radius:16px;padding:12px;text-align:center;font-size:13px;font-weight:600}
+.swhint{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#666;font-size:11px}
+/* ---- B motion ---- */
+.seg{display:flex;background:#16171D;border-radius:999px;padding:4px;margin-bottom:16px}.seg div{flex:1;text-align:center;padding:8px;border-radius:999px;font-size:13px;color:#999}.seg .on{background:#F4F4F6;color:#111;font-weight:700}
+.field{background:#16171D;border-radius:18px;padding:0 8px 0 14px;height:52px;font-size:14px;color:#888;display:flex;align-items:center;justify-content:space-between;border:1px solid #ffffff10;cursor:text;transition:border-color .3s,box-shadow .3s}
+.plus{width:34px;height:34px;border-radius:50%;background:#EC4899;color:#fff;display:grid;place-items:center;font-size:18px;cursor:pointer;transition:transform .2s}
+.plus:active{transform:scale(.85)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;height:0;overflow:hidden;transition:height .3s ease;margin-top:8px}
+.chips.open{height:30px}
+.tc{padding:6px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#1B1C22;opacity:0;transform:translateY(10px);cursor:pointer}
+.lab{color:#8B8D98;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin:14px 4px 8px}
+.sort{border-radius:18px;padding:13px 15px;background:linear-gradient(90deg,#7C3AED,#EC4899);font-weight:700;font-size:14px;margin-bottom:10px}
+.item{display:flex;align-items:center;gap:10px;background:#16171D;border-radius:16px;padding:12px 13px;margin-bottom:7px;font-size:13.5px}
+.dot{width:8px;height:8px;border-radius:50%}
+/* M1 calm */
+.m1 .chips.open .tc{animation:rise .32s ease-out forwards}
+.m1 .new{animation:drop .35s ease-out}
+@keyframes rise{to{opacity:1;transform:none}}
+@keyframes drop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+/* M2 springy */
+.m2 .chips.open .tc{animation:spring .5s cubic-bezier(.3,1.7,.5,1) forwards}
+.m2 .new{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes spring{from{opacity:0;transform:translateY(12px) scale(.7)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+/* M3 glow */
+.m3 .field.focus{border-color:#EC4899aa;box-shadow:0 0 0 3px #EC489922,0 0 22px #EC489944}
+.m3 .chips.open .tc{animation:rise .32s ease-out forwards}
+.m3 .new{animation:glowin .9s ease-out}
+@keyframes glowin{0%{opacity:0;transform:translateY(-8px);box-shadow:0 0 0 1px #EC4899,0 0 22px #EC4899}60%{opacity:1;transform:none;box-shadow:0 0 0 1px #EC4899aa,0 0 16px #EC489966}100%{box-shadow:none}}
+.tc.sel{background:#ffffff1c;outline:1px solid currentColor}
+.answer{margin-top:36px;background:#101116;border:1px solid #ffffff14;border-radius:18px;padding:18px;max-width:980px;font-size:15px;line-height:1.7}
+</style></head><body>
+
+<h1>P · Priorities rows (P2, brighter)</h1>
+<p class="lead">Both use your P2 layout with much stronger colour: brighter tint, a coloured edge and a glowing badge. Same blue, purple and orange as the app.</p>
+<div class="row">
+ <div class="opt"><div class="code">PA<b>★ suggested</b></div><div class="feel">Bright, rich tint fading to the right, colour edge, glowing colour badge.</div>
+  <div class="ph"><div class="top"><div class="bk">‹</div><div><div class="small">Compass</div><div class="ttl">Priorities</div></div></div>
+  <div class="pr pa one" style="--c:#3B82F6"><span class="n">1</span><span class="nm">Study</span></div>
+  <div class="pr pa" style="--c:#8B5CF6"><span class="n">2</span><span class="nm">Coding</span><span class="up">↑</span></div>
+  <div class="pr pa" style="--c:#F97316"><span class="n">3</span><span class="nm">Gym</span><span class="up">↑</span></div></div></div>
+ <div class="opt"><div class="code">PB</div><div class="feel">Neon: almost solid colour, glowing outline, white badge with the number in the colour. Loudest.</div>
+  <div class="ph"><div class="top"><div class="bk">‹</div><div><div class="small">Compass</div><div class="ttl">Priorities</div></div></div>
+  <div class="pr pb one" style="--c:#3B82F6;--d:#1D4ED8"><span class="n">1</span><span class="nm">Study</span></div>
+  <div class="pr pb" style="--c:#8B5CF6;--d:#6D28D9"><span class="n">2</span><span class="nm">Coding</span><span class="up">↑</span></div>
+  <div class="pr pb" style="--c:#F97316;--d:#C2410C"><span class="n">3</span><span class="nm">Gym</span><span class="up">↑</span></div></div></div>
+</div>
+
+<h1>S · Folder page switch (F2, less common)</h1>
+<p class="lead"><b>Try them:</b> tap a side, or swipe across the screen. The page slides with your finger. Each one has its own switch style and animation.</p>
+<div class="row">
+ <div class="opt"><div class="code">S1</div><div class="feel">Two words, no box. A glowing teal line slides under the chosen one with a little bounce. Minimal.</div>
+  <div class="ph" data-sw="s1"></div></div>
+ <div class="opt"><div class="code">S2<b>★ suggested</b></div><div class="feel">Real folder tabs: the chosen tab rises and lights up, like pulling a divider in a folder. Fits the app's folders.</div>
+  <div class="ph" data-sw="s2"></div></div>
+ <div class="opt"><div class="code">S3</div><div class="feel">A liquid drop: the colour stretches toward the other side, then settles there. Playful but clean.</div>
+  <div class="ph" data-sw="s3"></div></div>
+</div>
+
+<h1>M · Brain dump motion (B1)</h1>
+<p class="lead"><b>Try them:</b> tap the field (the chips come in), tap a chip, then tap + to add an item.</p>
+<div class="row">
+ <div class="opt"><div class="code">M1</div><div class="feel">Calm: chips fade up one after another; a new item slides gently into the list.</div><div class="ph m1" data-b></div></div>
+ <div class="opt"><div class="code">M2</div><div class="feel">Springy: chips pop in with a small bounce; a new item pops into place.</div><div class="ph m2" data-b></div></div>
+ <div class="opt"><div class="code">M3<b>★ suggested</b></div><div class="feel">Glow: the field lights up in pink when tapped, chips fade up, and a new item lands with a short glow that fades.</div><div class="ph m3" data-b></div></div>
+</div>
+
+<div class="answer"><b>How to answer:</b> one code per row, e.g. <b>"PA S2 M3"</b> or <b>"all suggested"</b>.<br>
+P: PA★ / PB &nbsp;·&nbsp; S: S1 / S2★ / S3 &nbsp;·&nbsp; M: M1 / M2 / M3★<br><br>
+<b>Please confirm, swipe direction:</b> in the demos the page follows your finger, like flipping pages. Folders sit on the left and Cards on the right, so you <b>drag left</b> to reach Cards. You wrote "swipe right goes to cards". Do you want it the other way round?<br>
+Swipes start away from the screen edge, so the phone's back gesture still works.</div>
+
+<script>
+const ID={s1:['Folders · 1','Cards · 3'],s2:['Folders · 1','Cards · 3'],s3:['Folders · 1','Cards · 3']};
+document.querySelectorAll('[data-sw]').forEach(ph=>{
+ const k=ph.dataset.sw;
+ ph.innerHTML=`<div class="top"><div class="bk">‹</div><div><div class="small">Playbook folder</div><div class="ttl">Environment</div></div></div>
+ <div class="sw ${k}">${k=='s1'?'<div class="bar"></div>':''}${k=='s3'?'<div class="blob"></div>':''}<div class="t on">${ID[k][0]}</div><div class="t">${ID[k][1]}</div></div>
+ <div style="overflow:hidden"><div class="pane"><div><div class="minif"><div class="mf"></div><div class="mf" style="background:linear-gradient(#8a6a2a,#4a3a17)"></div></div>
+ <div class="mfl"><span>Desk</span><span>Morning</span></div><div class="add">+ New folder</div></div>
+ <div><div class="add" style="margin-bottom:10px">+ Write a card</div><div class="card">Work at the desk, never on the bed.</div><div class="card">Phone in another room while studying.</div><div class="card">Water bottle filled before I sit down.</div></div></div></div>
+ <div class="swhint">tap a tab or swipe</div>`;
+ const pane=ph.querySelector('.pane'),ts=ph.querySelectorAll('.t'),bar=ph.querySelector('.bar'),blob=ph.querySelector('.blob');
+ let side=0;
+ function go(s){side=s;pane.style.transition='';pane.style.transform=`translateX(${-50*s}%)`;ts.forEach((t,i)=>t.classList.toggle('on',i==s));
+  if(bar)bar.style.left=s?'60%':'10%';
+  if(blob){const from=blob.offsetLeft;blob.animate([{left:from+'px',width:'calc(50% - 4px)'},{left:s?'4px':'50%',width:'calc(100% - 8px)',offset:.45},{left:s?'50%':'4px',width:'calc(50% - 4px)'}],{duration:480,easing:'cubic-bezier(.3,1.2,.5,1)'});blob.style.left=s?'50%':'4px'}}
+ ts.forEach((t,i)=>t.onclick=()=>go(i));
+ let x0=null,w=1;
+ ph.addEventListener('pointerdown',e=>{x0=e.clientX;w=ph.clientWidth;pane.style.transition='none'});
+ ph.addEventListener('pointermove',e=>{if(x0==null)return;const dx=e.clientX-x0;pane.style.transform=`translateX(calc(${-50*side}% + ${dx/2}px))`});
+ const end=e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(dx<-40&&side==0)go(1);else if(dx>40&&side==1)go(0);else go(side)};
+ ph.addEventListener('pointerup',end);ph.addEventListener('pointerleave',end);
+});
+const TYPES=[['Task','#60A5FA'],['Idea','#FACC15'],['Worry','#F87171'],['Question','#34D399'],['Note','#C084FC']];
+const IDEAS=['Call the dentist','Buy notebook','Ask Rahul about notes','Clean the desk'];
+document.querySelectorAll('[data-b]').forEach(ph=>{
+ ph.innerHTML=`<div class="top"><div class="bk">‹</div><div><div class="small">Today</div><div class="ttl">To-do</div></div></div>
+ <div class="seg"><div>Areas</div><div class="on">Brain dump · <span class="cnt">2</span></div></div>
+ <div class="field"><span class="ph-t">What's on your mind?</span><span class="plus">+</span></div>
+ <div class="chips">${TYPES.map((t,i)=>`<span class="tc" style="color:${t[1]};animation-delay:${i*45}ms">${t[0]}</span>`).join('')}</div>
+ <div class="lab">On your mind · <span class="cnt">2</span></div><div class="sort">Sort it · <span class="cnt">2</span> items</div>
+ <div class="list"><div class="item"><span class="dot" style="background:#60A5FA"></span>Email the landlord</div><div class="item"><span class="dot" style="background:#FACC15"></span>App idea: streak flowers</div></div>
+ <button class="replay">Reset</button>`;
+ const f=ph.querySelector('.field'),ch=ph.querySelector('.chips'),list=ph.querySelector('.list'),txt=ph.querySelector('.ph-t');
+ let type=0,n=0,count=2;
+ const sel=()=>ph.querySelectorAll('.tc').forEach((c,i)=>c.classList.toggle('sel',i==type));
+ f.onclick=e=>{if(e.target.classList.contains('plus'))return;f.classList.add('focus');ch.classList.add('open');txt.textContent=IDEAS[n%IDEAS.length];txt.style.color='#eee';sel()};
+ ph.querySelectorAll('.tc').forEach((c,i)=>c.onclick=()=>{type=i;sel()});
+ ph.querySelector('.plus').onclick=()=>{if(!ch.classList.contains('open')){f.click();return}
+  const d=document.createElement('div');d.className='item new';d.innerHTML=`<span class="dot" style="background:${TYPES[type][1]}"></span>${IDEAS[n%IDEAS.length]}`;list.prepend(d);n++;count++;
+  ph.querySelectorAll('.cnt').forEach(c=>c.textContent=count);txt.textContent=IDEAS[n%IDEAS.length]};
+ ph.querySelector('.replay').onclick=()=>{f.classList.remove('focus');ch.classList.remove('open');txt.textContent="What's on your mind?";txt.style.color='';list.querySelectorAll('.new').forEach(x=>x.remove());count=2;ph.querySelectorAll('.cnt').forEach(c=>c.textContent=2)};
+});
+</script></body></html>

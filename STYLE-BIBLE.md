@@ -35,3 +35,24 @@ Lab: design/motion-lab/index.html → https://claude.ai/artifact/NkoZ3rcdNCwKB5u
 | App-open intro | "Bifrost" big at screen centre under a 3-line rainbow arc, sheen sweeps, then it flies into the title spot and the cards rise one by one. Once per app start; a tap skips it | src/screens/home/opening.ts | bridge, calm start |
 | Sound start-up | AudioContext made 2.6 s after start (after the intro) or at the first touch, never on a tap's animation | src/App.tsx | no first-tap hang |
 
+
+## N4a picks (2026-12-10), board design/boards/n4a/Bifrost-N4a-options.pdf
+| Element | Decision | Reference | Keywords |
+|---|---|---|---|
+| Priorities rows | P2: tinted row + glowing number badge, but much brighter, "poppy" colours (blue, purple, orange were dull) | n4a-P.png | vivid, neon on dark |
+| Folder page | F2: Folders / Cards switch, but less common: a unique switch style, an animated change, swipe between the two sides | n4a-F.png | unique, professional |
+| Brain dump | B1: chips hidden until the field is tapped, then rise in; add small subtle animations, professional | n4a-B.png | subtle, interactive |
+- Rule from Yash: dark theme stays, but colours must never look dull: bright, saturated accents.
+| Priorities colour | PB neon: almost solid colour fill, glowing outline, white number badge with the number in the area's colour | n4a2 live.html PB | bright, poppy |
+| Brain dump motion | M3 glow (pink field glow on tap, chips rise, new item lands with a fading glow), needs more refinement | n4a2 live.html M3 | glow, subtle |
+| Folder switch | S1–S3 rejected: too big and too common. Wants small, subtle, unique; liked S3's vibrant teal→sky gradient. The folder tiles there looked dull | n4a2 live.html | small, vibrant gradient |
+| Folder switch (round 3) | T1's sliding knob + T2's small size, centred under the title (not left/right); subtle animation. Folder/card tiles stay as elsewhere in the app | round3.html | small, centred, glide |
+| Brain dump | M3+ approved (turning gradient ring on the field, colour sweep on a new item, count hop); refine how the type chip shows it's selected | round3.html | refined glow |
+| Folder switch (final) | Small centred bar under the title, teal→sky knob; A2 stretch move (front edge first, back catches up) + A3's fading glow behind it; swipe follows the finger (drag left = Cards) | round4.html A2+A3 | stretch, glow trail |
+| Brain dump type chips (final) | C1: chosen chip fills with its colour, a small tick pops in | round4.html C1 | fill, tick |
+| Brain dump field | Smaller and more refined than the 52 px field (not "immature"); keeps M3+'s turning gradient ring | round4.html | refined, compact |
+
+## Native N4: app-open intro (2026-12-11)
+| element | decision | reference | keywords |
+|---|---|---|---|
+| App-open intro | Yash picked **I1 Bridge** (board design/boards/n4/intro.html), asked for a more finished rainbow. Built: 5 soft pastel bands drawn one after another (45 ms apart) with a faint wide glow stroke under each (no blur) and a small light at the tip of the outer band; "Bifrost" rises in under it with a light sweep, flies up into Home's own title (Home's title stays hidden until it lands), then the dark lifts and the cards rise one by one. 1.5 s, once per app start, tap skips, off with reduced motion | native screens/home/Intro.kt | bridge, calm start |

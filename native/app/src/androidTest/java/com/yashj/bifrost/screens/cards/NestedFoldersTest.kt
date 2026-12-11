@@ -2,6 +2,11 @@ package com.yashj.bifrost.screens.cards
 
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -55,20 +60,45 @@ class NestedFoldersTest {
         rule.onNodeWithText("Sleep").performScrollTo().performClick(); rule.waitForIdle()
         assertEquals(listOf<Route>(overview, Folder(id(app, "Goals")), Folder(id(app, "Health")), Folder(id(app, "Sleep"))), app.nav.stack)
         rule.onNodeWithText("Bed by 11").assertIsDisplayed()
-        rule.onNodeWithText("Overview · Health").assertIsDisplayed()
+        rule.onNodeWithText("Compass · Health").assertIsDisplayed()
         back()
         assertEquals(3, app.nav.stack.size)
         back(); back()
         assertEquals(listOf<Route>(overview), app.nav.stack)
     }
 
-    @Test fun onlyFoldersHidesCardBox() {
+    // Yash (N4a picks): a folder page is two sides, Folders | Cards, behind a small centred switch. A folder holding
+    // folders opens on Folders; its card box is on the other side.
+    @Test fun onlyFoldersOpensOnFolders() {
         val app = TestApp(rule, tree)
         app.open(overview, Folder(id(app, "Goals")))
         rule.onNodeWithContentDescription("New card").assertDoesNotExist()
-        rule.onNodeWithText("+ New card here").performScrollTo().performClick()
-        rule.waitForIdle()
+        rule.onNodeWithText("Health").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Cards, 0").performClick()
+        rule.mainClock.advanceTimeBy(1000); rule.waitForIdle()
         rule.onNodeWithContentDescription("New card").assertIsDisplayed()
+    }
+
+    @Test fun swipeLeftShowsCards() {
+        val app = TestApp(rule, tree)
+        app.open(overview, Folder(id(app, "Health")))
+        rule.onNodeWithText("Sleep").assertIsDisplayed()
+        rule.onNodeWithTag("folderSides").performTouchInput { swipeLeft() }
+        rule.mainClock.advanceTimeBy(1000); rule.waitForIdle()
+        rule.onNodeWithText("Walk after lunch").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Cards, 1").assertIsSelected()
+        rule.onNodeWithTag("folderSides").performTouchInput { swipeRight() }
+        rule.mainClock.advanceTimeBy(1000); rule.waitForIdle()
+        rule.onNodeWithText("Sleep").assertIsDisplayed()
+    }
+
+    // Yash (N3 feedback 10): the bottom hint shows for about 4.5 s after the page opens, then fades away.
+    @Test fun hintFadesAfterOpen() {
+        val app = TestApp(rule, tree)
+        app.open(overview, Folder(id(app, "Health")), Folder(id(app, "Sleep")))
+        rule.onNodeWithText("Tap a card to edit or delete it.").assertExists()
+        rule.mainClock.advanceTimeBy(6000); rule.waitForIdle()
+        rule.onNodeWithText("Tap a card to edit or delete it.").assertDoesNotExist()
     }
 
     @Test fun newFolderInsideFromTheDashedFolder() {

@@ -62,16 +62,16 @@ fun OverviewSection(store: AppStore, nav: Nav) {
     val s by store.state.collectShown()
     val list = remember(s) { topFolders(s, Part.Overview) }
     val live = remember(s) { s.priorities.mapNotNull { p -> s.areas.firstOrNull { it.id == p.areaId && !it.archived } } }
-    PageFrame(lookOf(SectionId.Overview).a, "The big picture", "Overview", onBack = { nav.pop() }, intro = "What matters most, and the notes you want to keep.") {
+    PageFrame(lookOf(SectionId.Overview).a, "The big picture", "Compass", onBack = { nav.pop() }) {
         FolderGrid(list.map { f ->
             @Composable { m: Modifier ->
                 when (f.kind) {
-                    FolderKind.Priorities -> RouteFolder(nav, Priorities, hex(f.color), plural(live.size, "area", "areas"), f.name, live.joinToString(" · ") { it.name }.ifEmpty { "None yet" }, m)
+                    FolderKind.Priorities -> RouteFolder(nav, Priorities, hex(f.color), plural(live.size, "area", "areas"), f.name, m)
                     FolderKind.Notes -> FolderTile(store, nav, s, f, Notes, m, noun = "note" to "notes")
                     FolderKind.Cards -> FolderTile(store, nav, s, f, Folder(f.id), m)
                 }
             }
-        } + listOf(@Composable { m: Modifier -> NewFolder("Add", m, sub = "A folder or a note") { store.feel.play(Moment.Open); store.openSheet(OverviewAdd) } }))
+        } + listOf(@Composable { m: Modifier -> NewFolder("Add", m) { store.feel.play(Moment.Open); store.openSheet(OverviewAdd) } }))
     }
 }
 

@@ -13,4 +13,7 @@ class BifrostApp : Application() {
 
     /** Loads once per process; a recreated activity gets the same store. */
     suspend fun boot(): Boot = lock.withLock { booted ?: boot(this, scope).also { booted = it } }
+
+    /** Recovery adopted a copy: a recreated activity gets this store, not the recovery screen again. */
+    fun adopted(b: Boot.Ready) { booted = b }
 }

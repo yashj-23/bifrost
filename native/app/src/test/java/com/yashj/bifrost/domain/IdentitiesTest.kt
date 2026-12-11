@@ -100,4 +100,12 @@ class IdentitiesTest {
         assertEquals(listOf(true, true, true, true), ticksOf(f, id, today))
         assertEquals(listOf(true, false, false, false), ticksOf(f, id, "2026-12-07"))
     }
+
+    @Test fun `clearTicks empties today only`() {
+        val s0 = seed()
+        val id = first(s0).id
+        val f = clearTicks(fillTicks(fillTicks(s0, id, "2026-12-07"), id, today), id, today)
+        assertEquals(listOf(false, false, false, false), ticksOf(f, id, today))
+        assertEquals(listOf(true, true, true, true), ticksOf(f, id, "2026-12-07"))
+    }
 }

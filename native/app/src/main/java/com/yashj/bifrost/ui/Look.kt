@@ -194,7 +194,7 @@ private fun Frost(a: Color, folderW: Dp, top: Dp, shape: Shape, modifier: Modifi
 
 @Composable
 fun GlassFolder(
-    a: Color, count: String, name: String, line: String, onClick: () -> Unit, modifier: Modifier = Modifier, body: Modifier = Modifier,
+    a: Color, count: String, name: String, onClick: () -> Unit, modifier: Modifier = Modifier, body: Modifier = Modifier,
     /** Identity photos (colour, photo id) shown as round papers in place of the middle sheet (web GlassFolder pics). */
     pics: List<Pair<Color, String?>>? = null,
     /** A long press: the folder's menu (web onMenu). */
@@ -236,7 +236,6 @@ fun GlassFolder(
             }
         }
         BasicText(name, Modifier.offset(y = -GLOW + 10.dp), style = txt(16, FontWeight.SemiBold))
-        BasicText(line, Modifier.offset(y = -GLOW + 10.dp).padding(top = 4.dp).width(150.dp), style = txt(12, color = Mut), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 
