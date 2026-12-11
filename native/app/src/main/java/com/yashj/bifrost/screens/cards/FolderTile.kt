@@ -31,7 +31,7 @@ fun RouteFolder(nav: Nav, route: Route, color: Color, count: String, name: Strin
     val key = navKey(route)
     GlassFolder(
         color, count, name, onClick = { nav.push(route, key) }, modifier = modifier,
-        body = Modifier.track(nav, key, color, mix(color, Color.White, .4f), opens = route).ghost(nav, key),
+        body = Modifier.track(nav, key, color, mix(color, Color.White, .4f), opens = route, ringGap = com.yashj.bifrost.ui.FOLDER_RING_GAP).ghost(nav, key),
         onLongClick = onLongClick,
     )
 }

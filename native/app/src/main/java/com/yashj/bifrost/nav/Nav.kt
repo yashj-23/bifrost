@@ -78,6 +78,8 @@ class Nav {
     val routes = mutableMapOf<String, Route>()
     /** Where a tap opens each card, when that is only part of the card (Modifier.opensFrom). */
     val hits = mutableMapOf<String, Rect>()
+    /** How far outside a card its landing ring sits, in dp (folders keep a gap; Modifier.track ringGap). */
+    val ringGaps = mutableMapOf<String, Float>()
     /** A zoom is running (opening or closing). Moves no longer wait for it: they turn it around. */
     val busy: Boolean get() = moving != null
     /** The running move, cancelled when the next move takes over. */

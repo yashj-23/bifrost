@@ -153,7 +153,7 @@ fun App(nav: Nav, home: @Composable () -> Unit, page: @Composable (Route) -> Uni
         val landKey = nav.landKey
         val landRect = landKey?.let { nav.cards[it] }
         val landColors = landKey?.let { nav.colors[it] }
-        if (landRect != null && landColors != null && nav.land.value < 1f && !Exp.off("noland")) LandRing(landRect, landColors, nav, shine = landKey.startsWith("streak:"))
+        if (landRect != null && landColors != null && nav.land.value < 1f && !Exp.off("noland")) LandRing(landRect.inflate((nav.ringGaps[landKey] ?: 0f) * LocalDensity.current.density), landColors, nav, shine = landKey.startsWith("streak:"))
     }
 }
 
@@ -312,8 +312,9 @@ private fun Modifier.pinchToClose(nav: Nav): Modifier = pointerInput(nav) {
 private const val PREP_WAIT_MS = 60L
 
 /** Remembers where a card is and what colours it has, for the zoom and the bloom. */
-fun Modifier.track(nav: Nav, key: String, a: Color, b: Color, opens: Route? = null): Modifier = this.onGloballyPositioned {
+fun Modifier.track(nav: Nav, key: String, a: Color, b: Color, opens: Route? = null, ringGap: Float = 0f): Modifier = this.onGloballyPositioned {
     nav.cards[key] = it.boundsInRoot()
+    if (ringGap > 0f) nav.ringGaps[key] = ringGap else nav.ringGaps.remove(key)
     nav.colors[key] = a to b
     if (opens != null) nav.routes[key] = opens
 }.then(if (opens == null) Modifier else Modifier.prepareOnPress(nav, key, opens))

@@ -193,9 +193,13 @@ fun Papers(a: Color, modifier: Modifier, middle: Boolean = true) {
 
 /** How far the folder's soft coloured glow reaches below it (web: box-shadow 0 10px 24px colour 26%). */
 private val GLOW = 22.dp
-/** The folder: where its front starts and how tall the front is (taller in N5, so the folder is about square). */
+/** The folder: where its front starts and how tall the front is. N6: smaller than N5's (120) and inset in its tile, so
+ * it is about square and its close ring has room around it; papers and photos keep their size. */
 private val FRONT_TOP = 48.dp
-private val FRONT_H = 120.dp
+private val FRONT_H = 88.dp
+private val FOLDER_INSET = 12.dp
+/** How far the close ring sits outside a folder, in dp (Yash, N6: never touching it). */
+const val FOLDER_RING_GAP = 10f
 private val FOLDER_H = FRONT_TOP + FRONT_H
 private val TabShape = RoundedCornerShape(topStart = 10.dp, topEnd = 10.dp)
 
@@ -233,7 +237,7 @@ fun GlassFolder(
     ) {
         // One cached picture with room below for the glow, so nothing is cut off at its edge. The folder itself (papers
         // and front) is the inner box that `body` tracks, so a zoom's ring sits on the folder, not on the glow (N5).
-        BoxWithConstraints(Modifier.fillMaxWidth().height(FOLDER_H + GLOW).cached()) {
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = FOLDER_INSET).height(FOLDER_H + GLOW).cached()) {
             val w = maxWidth
             // The soft glow of the folder's colour under its front.
             Canvas(Modifier.matchParentSize()) {
@@ -272,7 +276,7 @@ fun GlassFolder(
 @Composable
 fun NewFolder(label: String, modifier: Modifier, sub: String? = null, onClick: () -> Unit) {
     Column(modifier.clickable(onClick = onClick), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.padding(top = FRONT_TOP).fillMaxWidth().height(FRONT_H).border(1.5.dp, Color(0x22FFFFFF), RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
+        Box(Modifier.padding(top = FRONT_TOP, start = FOLDER_INSET, end = FOLDER_INSET).fillMaxWidth().height(FRONT_H).border(1.5.dp, Color(0x22FFFFFF), RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) {
             Icon(IconName.Plus)
         }
         BasicText(label, Modifier.padding(top = 10.dp), style = txt(16, FontWeight.SemiBold))
