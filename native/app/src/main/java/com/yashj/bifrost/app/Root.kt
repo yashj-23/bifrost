@@ -83,7 +83,7 @@ fun Root(store: AppStore, nav: Nav, photos: Photos?, bursts: Bursts) {
                 }
                 val introNow = { if (store.introPlayed) INTRO_MS.toFloat() else introT.value }
                 App(nav, home = { HomeRoot(store, nav, photos, introNow) }) { r -> Page(store, nav, r) }
-                top.content?.invoke()
+                top.content?.let { c -> androidx.compose.runtime.key(top.owner) { c() } }
                 if (!store.introPlayed) {
                     val scope = androidx.compose.runtime.rememberCoroutineScope()
                     Intro(introNow) { store.introPlayed = true; scope.launch { introT.snapTo(INTRO_MS.toFloat()) } }

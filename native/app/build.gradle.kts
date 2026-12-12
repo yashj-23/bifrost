@@ -12,8 +12,8 @@ android {
         applicationId = "com.yashj.bifrost.next"
         minSdk = 31 // RenderEffect blur; the M13 runs Android 14
         targetSdk = 36
-        versionCode = 800
-        versionName = "0.8.0-next"
+        versionCode = 900
+        versionName = "0.9.0-next"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {

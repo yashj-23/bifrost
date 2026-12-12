@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -87,6 +88,24 @@ class TodoSectionTest {
         sides().performTouchInput { swipe(Offset(centerX - 300f, 900f), Offset(centerX + 300f, 900f), 200) }; rule.waitForIdle()
         assertEquals(TodoTab.Areas, app.s.settings.todoTab)
         rule.onNodeWithText("New area").also { app.scrollPageTo(it) }.assertIsDisplayed()
+    }
+
+    // N8 leftover: a drag that cancels a tab tap's scroll left the saved tab on Brain dump with Areas in view.
+    @Test fun tapThenDragBackKeepsTabAndPageTogether() {
+        val app = start()
+        rule.mainClock.autoAdvance = false
+        val n = app.s.dump.size
+        rule.onNodeWithText(if (n > 0) "Brain dump · $n" else "Brain dump").performClick()
+        rule.mainClock.advanceTimeBy(32) // the tap's scroll is under way, still near Areas
+        // A finger catches the pages mid-scroll and drags them back a little: they settle on Areas again.
+        sides().performTouchInput { down(Offset(centerX, 900f)); moveBy(Offset(120f, 0f)); up() }
+        rule.mainClock.advanceTimeBy(1500)
+        rule.mainClock.autoAdvance = true; rule.waitForIdle()
+        val pager = sides().fetchSemanticsNode().boundsInRoot
+        val areasInView = rule.onAllNodesWithText("New area").fetchSemanticsNodes().any { n ->
+            n.boundsInRoot.left >= pager.left && n.boundsInRoot.left < pager.right
+        }
+        assertEquals(if (areasInView) TodoTab.Areas else TodoTab.Dump, app.s.settings.todoTab)
     }
 
     @Test fun verticalSwipeDoesNotTurnPage() {
