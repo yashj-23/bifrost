@@ -15,15 +15,31 @@ const val REMINDER_WINDOW_MS = 10 * 60_000L
 
 /** Sets the three reminders' next alarms (cancelling the ones turned off) and the day-start alarm for the widget. */
 object ReminderScheduler {
-    fun scheduleAll(context: Context, r: Reminders, dayStartHour: Int, now: ZonedDateTime = ZonedDateTime.now()) {
+    /** Sets every alarm afresh: after a restart, a clock or timezone change, or an update. */
+    fun scheduleAll(context: Context, r: Reminders, dayStartHour: Int, now: ZonedDateTime = ZonedDateTime.now()) =
+        schedule(context, r, dayStartHour, Slot.entries, day = true, now)
+
+    /**
+     * Sets the alarms for `slots` (cancelling those turned off) and, with `day`, the day-start alarm. Only the alarms
+     * that need it: setting one again just after its time, before Android has delivered it (up to 10 min late), would
+     * move today's reminder to tomorrow.
+     */
+    fun schedule(context: Context, r: Reminders, dayStartHour: Int, slots: Collection<Slot>, day: Boolean, now: ZonedDateTime = ZonedDateTime.now()) {
         val am = context.getSystemService(AlarmManager::class.java)
-        for (slot in Slot.entries) {
+        for (slot in slots) {
             val t = timeOf(r, slot)
             if (t == null) cancel(context, am, slot)
             else am.setWindow(AlarmManager.RTC_WAKEUP, nextFire(now, t).toInstant().toEpochMilli(), REMINDER_WINDOW_MS, pendingFor(context, slot, true)!!)
         }
-        am.setWindow(AlarmManager.RTC_WAKEUP, nextDayStart(now, dayStartHour).toInstant().toEpochMilli(), REMINDER_WINDOW_MS, pendingFor(context, null, true)!!)
+        if (day) am.setWindow(AlarmManager.RTC_WAKEUP, nextDayStart(now, dayStartHour).toInstant().toEpochMilli(), REMINDER_WINDOW_MS, pendingFor(context, null, true)!!)
     }
+
+    /** The app started: set only what Android isn't already holding (alarms outlive the app's process, not a restart). */
+    fun onStart(context: Context, r: Reminders, dayStartHour: Int, now: ZonedDateTime = ZonedDateTime.now()) = schedule(
+        context, r, dayStartHour,
+        Slot.entries.filter { timeOf(r, it) == null || pendingFor(context, it, false) == null },
+        day = pendingFor(context, null, false) == null, now,
+    )
 
     fun cancelAll(context: Context) {
         val am = context.getSystemService(AlarmManager::class.java)

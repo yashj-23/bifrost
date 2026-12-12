@@ -5,6 +5,14 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
+import android.os.ParcelFileDescriptor
+import com.yashj.bifrost.app.BifrostApp
+import com.yashj.bifrost.app.Boot
+import com.yashj.bifrost.domain.nextFire
+import kotlinx.coroutines.runBlocking
+import java.time.LocalTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
 import androidx.test.platform.app.InstrumentationRegistry
 import com.yashj.bifrost.domain.DEFAULT_SETTINGS
 import com.yashj.bifrost.domain.Slot
@@ -57,6 +65,51 @@ class ReminderTest {
         assertNull(ReminderScheduler.pendingFor(context, Slot.Night, create = false))
         context.sendBroadcast(Intent(context, ReminderReceiver::class.java).setAction(ReminderReceiver.TEST_BOOT))
         waitFor { ReminderScheduler.pendingFor(context, Slot.Night, create = false) }
+    }
+
+    /** When each of Bifrost's reminder alarms is due (epoch ms), as Android holds them. */
+    private fun remindAlarms(): Set<Long> {
+        val pfd = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("dumpsys alarm")
+        val text = ParcelFileDescriptor.AutoCloseInputStream(pfd).bufferedReader().readText()
+        return Regex("""origWhen (\d+) whenElapsed \d+ ${context.packageName}\}\s+tag=\*walarm\*:${ReminderReceiver.REMIND}""")
+            .findAll(text).map { it.groupValues[1].toLong() }.toSet()
+    }
+
+    private fun tomorrowAt(h: Int, m: Int = 0) = ZonedDateTime.now().toLocalDate().plusDays(1).atTime(h, m).atZone(ZoneId.systemDefault())
+
+    // Final review: a reminder firing set every alarm again, which moved another one still waiting to be delivered.
+    @Test fun firingOneReminderKeepsTheOthers() {
+        ReminderScheduler.scheduleAll(context, DEFAULT_SETTINGS.reminders, 4, tomorrowAt(13))
+        val afternoon = tomorrowAt(14).toInstant().toEpochMilli()
+        assertTrue(afternoon in remindAlarms())
+        context.sendBroadcast(ReminderReceiver.remind(context, Slot.Morning))
+        val morning = nextFire(ZonedDateTime.now(), LocalTime.of(8, 0)).toInstant().toEpochMilli()
+        waitFor { remindAlarms().takeIf { morning in it } }
+        assertTrue(afternoon in remindAlarms())
+    }
+
+    // ...and the app starting kept only what Android didn't hold.
+    @Test fun appStartKeepsAPendingAlarm() {
+        ReminderScheduler.scheduleAll(context, DEFAULT_SETTINGS.reminders, 4, tomorrowAt(13))
+        ReminderScheduler.onStart(context, DEFAULT_SETTINGS.reminders, 4, tomorrowAt(14, 3))
+        assertTrue(tomorrowAt(14).toInstant().toEpochMilli() in remindAlarms())
+    }
+
+    // Final review: a reminder turned off after its alarm was set must not show.
+    @Test fun firingAReminderThatIsOffPostsNothing() {
+        val store = (runBlocking { (context.applicationContext as BifrostApp).boot() } as Boot.Ready).store
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            store.act { it.copy(settings = it.settings.copy(reminders = it.settings.reminders.copy(afternoon = null))) }
+        }
+        try {
+            context.sendBroadcast(ReminderReceiver.remind(context, Slot.Afternoon))
+            Thread.sleep(3000)
+            assertNull(nm.activeNotifications.firstOrNull { it.id == 2 })
+        } finally {
+            InstrumentationRegistry.getInstrumentation().runOnMainSync {
+                store.act { it.copy(settings = it.settings.copy(reminders = it.settings.reminders.copy(afternoon = "14:00"))) }
+            }
+        }
     }
 
     private fun <T> waitFor(f: () -> T?): T {

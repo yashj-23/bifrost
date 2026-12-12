@@ -30,3 +30,6 @@ fun nextFire(now: ZonedDateTime, t: LocalTime): ZonedDateTime {
 
 /** The next start of an app day (`dayStartHour`:00) strictly after `now`. */
 fun nextDayStart(now: ZonedDateTime, dayStartHour: Int): ZonedDateTime = nextFire(now, LocalTime.of(dayStartHour, 0))
+
+/** The slots whose time (or on/off) differs between `prev` and `next`: only their alarms need setting again. */
+fun changedSlots(prev: Reminders, next: Reminders): List<Slot> = Slot.entries.filter { timeOf(prev, it) != timeOf(next, it) }

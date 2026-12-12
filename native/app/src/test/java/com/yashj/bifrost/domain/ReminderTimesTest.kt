@@ -40,4 +40,11 @@ class ReminderTimesTest {
         assertEquals(at(13, 4), nextDayStart(at(12, 4), 4))
         assertEquals(at(12, 4), nextDayStart(at(12, 1), 4))
     }
+
+    @Test fun changedSlotsAreOnlyTheOnesWhoseTimeMoved() {
+        val r = DEFAULT_SETTINGS.reminders
+        assertEquals(emptyList<Slot>(), changedSlots(r, r))
+        assertEquals(listOf(Slot.Night), changedSlots(r, r.copy(night = "22:00")))
+        assertEquals(listOf(Slot.Afternoon), changedSlots(r, r.copy(afternoon = null)))
+    }
 }

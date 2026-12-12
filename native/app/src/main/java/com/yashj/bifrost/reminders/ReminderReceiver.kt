@@ -10,6 +10,7 @@ import com.yashj.bifrost.domain.DEFAULT_SETTINGS
 import com.yashj.bifrost.domain.Slot
 import com.yashj.bifrost.domain.dayKey
 import com.yashj.bifrost.domain.reminderText
+import com.yashj.bifrost.domain.timeOf
 import com.yashj.bifrost.domain.widgetModel
 import com.yashj.bifrost.widget.pushWidget
 import kotlinx.coroutines.launch
@@ -38,16 +39,24 @@ class ReminderReceiver : BroadcastReceiver() {
         if (s != null) {
             val today = dayKey(now.toInstant(), zone, s.settings.dayStartHour)
             if (intent.action == REMIND) {
-                val slot = intent.getStringExtra(SLOT)?.let { n -> Slot.entries.find { it.name == n } }
-                if (slot != null) reminderText(s, slot, today, zone)?.let { Notifier.show(app, slot, it) }
+                val slot = slotOf(intent)
+                // Only while it is still on: an alarm set before it was turned off (or before the file could load) may still come.
+                if (slot != null && timeOf(s.settings.reminders, slot) != null) reminderText(s, slot, today, zone)?.let { Notifier.show(app, slot, it) }
             } else {
                 // The day alarm and phone events (restart, clock change, update): redraw the widget for the new day.
                 pushWidget(app, widgetModel(s, today, zone))
             }
         }
+        // Set again only what this event moved: the reminder that fired, the day alarm, or (phone events) everything.
         val set = s?.settings ?: DEFAULT_SETTINGS
-        ReminderScheduler.scheduleAll(app, set.reminders, set.dayStartHour, now)
+        when (intent.action) {
+            REMIND -> slotOf(intent)?.let { ReminderScheduler.schedule(app, set.reminders, set.dayStartHour, listOf(it), day = false, now) }
+            DAY -> ReminderScheduler.schedule(app, set.reminders, set.dayStartHour, emptyList(), day = true, now)
+            else -> ReminderScheduler.scheduleAll(app, set.reminders, set.dayStartHour, now)
+        }
     }
+
+    private fun slotOf(intent: Intent): Slot? = intent.getStringExtra(SLOT)?.let { n -> Slot.entries.find { it.name == n } }
 
     companion object {
         private const val TAG = "Bifrost"

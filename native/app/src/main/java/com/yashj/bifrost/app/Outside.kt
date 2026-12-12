@@ -1,6 +1,8 @@
 package com.yashj.bifrost.app
 
 import android.content.Context
+import com.yashj.bifrost.domain.Reminders
+import com.yashj.bifrost.domain.changedSlots
 import com.yashj.bifrost.domain.widgetModel
 import com.yashj.bifrost.reminders.ReminderScheduler
 import com.yashj.bifrost.widget.pushWidget
@@ -21,8 +23,14 @@ const val WIDGET_DEBOUNCE_MS = 2_000L
 fun watchOutside(context: Context, store: AppStore, scope: CoroutineScope) {
     val app = context.applicationContext
     scope.launch {
-        store.state.map { it.settings.reminders to it.settings.dayStartHour }.distinctUntilChanged()
-            .collect { (r, h) -> ReminderScheduler.scheduleAll(app, r, h) }
+        // At start, keep the alarms Android already holds; after that, set again only the slots whose time changed.
+        var prev: Pair<Reminders, Int>? = null
+        store.state.map { it.settings.reminders to it.settings.dayStartHour }.distinctUntilChanged().collect { (r, h) ->
+            val p = prev
+            prev = r to h
+            if (p == null) ReminderScheduler.onStart(app, r, h)
+            else ReminderScheduler.schedule(app, r, h, changedSlots(p.first, r), day = p.second != h)
+        }
     }
     scope.launch(Dispatchers.Default) {
         combine(store.state, store.today) { s, day -> widgetModel(s, day, store.zone()) }
